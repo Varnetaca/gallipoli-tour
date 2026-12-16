@@ -334,7 +334,7 @@ function renderTour(){
 <a class="gmb" href="${gm(p)}" target="_blank" rel="noopener">${PINSVG}Portami al point con Google Maps</a>
 <span class="n" id="dst"></span>
 ${nx?`<span class="n">Prossima: ${esc(nx.n)}, circa ${Math.max(1,Math.round(dist(p,nx)*1.35/75))} min a piedi</span>`:''}`;
- $('#stopList').innerHTML=ids.map((id,k)=>`<li class="${k<st.i?'done':k===st.i?'cur':''}"><button data-k="${k}"><span class="dot" style="background:${k<st.i?'#9aa0a6':col(id)};color:#fff">${k+1}</span>${esc(byId[id].n)}${OLD.has(id)?'<span class="old">ieri/oggi</span>':''}</button><a class="gmi" href="${gm(byId[id])}" target="_blank" rel="noopener" aria-label="Apri ${esc(byId[id].n)} in Google Maps">${PINSVG}</a></li>`).join('');
+ $('#stopList').innerHTML=ids.map((id,k)=>`<li class="${k<st.i?'done':k===st.i?'cur':''}"><button data-k="${k}"><span class="dot" style="background:${k<st.i?'#9aa0a6':col(id)};color:${k>=st.i&&cat(id)==='palazzi'?'#3a2e00':'#fff'}">${k+1}</span>${esc(byId[id].n)}${OLD.has(id)?'<span class="old">ieri/oggi</span>':''}</button><a class="gmi" href="${gm(byId[id])}" target="_blank" rel="noopener" aria-label="Apri ${esc(byId[id].n)} in Google Maps">${PINSVG}</a></li>`).join('');
  $('#talk').onclick=()=>talk(p.n+'. '+p.d);
  updDst();
  if($('#io'))$('#io').onclick=()=>openIO(p);
