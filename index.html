@@ -123,9 +123,10 @@ header h1{font-size:20px;font-weight:800;flex:1;white-space:nowrap;overflow:hidd
 .gm{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.gm a,.go2{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:14px;background:var(--sun);color:#00141a;font-weight:600;text-decoration:none}.go2{background:transparent;color:var(--az);border:1.5px solid var(--az)}
 .mapbox.lf{height:min(52vh,460px)}.mapbox.lf.hero{height:min(44vh,380px)}
 .leaflet-container{background:#e8eaed;font:inherit}
+.leaflet-tile-pane{filter:saturate(.7) brightness(1.04) contrast(.95)}
 .dk .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.6)}
 .pin{width:28px!important;height:28px!important;margin:-28px 0 0 -14px!important;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#ea4335;border:2px solid #b31412;box-shadow:0 2px 4px rgba(0,0,0,.35);display:grid;place-items:center}
-.pin span{transform:rotate(45deg);color:#fff;font:700 12px Roboto,Inter,Arial,sans-serif}
+.pin span{display:block;transform:rotate(45deg);color:#fff;font:700 12px Roboto,Inter,Arial,sans-serif}
 .pin.cur{background:#1a73e8;border-color:#0b57d0;width:34px!important;height:34px!important;margin:-34px 0 0 -17px!important}.pin.done{background:#9aa0a6;border-color:#80868b}
 .pin.s{width:18px!important;height:18px!important;margin:-18px 0 0 -9px!important}.pin.s span{display:none}
 .me{width:18px!important;height:18px!important;margin:-9px 0 0 -9px!important;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 9px rgba(26,115,232,.22),0 1px 4px rgba(0,0,0,.4)}
@@ -278,7 +279,7 @@ function mount(el,ids,cur){
  el.classList.add('lf');
  let m=LM.get(el);
  if(!m){el.innerHTML='';const mp=L.map(el,{zoomControl:false,attributionControl:true});mp.attributionControl.setPrefix(false);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd',attribution:'&copy; OpenStreetMap &copy; CARTO'}).addTo(mp);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(mp);
   L.control.zoom({position:'bottomright'}).addTo(mp);m={mp,g:L.layerGroup().addTo(mp),me:null};LM.set(el,m)}
  m.g.clearLayers();
  const list=ids.length?ids:P.map(p=>p.id),pts=list.map(id=>[byId[id].la,byId[id].lo]);
