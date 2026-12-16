@@ -57,7 +57,7 @@ header h1{font-size:20px;font-weight:800;flex:1;white-space:nowrap;overflow:hidd
 <section class="view on" id="vHome">
 <div class="hero"><div class="wrap">
 <h2>La città vecchia, <span>a piedi</span>, al tuo ritmo</h2>
-<p>Scegli un percorso, segui le tappe sulla mappa e guarda com'era Gallipoli cento anni fa.</p>
+<p>Scegli un percorso, segui i point sulla mappa e guarda com'era Gallipoli cento anni fa.</p>
 <div class="mapbox hero" id="heroMap"></div>
 <div class="demo">Versione di prova: posizioni da fonti pubbliche, alcune stimate. Da verificare sul posto.</div>
 </div></div>
@@ -81,7 +81,7 @@ header h1{font-size:20px;font-weight:800;flex:1;white-space:nowrap;overflow:hidd
 </div></div>
 <div class="sec"><div class="wrap">
 <h3>Crea il tuo percorso</h3>
-<p style="margin:0 0 6px;color:var(--mut)">Dicci quanto tempo hai e cosa ti interessa: scegliamo noi le tappe.</p>
+<p style="margin:0 0 6px;color:var(--mut)">Dicci quanto tempo hai e cosa ti interessa: scegliamo noi i point.</p>
 <button class="cta" id="goGen">Crea il tuo percorso</button>
 </div></div>
 </section>
@@ -130,6 +130,9 @@ header h1{font-size:20px;font-weight:800;flex:1;white-space:nowrap;overflow:hidd
 .toast{position:fixed;left:12px;right:12px;bottom:16px;z-index:20;background:#00b4d8;color:#00141a;border-radius:16px;padding:14px 16px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.6);display:none}.toast.on{display:block}
 .gpsbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-4px 0 12px;color:var(--mut);font-size:14px}
 .cmp video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gmb{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;background:#fff;color:#00141a;font-weight:600;text-decoration:none}
+.stops li{display:flex;align-items:center;gap:8px}.stops li button{flex:1}
+.gmi{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--az);color:var(--az)}
 .note{background:light-dark(#0b2730,#3a2c06);border-radius:14px;padding:12px 14px;font-size:15px}
 </style>
 <section class="view" id="vTour"><div class="wrap tv">
@@ -258,7 +261,7 @@ function map(ids,cur){
  const pts=ids.map(id=>px(byId[id]));
  const line=pts.length>1?`<polyline points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#4fd8f2" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 10"/>`:'';
  const dots=(ids.length?ids:P.map(p=>p.id)).map((id,k)=>{const [x,y]=px(byId[id]);const c=ids.length?(k===cur?'#4fd8f2':k<cur?'#2c4650':'#00b4d8'):'#00b4d8';const tc='#00141a';return ids.length?`<g><circle cx="${x}" cy="${y}" r="13" fill="${c}" stroke="#000" stroke-width="2.5"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="13" font-weight="700" fill="${tc}" font-family="Inter,sans-serif">${k+1}</text></g>`:`<circle cx="${x}" cy="${y}" r="6" fill="${c}" stroke="#000" stroke-width="2"/>`}).join('');
- return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mappa del centro storico di Gallipoli${ids.length?' con le tappe del percorso':''}">
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mappa del centro storico di Gallipoli${ids.length?' con i point del percorso':''}">
 <defs><pattern id="wv" width="40" height="18" patternUnits="userSpaceOnUse"><path d="M0 9c5-5 10-5 15 0s10 5 15 0" fill="none" stroke="#00b4d8" stroke-opacity=".18" stroke-width="1.5"/></pattern></defs><rect width="${W}" height="${H}" style="fill:var(--sea2)"/><rect width="${W}" height="${H}" fill="url(#wv)"/>
 <path d="M${W} 0 L${pE[0]+4} 0 L${pE[0]-2} ${pE[1]-14} L${pE[0]} ${pE[1]+10} L${pE[0]+10} ${H} L${W} ${H}Z" style="fill:var(--land)"/><line x1="${pE[0]}" y1="${pE[1]}" x2="${pC[0]}" y2="${pC[1]}" stroke="#2c4650" stroke-width="7" stroke-linecap="round"/><text x="${(pE[0]+pC[0])/2}" y="${pE[1]+22}" text-anchor="middle" font-size="12" style="fill:var(--mut)" font-family="Inter,sans-serif">Corso Roma</text>
 <line x1="${pB[0]}" y1="${pB[1]}" x2="${pE[0]}" y2="${pE[1]}" stroke="#2c4650" stroke-width="9"/>
@@ -287,7 +290,7 @@ function mount(el,ids,cur){
 
 /* home */
 function renderTours(){
- $('#tourList').innerHTML=T.map(t=>{const lock=!t.free&&!st.pass;return `<button class="tour" data-t="${t.id}"><span class="tag ${t.free?'free':''}">${t.free?'Gratis':lock?'Con il Pass':'Sbloccato'}</span><b>${esc(t.n)}</b><span>${esc(t.d)}</span><span class="m">${fmt(t.min)} · ${t.todo?'tappe da rilevare':t.s.length+' tappe · '+km(routeLen(t.s))}</span></button>`}).join('');
+ $('#tourList').innerHTML=T.map(t=>{const lock=!t.free&&!st.pass;return `<button class="tour" data-t="${t.id}"><span class="tag ${t.free?'free':''}">${t.free?'Gratis':lock?'Con il Pass':'Sbloccato'}</span><b>${esc(t.n)}</b><span>${esc(t.d)}</span><span class="m">${fmt(t.min)} · ${t.todo?'point da rilevare':t.s.length+' point · '+km(routeLen(t.s))}</span></button>`}).join('');
  const b=$('#passBtn');b.textContent=st.pass?'Pass attivo':'Sblocca tutto';b.classList.toggle('ok',st.pass);
 }
 const fmt=m=>m<60?m+' min':m%60===0?m/60+(m===60?' ora':' ore'):m%30===0?String(m/60).replace('.',',')+' ore':Math.floor(m/60)+' h '+m%60+' min';
@@ -304,19 +307,22 @@ function openTour(t){
  if(!t.free&&!st.pass){openDlg('dlgPass');return}
  st.tour=t;st.i=0;near=new Set();go('vTour',t.n);renderTour();startGps();
 }
+const PINSVG='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>';
+const gm=p=>'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination='+p.la+','+p.lo;
 function renderTour(){
  const t=st.tour,ids=t.s;
  mount($('#tourMap'),ids,st.i);
- $('#tourSum').innerHTML=`<span><b>${fmt(t.min)}</b> durata</span><span><b>${ids.length}</b> tappe</span><span><b>${km(routeLen(ids))}</b> a piedi</span>`;
+ $('#tourSum').innerHTML=`<span><b>${fmt(t.min)}</b> durata</span><span><b>${ids.length}</b> point</span><span><b>${km(routeLen(ids))}</b> a piedi</span>`;
  $('#tourNote').innerHTML=t.todo?`<p class="note">Le edicole votive vanno rilevate sul posto, una per una: posizione, foto e storia. Quando le avrai raccolte, entrano qui.</p>`:'';
  if(!ids.length){$('#nowCard').innerHTML='';$('#stopList').innerHTML='';return}
  const p=byId[ids[st.i]],last=st.i===ids.length-1;
  const nx=last?null:byId[ids[st.i+1]];
- $('#nowCard').innerHTML=`<span class="n">Tappa ${st.i+1} di ${ids.length}</span><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p>
+ $('#nowCard').innerHTML=`<span class="n">Point ${st.i+1} di ${ids.length}</span><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p>
 <div class="acts"><button class="b1" id="talk">Ascolta</button>${OLD.has(p.id)?'<button class="b2" id="io">Ieri e oggi</button>':''}<button class="b3" id="next">${last?'Fine del giro':'Sono arrivato, avanti'}</button></div>
+<a class="gmb" href="${gm(p)}" target="_blank" rel="noopener">${PINSVG}Portami al point con Google Maps</a>
 <span class="n" id="dst"></span>
 ${nx?`<span class="n">Prossima: ${esc(nx.n)}, circa ${Math.max(1,Math.round(dist(p,nx)*1.35/75))} min a piedi</span>`:''}`;
- $('#stopList').innerHTML=ids.map((id,k)=>`<li class="${k<st.i?'done':k===st.i?'cur':''}"><button data-k="${k}"><span class="dot">${k+1}</span>${esc(byId[id].n)}${OLD.has(id)?'<span class="old">ieri/oggi</span>':''}</button></li>`).join('');
+ $('#stopList').innerHTML=ids.map((id,k)=>`<li class="${k<st.i?'done':k===st.i?'cur':''}"><button data-k="${k}"><span class="dot">${k+1}</span>${esc(byId[id].n)}${OLD.has(id)?'<span class="old">ieri/oggi</span>':''}</button><a class="gmi" href="${gm(byId[id])}" target="_blank" rel="noopener" aria-label="Apri ${esc(byId[id].n)} in Google Maps">${PINSVG}</a></li>`).join('');
  $('#talk').onclick=()=>talk(p.n+'. '+p.d);
  updDst();
  if($('#io'))$('#io').onclick=()=>openIO(p);
@@ -328,7 +334,7 @@ $('#stopList').onclick=e=>{const b=e.target.closest('button[data-k]');if(b){st.i
 let me=null,watch=null,near=new Set();
 function drawMe(){LM.forEach(m=>{if(!m.me)m.me=L.marker([me.la,me.lo],{icon:L.divIcon({className:'me'}),zIndexOffset:1000}).addTo(m.mp);else m.me.setLatLng([me.la,me.lo])})}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),5000)}
-function updDst(){const e=$('#dst');if(!e||!me||!st.tour||!st.tour.s.length)return;const d=Math.round(dist(me,byId[st.tour.s[st.i]]));e.textContent=d<30?'Sei arrivato':'Sei a '+(d>999?(d/1000).toFixed(1).replace('.',',')+' km':d+' m')+' da questa tappa'}
+function updDst(){const e=$('#dst');if(!e||!me||!st.tour||!st.tour.s.length)return;const d=Math.round(dist(me,byId[st.tour.s[st.i]]));e.textContent=d<30?'Sei arrivato':'Sei a '+(d>999?(d/1000).toFixed(1).replace('.',',')+' km':d+' m')+' da questo point'}
 function startGps(){
  if(!('geolocation' in navigator)){$('#gpsTxt').textContent='Posizione non disponibile su questo telefono.';return}
  if(watch!==null)return;
