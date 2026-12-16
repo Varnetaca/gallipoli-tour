@@ -50,7 +50,8 @@ header h1{font-size:20px;font-weight:800;flex:1;white-space:nowrap;overflow:hidd
 .hero h2 span{color:var(--az)}
 .hero p{margin:0;color:var(--mut);max-width:60ch}
 .mapbox{background:var(--sea2);border-radius:20px;overflow:hidden;border:1px solid var(--line)}
-.mapbox svg{display:block;width:100%;height:auto}
+.mapbox:not(.lf) svg{display:block;width:100%;height:auto}
+.leaflet-control-attribution{font-size:10px!important;background:rgba(0,0,0,.55)!important;color:#8ba5af!important}.leaflet-control-attribution a{color:#8ba5af!important}
 .demo{font-size:13px;color:var(--mut)}
 </style>
 <section class="view on" id="vHome">
@@ -271,7 +272,7 @@ function mount(el,ids,cur){
  if(!window.L){el.innerHTML=map(ids,cur);return}
  el.classList.add('lf');
  let m=LM.get(el);
- if(!m){el.innerHTML='';const mp=L.map(el,{zoomControl:false,attributionControl:true});
+ if(!m){el.innerHTML='';const mp=L.map(el,{zoomControl:false,attributionControl:true});mp.attributionControl.setPrefix(false);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(mp);
   el.classList.add('dk');m={mp,g:L.layerGroup().addTo(mp),me:null};LM.set(el,m)}
  m.g.clearLayers();
