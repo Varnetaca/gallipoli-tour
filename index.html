@@ -33,13 +33,15 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid va
 header{background:rgba(0,0,0,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);color:#fff;position:sticky;top:0;z-index:5}
 header .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
 header h1{font-size:20px;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#langBtn{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5);padding:0 12px;font-size:14px;letter-spacing:.04em}
 #back{background:rgba(255,255,255,.15);color:#fff;display:none}
 .pass{background:var(--sun);color:#00141a;font-size:14px}
 .pass.ok{background:rgba(255,255,255,.18);color:#fff}
 </style>
 <header><div class="wrap">
-<button id="back" aria-label="Indietro">← Indietro</button>
+<button id="back" aria-label="Indietro" data-i="back">← Indietro</button>
 <h1 id="ttl">Gallipoli Tour</h1>
+<button class="lng" id="langBtn" aria-label="Lingua / Language">EN</button>
 <button class="pass" id="passBtn">Sblocca tutto</button>
 </div></header>
 
@@ -55,10 +57,10 @@ header h1{font-size:20px;font-weight:800;flex:1;white-space:nowrap;overflow:hidd
 </style>
 <section class="view on" id="vHome">
 <div class="hero"><div class="wrap">
-<h2>La città vecchia, <span>a piedi</span>, al tuo ritmo</h2>
-<p>Scegli un percorso, segui i point sulla mappa e guarda com'era Gallipoli cento anni fa.</p>
+<h2 data-i="h2">La città vecchia, <span>a piedi</span>, al tuo ritmo</h2>
+<p data-i="heroP">Scegli un percorso, segui i point sulla mappa e guarda com'era Gallipoli cento anni fa.</p>
 <div class="mapbox hero" id="heroMap"></div><div class="legend"></div>
-<div class="demo">Versione di prova: posizioni da fonti pubbliche, alcune stimate. Da verificare sul posto.</div>
+<div class="demo" data-i="demo">Versione di prova: posizioni da fonti pubbliche, alcune stimate. Da verificare sul posto.</div>
 </div></div>
 
 <style>
@@ -75,13 +77,13 @@ header h1{font-size:20px;font-weight:800;flex:1;white-space:nowrap;overflow:hidd
 .cta{background:var(--sun);color:#00141a;width:100%;font-size:18px;min-height:56px;margin-top:6px}
 </style>
 <div class="sec"><div class="wrap">
-<h3>Percorsi pronti</h3>
+<h3 data-i="ready">Percorsi pronti</h3>
 <div class="tours" id="tourList"></div>
 </div></div>
 <div class="sec"><div class="wrap">
-<h3>Crea il tuo percorso</h3>
-<p style="margin:0 0 6px;color:var(--mut)">Dicci quanto tempo hai e cosa ti interessa: scegliamo noi i point.</p>
-<button class="cta" id="goGen">Crea il tuo percorso</button>
+<h3 data-i="mk">Crea il tuo percorso</h3>
+<p style="margin:0 0 6px;color:var(--mut)" data-i="mkP">Dicci quanto tempo hai e cosa ti interessa: scegliamo noi i point.</p>
+<button class="cta" id="goGen" data-i="goGen">Crea il tuo percorso</button>
 </div></div>
 </section>
 
@@ -94,11 +96,11 @@ header h1{font-size:20px;font-weight:800;flex:1;white-space:nowrap;overflow:hidd
 .chip[aria-pressed=true]{background:var(--sea);color:#00141a;border-color:var(--sea)}
 </style>
 <section class="view" id="vGen"><div class="wrap gen">
-<fieldset><legend>Quanto tempo hai?</legend><div class="chips" data-k="time"></div></fieldset>
-<fieldset><legend>Cosa ti interessa?</legend><div class="chips" data-k="int"></div></fieldset>
-<fieldset><legend>Che ritmo?</legend><div class="chips" data-k="pace"></div></fieldset>
-<fieldset><legend>Con chi sei?</legend><div class="chips" data-k="who"></div></fieldset>
-<button class="cta" id="doGen">Genera il percorso</button>
+<fieldset><legend data-i="q1">Quanto tempo hai?</legend><div class="chips" data-k="time"></div></fieldset>
+<fieldset><legend data-i="q2">Cosa ti interessa?</legend><div class="chips" data-k="int"></div></fieldset>
+<fieldset><legend data-i="q3">Che ritmo?</legend><div class="chips" data-k="pace"></div></fieldset>
+<fieldset><legend data-i="q4">Con chi sei?</legend><div class="chips" data-k="who"></div></fieldset>
+<button class="cta" id="doGen" data-i="doGen">Genera il percorso</button>
 <p id="genMsg" style="color:var(--mut)"></p>
 </div></section>
 
@@ -136,7 +138,7 @@ header h1{font-size:20px;font-weight:800;flex:1;white-space:nowrap;overflow:hidd
 <section class="view" id="vTour"><div class="wrap tv">
 <div class="mapbox" id="tourMap"></div><div class="legend"></div>
 <div class="sum" id="tourSum"></div>
-<div class="gpsbar"><button class="go2" id="gpsBtn">Attiva la mia posizione</button><span id="gpsTxt"></span></div>
+<div class="gpsbar"><button class="go2" id="gpsBtn" data-i="gpsBtn">Attiva la mia posizione</button><span id="gpsTxt"></span></div>
 <div id="tourNote"></div>
 <div class="now" id="nowCard"></div>
 <ul class="stops" id="stopList"></ul>
@@ -158,23 +160,23 @@ input[type=range]{width:100%;height:44px;accent-color:var(--sun)}
 <div class="dlg" id="dlgIO" role="dialog" aria-modal="true" aria-labelledby="ioT"><div class="box">
 <h3 id="ioT">Ieri e oggi</h3>
 <p style="margin:0;color:var(--mut)" id="ioHint"></p>
-<div class="cmp" id="cmp"><span id="cmpPh">Inquadra lo scorcio e scegli la foto d'epoca</span><video id="vid" playsinline muted hidden></video><img id="imgNow" alt="Lo scorcio oggi" hidden><img id="imgOld" alt="Lo scorcio com'era" hidden></div>
+<div class="cmp" id="cmp"><span id="cmpPh" data-i="cmpPh">Inquadra lo scorcio e scegli la foto d'epoca</span><video id="vid" playsinline muted hidden></video><img id="imgNow" alt="Lo scorcio oggi" hidden><img id="imgOld" alt="Lo scorcio com'era" hidden></div>
 <input type="range" id="fade" min="0" max="100" value="50" aria-label="Sfuma tra oggi e ieri">
-<div class="rng"><span>Oggi</span><span>Ieri</span></div>
+<div class="rng" data-i="oggi"><span>Oggi</span><span data-i="ieri">Ieri</span></div>
 <div class="pick">
-<label class="b1"><input type="file" accept="image/*" capture="environment" id="inNow">Usa una foto</label>
-<label class="b2"><input type="file" accept="image/*" id="inOld">Foto d'epoca</label>
+<label class="b1"><input type="file" accept="image/*" capture="environment" id="inNow"><span data-i="useP">Usa una foto</span></label>
+<label class="b2"><input type="file" accept="image/*" id="inOld"><span data-i="oldP">Foto d'epoca</span></label>
 </div>
-<button class="b3" data-close>Chiudi</button>
+<button class="b3" data-close data-i="close">Chiudi</button>
 </div></div>
 
 <div class="toast" id="toast" role="status"></div>
 <div class="dlg" id="dlgPass" role="dialog" aria-modal="true" aria-labelledby="pT"><div class="box">
 <h3 id="pT">Gallipoli Pass</h3>
-<p style="margin:0">Tutti i percorsi, il generatore su misura e i confronti Ieri/Oggi. Nell'app vera si acquista una volta sola.</p>
-<p class="note" style="margin:0">Prova: nessun pagamento, il pulsante sblocca tutto su questo telefono.</p>
-<button class="b2" id="doPass">Sblocca (prova gratuita)</button>
-<button class="b3" data-close>Non ora</button>
+<p style="margin:0" data-i="passP">Tutti i percorsi, il generatore su misura e i confronti Ieri/Oggi. Nell'app vera si acquista una volta sola.</p>
+<p class="note" style="margin:0" data-i="passN">Prova: nessun pagamento, il pulsante sblocca tutto su questo telefono.</p>
+<button class="b2" id="doPass" data-i="doPass">Sblocca (prova gratuita)</button>
+<button class="b3" data-close data-i="notNow">Non ora</button>
 </div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
@@ -231,7 +233,58 @@ const T=[
 {id:'mare',n:'Giro delle mura',min:75,d:"Tutto il perimetro dell'isola sul mare.",s:['castello','rivellino','paola','spiaggia','tramonto','sauro','domenico','diaz']},
 ];
 const LOOK={palazzi:['#041a21','#0a3c4b','M8 56h48v4H8zM12 24h40v4H12zM32 4l24 16H8zM14 30h6v24h-6zM29 30h6v24h-6zM44 30h6v24h-6z'],top:['#041a21','#0a3c4b','M32 6l7.6 15.4 17 2.5-12.3 12 2.9 16.9L32 45l-15.2 8 2.9-16.9-12.3-12 17-2.5z'],std:['#041a21','#0a3c4b','M32 6a26 26 0 1 0 .1 0zM32 14l7 18-7 18-7-18z'],chiese:['#041a21','#0a3c4b','M29 4h6v8h8v6h-8v6l16 10v26H13V34l16-10v-6h-8v-6h8zM27 60V46a5 5 0 0 1 10 0v14z'],edicole:['#041a21','#0a3c4b','M32 6l20 14v38H12V20zM22 30a10 10 0 0 1 20 0v20H22z'],foto:['#041a21','#0a3c4b','M10 20h12l5-7h10l5 7h12v34H10zM32 26a11 11 0 1 0 .1 0z'],mare:['#041a21','#0a3c4b','M4 30c7-7 14-7 21 0s14 7 21 0 14-7 18-3v8c-4-4-11-4-18 3s-14 7-21 0-14-7-21 0zM4 46c7-7 14-7 21 0s14 7 21 0 14-7 18-3v8c-4-4-11-4-18 3s-14 7-21 0-14-7-21 0z'],gusto:['#041a21','#0a3c4b','M6 32c10-14 30-16 44-4l8-8v24l-8-8C36 48 16 46 6 32zM40 28a3 3 0 1 0 .1 0z']};
-const CATS={chiese:['Chiese','#1ea7e1'],monumenti:['Monumenti','#f28c28'],foto:['Punti foto','#2bb24c'],commerciali:['Attività storiche','#8e44ad'],palazzi:['Palazzi','#f5c400']};
+const EN={
+sacrocuore:['Church of the Sacred Heart',"On Corso Roma, a few steps from the station. Designed by engineer Luigi Pastore and built between 1929 and 1943: not Baroque but a twentieth-century church, it marks the start of the walk towards the sea."],
+canneto:['Sanctuary of the Canneto',"The Baroque sanctuary of Our Lady of the Canneto, by the bridge, overlooking the Seno del Canneto bay. It is tied to the fishermen, who prayed to Our Lady for a safe return from the sea."],
+cristina:['Little Church of Saint Christina',"A small church from 1607 next to the fishing harbour, dedicated to Saint Christina, co-patron of the town: every year her feast fills the port."],
+ponte:['Seventeenth-century bridge',"The bridge linking the modern town to the island of the old town. From here you see the whole sea front of the castle: the natural starting point of every walk."],
+fontana:['Greek Fountain',"At the start of the bridge, on the mainland side. Its reliefs tell Greek myths of transformation; tradition calls it one of the oldest fountains in Italy, although its present look comes from later rebuilding."],
+pesce:['Harbour and fish market',"In the morning the boats unload their catch: sea urchins, red prawns, oily fish. Go early, before the heat rises."],
+castello:['Angevin-Aragonese Castle',"The castle guarded the only way into the island. Its round towers were built to resist cannon fire, and the sea once surrounded it almost entirely."],
+rivellino:['Rivellino Tower',"A tower standing apart from the castle, facing the harbour. It completed the defence of the town entrance."],
+paola:['Saint Francis of Paola',"Built in 1621 on Riviera Cristoforo Colombo, at the corner of Via Roncella: it looks straight at the harbour."],
+farmacia:['Palazzo Pirelli and Provenzano Pharmacy',"At the corner of Via Duomo and Via Antonietta De Pace. The palace dates from the 1500s and was reworked in Baroque times; on the ground floor is the pharmacy opened in 1814, now an apothecary again."],
+frantoio:['Underground olive mill',"An olive mill carved into the rock beneath the palaces. Gallipoli shipped the lamp oil that lit the streets of half of Europe: this was the source of the town's wealth."],
+cattedrale:["Cathedral of Saint Agatha","The Baroque heart of the island, built in the 1600s on the site of a Romanesque church and dedicated to the patron Saint Agatha. Giuseppe Zimbalo, the architect of Lecce's Baroque, also worked on the facade."],
+teresa:['Church of Saint Teresa',"A few steps past the cathedral, in Via Duomo. Built between 1687 and 1690 together with the convent of the Teresian nuns."],
+barba:['Emanuele Barba Civic Museum',"The civic museum in Via Antonietta De Pace: archaeological finds, coins, Renaissance weapons and the Coppola room, born from Emanuele Barba's collection."],
+teatro:['Garibaldi Theatre',"Opened in 1825 as the Teatro del Giglio, it is the oldest theatre in Apulia: small and intimate, in the heart of the old town."],
+corte:['Courtyards and alleys',"The corti are shared courtyards onto which several houses open: the heart of everyday life in the past. Step in quietly, people live here."],
+purita:['Church of the Purità',"Built between 1662 and 1665 by the brotherhood of the Bastasi, the harbour porters. Plain outside, its walls inside are covered in paintings: a surprise."],
+spiaggia:['Purità Beach',"The only beach inside the old town, at the foot of the walls. At sunset it is one of the most photographed views of Gallipoli."],
+immacolata:['Church of the Immaculate',"In Via Raimondo Pasca, built in 1767–1768. Inside are eighteenth-century paintings."],
+francesco:['Saint Francis of Assisi',"Its core dates from the 1200s, reworked in the 1600s and 1700s: one of the oldest churches in Gallipoli. Famous for the wooden statues of the two thieves, including the 'Malladrone'."],
+tramonto:['Sunset viewpoint',"The westernmost side of the island: the sun sets straight into the sea. Arrive half an hour before sunset."],
+sauro:['Riviera Nazario Sauro',"The promenade on the walls, with the pale church facades facing the open sea."],
+angeli:['Saint Mary of the Angels',"At the corner of Riviera Nazario Sauro and Via Angeli. White facade with a stone pediment; inside is an eighteenth-century harmonium."],
+crocifisso:['Most Holy Crucifix',"A sanctuary from 1750 on Riviera Nazario Sauro, with a Baroque interior almost entirely white."],
+domenico:['Saint Dominic of the Rosary',"Rebuilt at the end of the 1600s, it has an octagonal plan and ten Baroque altars. Inside are works by the Gallipoli painter Gian Domenico Catalano."],
+vallebona:['Palazzo Vallebona',"In Viale Giovanni Bovio, next to the Sacred Heart. Built in 1930–31, it tells the story of the modern town that grew outside the island."],
+schipa:['Schipa Cinema Theatre',"On Corso Roma, built in 1900 and named after the great Salento tenor Tito Schipa. About 500 seats."],
+canneto2:['Seno del Canneto',"The fishermen's little harbour next to the Canneto sanctuary, with the paranza boats moored."],
+mercato:['Covered market',"The covered market at the entrance to the island, open every day until late."],
+tafuri:['Palazzo Tafuri',"In Largo Bonavoglia, an example of Lecce Baroque, recognisable by its Spanish-style windows."],
+sangiorgio:['Bastion of Saint George',"Twin of the Saint Benedict bastion, on the north side of the island. By the twentieth century it had almost disappeared."],
+episcopio:["Bishop's Palace","The bishop's palace next to the cathedral. Rebuilt in 1652, it hosted King Ferdinand II in 1844."],
+diocesano:['Diocesan Museum',"In the Seminary Palace, built between 1752 and 1760, in Via Antonietta De Pace."],
+capitolo:['Palazzo del Capitolo',"In Via Bosco. Commissioned in 1730 and designed by the architect Preite."],
+museomare:['Museum of the Sea',"Inside the town hall, in Via Sant'Angelo: a small collection devoted to the whales and dolphins of the Gallipoli sea."],
+vicere:["Viceroy's olive mill","Another underground mill, in Via Santa Maria: proof of how many lay beneath the island when oil made the town rich."],
+santagata:["Bastion of Saint Agatha","On Riviera Nazario Sauro, rebuilt in the 1500s with openings for grazing fire over the sea."],
+sanfrancesco_b:['Bastion of Saint Francis',"The most imposing bastion on the island. Palazzo Ferocino was later built on top of it."],
+marea:['Marea, sea centre',"A multimedia museum about the sea, in the former Dominican cloister on Riviera Nazario Sauro."],
+sandomenico_b:['Bastion of Saint Dominic',"Also called 'of the burnt alive'. A pentagonal bastion rebuilt in 1593, it stayed in use until the end of the Second World War."],
+diaz:['Riviera Armando Diaz',"The southern promenade: walls, rocks and an open view of the Ionian Sea. Lovely in the late afternoon."]
+};
+const TEN={top:['Top 10','The ten most visited places, from the bridge to sunset.'],std:['Classic tour','The full tour of the island: history, churches and seafront.'],chiese:['Churches tour','From the Sacred Heart, near the station, to the brotherhood churches by the sea.'],palazzi:['Palaces, museums and bastions','From Corso Roma to the castle, then the noble palaces, the olive mills and the bastions by the sea.'],mare:['Around the walls',"The whole perimeter of the island along the sea."],gen:['Your tour','']};
+let LANG=null;try{LANG=localStorage.getItem('gt_lang')}catch(e){}
+if(LANG!=='it'&&LANG!=='en')LANG=(navigator.language||'it').toLowerCase().startsWith('it')?'it':'en';
+const tr=(i,e)=>LANG==='en'?e:i;
+const nm=id=>LANG==='en'&&EN[id]?EN[id][0]:byId[id].n;
+const ds=id=>LANG==='en'&&EN[id]?EN[id][1]:byId[id].d;
+const tn=t=>LANG==='en'&&TEN[t.id]?TEN[t.id][0]:t.n;
+const td=t=>LANG==='en'&&TEN[t.id]?TEN[t.id][1]:t.d;
+const CATS={chiese:['Chiese','#1ea7e1','Churches'],monumenti:['Monumenti','#f28c28','Monuments'],foto:['Punti foto','#2bb24c','Photo spots'],commerciali:['Attività storiche','#8e44ad','Historic shops'],palazzi:['Palazzi','#f5c400','Palaces']};
 const CATOF={foto:['spiaggia','tramonto','sauro','diaz','corte','canneto2'],commerciali:['farmacia','pesce','mercato'],palazzi:['vallebona','tafuri','episcopio','capitolo']};
 const cat=id=>{if(byId[id]&&byId[id].c)return 'chiese';for(const k in CATOF)if(CATOF[k].includes(id))return k;return 'monumenti'};
 const col=id=>CATS[cat(id)][1];
@@ -272,7 +325,7 @@ ${line}${dots}</svg>`;
 const LM=new Map();
 const pinEl=(n,c,cur,done,small)=>{const e=document.createElement('div');e.className='mk';const w=small?18:cur?36:28,h=Math.round(w*1.36),fill=done?'#9aa0a6':c;
  e.innerHTML=`<svg width="${w}" height="${h}" viewBox="0 0 28 38"><path d="M14 1C6.8 1 1 6.7 1 13.8 1 23.4 14 37 14 37s13-13.6 13-23.2C27 6.7 21.2 1 14 1z" fill="${fill}" stroke="${cur?'#fff':'rgba(0,0,0,.35)'}" stroke-width="${cur?2.5:1.2}"/>${small?'':`<text x="14" y="18.5" text-anchor="middle" font-family="Roboto,Inter,Arial,sans-serif" font-weight="700" font-size="12" fill="${fill==='#f5c400'?'#3a2e00':'#fff'}">${n}</text>`}</svg>`;return e};
-function legendHTML(ids){const used=new Set((ids.length?ids:P.map(p=>p.id)).map(cat));return Object.keys(CATS).filter(k=>used.has(k)).map(k=>`<span><i style="background:${CATS[k][1]}"></i>${CATS[k][0]}</span>`).join('')}
+function legendHTML(ids){const used=new Set((ids.length?ids:P.map(p=>p.id)).map(cat));return Object.keys(CATS).filter(k=>used.has(k)).map(k=>`<span><i style="background:${CATS[k][1]}"></i>${tr(CATS[k][0],CATS[k][2])}</span>`).join('')}
 function mount(el,ids,cur){
  const lg=el.nextElementSibling&&el.nextElementSibling.classList.contains('legend')?el.nextElementSibling:null;if(lg)lg.innerHTML=legendHTML(ids);
  if(!window.maplibregl){el.innerHTML=map(ids,cur);return}
@@ -285,8 +338,8 @@ function mount(el,ids,cur){
   m={mp,mk:[],me:null,line:null,ready:new Promise(r=>mp.on('load',r))};LM.set(el,m)}
  m.mk.forEach(x=>x.remove());m.mk=[];
  const list=ids.length?ids:P.map(p=>p.id),pts=list.map(id=>[byId[id].lo,byId[id].la]);
- list.forEach((id,k)=>{const e=pinEl(k+1,col(id),ids.length&&k===cur,ids.length&&k<cur,!ids.length);e.title=byId[id].n;
-  e.addEventListener('click',ev=>{ev.stopPropagation();if(ids.length){st.i=k;stopTalk();renderTour()}else{new maplibregl.Popup({offset:20,closeButton:false}).setLngLat(pts[k]).setText(byId[id].n).addTo(m.mp)}});
+ list.forEach((id,k)=>{const e=pinEl(k+1,col(id),ids.length&&k===cur,ids.length&&k<cur,!ids.length);e.title=nm(id);
+  e.addEventListener('click',ev=>{ev.stopPropagation();if(ids.length){st.i=k;stopTalk();renderTour()}else{new maplibregl.Popup({offset:20,closeButton:false}).setLngLat(pts[k]).setText(nm(id)).addTo(m.mp)}});
   m.mk.push(new maplibregl.Marker({element:e,anchor:'bottom'}).setLngLat(pts[k]).addTo(m.mp))});
  if(ids.length&&cur>=0)m.mk[cur].getElement().style.zIndex=5;
  const gj={type:'Feature',geometry:{type:'LineString',coordinates:ids.length>1?pts:[]}};
@@ -299,11 +352,11 @@ function mount(el,ids,cur){
 
 /* home */
 function renderTours(){
- $('#tourList').innerHTML=T.map(t=>{const lock=!t.free&&!st.pass;return `<button class="tour" data-t="${t.id}"><span class="tag ${t.free?'free':''}">${t.free?'Gratis':lock?'Con il Pass':'Sbloccato'}</span><b>${esc(t.n)}</b><span>${esc(t.d)}</span><span class="m">${fmt(t.min)} · ${t.todo?'point da rilevare':t.s.length+' point · '+km(routeLen(t.s))}</span></button>`}).join('');
- const b=$('#passBtn');b.textContent=st.pass?'Pass attivo':'Sblocca tutto';b.classList.toggle('ok',st.pass);
+ $('#tourList').innerHTML=T.map(t=>{const lock=!t.free&&!st.pass;return `<button class="tour" data-t="${t.id}"><span class="tag ${t.free?'free':''}">${t.free?tr('Gratis','Free'):lock?tr('Con il Pass','With the Pass'):tr('Sbloccato','Unlocked')}</span><b>${esc(tn(t))}</b><span>${esc(td(t))}</span><span class="m">${fmt(t.min)} · ${t.todo?tr('point da rilevare','points to be surveyed'):t.s.length+tr(' point · ',' points · ')+km(routeLen(t.s))}</span></button>`}).join('');
+ const b=$('#passBtn');b.textContent=st.pass?tr('Pass attivo','Pass active'):tr('Sblocca tutto','Unlock all');b.classList.toggle('ok',st.pass);
 }
-const fmt=m=>m<60?m+' min':m%60===0?m/60+(m===60?' ora':' ore'):m%30===0?String(m/60).replace('.',',')+' ore':Math.floor(m/60)+' h '+m%60+' min';
-const km=m=>(m/1000).toFixed(1).replace('.',',')+' km';
+const fmt=m=>m<60?m+' min':m%60===0?m/60+(m===60?tr(' ora',' hour'):tr(' ore',' hours')):m%30===0?(LANG==='en'?String(m/60):String(m/60).replace('.',','))+tr(' ore',' hours'):Math.floor(m/60)+' h '+m%60+' min';
+const km=m=>(LANG==='en'?(m/1000).toFixed(1):(m/1000).toFixed(1).replace('.',','))+' km';
 
 /* navigazione */
 let stack=['vHome'];
@@ -314,25 +367,25 @@ $('#back').onclick=()=>{stack.pop();const l=stack[stack.length-1];Array.isArray(
 /* tour */
 function openTour(t){
  if(!t.free&&!st.pass){openDlg('dlgPass');return}
- st.tour=t;st.i=0;near=new Set();go('vTour',t.n);renderTour();startGps();
+ st.tour=t;st.i=0;near=new Set();go('vTour',tn(t));renderTour();startGps();
 }
 const PINSVG='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>';
 const gm=p=>'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination='+p.la+','+p.lo;
 function renderTour(){
  const t=st.tour,ids=t.s;
  mount($('#tourMap'),ids,st.i);
- $('#tourSum').innerHTML=`<span><b>${fmt(t.min)}</b> durata</span><span><b>${ids.length}</b> point</span><span><b>${km(routeLen(ids))}</b> a piedi</span>`;
+ $('#tourSum').innerHTML=`<span><b>${fmt(t.min)}</b> ${tr('durata','duration')}</span><span><b>${ids.length}</b> ${tr('point','points')}</span><span><b>${km(routeLen(ids))}</b> ${tr('a piedi','on foot')}</span>`;
  $('#tourNote').innerHTML=t.todo?`<p class="note">Le edicole votive vanno rilevate sul posto, una per una: posizione, foto e storia. Quando le avrai raccolte, entrano qui.</p>`:'';
  if(!ids.length){$('#nowCard').innerHTML='';$('#stopList').innerHTML='';return}
  const p=byId[ids[st.i]],last=st.i===ids.length-1;
  const nx=last?null:byId[ids[st.i+1]];
- $('#nowCard').innerHTML=`<span class="n">Point ${st.i+1} di ${ids.length}</span><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p>
-<div class="acts"><button class="b1" id="talk">Ascolta</button>${OLD.has(p.id)?'<button class="b2" id="io">Ieri e oggi</button>':''}<button class="b3" id="next">${last?'Fine del giro':'Sono arrivato, avanti'}</button></div>
-<a class="gmb" href="${gm(p)}" target="_blank" rel="noopener">${PINSVG}Portami al point con Google Maps</a>
+ $('#nowCard').innerHTML=`<span class="n">Point ${st.i+1} ${tr('di','of')} ${ids.length}</span><h3>${esc(nm(p.id))}</h3><p>${esc(ds(p.id))}</p>
+<div class="acts"><button class="b1" id="talk">${tr('Ascolta','Listen')}</button>${OLD.has(p.id)?`<button class="b2" id="io">${tr('Ieri e oggi','Then and now')}</button>`:''}<button class="b3" id="next">${last?tr('Fine del giro','End of tour'):tr('Sono arrivato, avanti','I am here, next')}</button></div>
+<a class="gmb" href="${gm(p)}" target="_blank" rel="noopener">${PINSVG}${tr('Portami al point con Google Maps','Take me there with Google Maps')}</a>
 <span class="n" id="dst"></span>
-${nx?`<span class="n">Prossima: ${esc(nx.n)}, circa ${Math.max(1,Math.round(dist(p,nx)*1.35/75))} min a piedi</span>`:''}`;
- $('#stopList').innerHTML=ids.map((id,k)=>`<li class="${k<st.i?'done':k===st.i?'cur':''}"><button data-k="${k}"><span class="dot" style="background:${k<st.i?'#9aa0a6':col(id)};color:${k>=st.i&&cat(id)==='palazzi'?'#3a2e00':'#fff'}">${k+1}</span>${esc(byId[id].n)}${OLD.has(id)?'<span class="old">ieri/oggi</span>':''}</button><a class="gmi" href="${gm(byId[id])}" target="_blank" rel="noopener" aria-label="Apri ${esc(byId[id].n)} in Google Maps">${PINSVG}</a></li>`).join('');
- $('#talk').onclick=()=>talk(p.n+'. '+p.d);
+${nx?`<span class="n">${tr('Prossima','Next')}: ${esc(nm(nx.id))}, ${tr('circa','about')} ${Math.max(1,Math.round(dist(p,nx)*1.35/75))} min ${tr('a piedi','on foot')}</span>`:''}`;
+ $('#stopList').innerHTML=ids.map((id,k)=>`<li class="${k<st.i?'done':k===st.i?'cur':''}"><button data-k="${k}"><span class="dot" style="background:${k<st.i?'#9aa0a6':col(id)};color:${k>=st.i&&cat(id)==='palazzi'?'#3a2e00':'#fff'}">${k+1}</span>${esc(nm(id))}${OLD.has(id)?`<span class="old">${tr('ieri/oggi','then/now')}</span>`:''}</button><a class="gmi" href="${gm(byId[id])}" target="_blank" rel="noopener" aria-label="Google Maps: ${esc(nm(id))}">${PINSVG}</a></li>`).join('');
+ $('#talk').onclick=()=>talk(nm(p.id)+'. '+ds(p.id));
  updDst();
  if($('#io'))$('#io').onclick=()=>openIO(p);
  $('#next').onclick=()=>{stopTalk();if(last){stack.pop();show('vHome');return}st.i++;renderTour();};
@@ -343,16 +396,16 @@ $('#stopList').onclick=e=>{const b=e.target.closest('button[data-k]');if(b){st.i
 let me=null,watch=null,near=new Set();
 function drawMe(){LM.forEach(m=>{if(!m.me){const e=document.createElement('div');e.className='me';m.me=new maplibregl.Marker({element:e}).setLngLat([me.lo,me.la]).addTo(m.mp)}else m.me.setLngLat([me.lo,me.la])})}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),5000)}
-function updDst(){const e=$('#dst');if(!e||!me||!st.tour||!st.tour.s.length)return;const d=Math.round(dist(me,byId[st.tour.s[st.i]]));e.textContent=d<30?'Sei arrivato':'Sei a '+(d>999?(d/1000).toFixed(1).replace('.',',')+' km':d+' m')+' da questo point'}
+function updDst(){const e=$('#dst');if(!e||!me||!st.tour||!st.tour.s.length)return;const d=Math.round(dist(me,byId[st.tour.s[st.i]]));e.textContent=d<30?tr('Sei arrivato','You have arrived'):tr('Sei a ','You are ')+(d>999?(d/1000).toFixed(1)+' km':d+' m')+tr(' da questo point',' from this point')}
 function startGps(){
- if(!('geolocation' in navigator)){$('#gpsTxt').textContent='Posizione non disponibile su questo telefono.';return}
+ if(!('geolocation' in navigator)){$('#gpsTxt').textContent=tr('Posizione non disponibile su questo telefono.','Location not available on this phone.');return}
  if(watch!==null)return;
- $('#gpsTxt').textContent='Cerco la tua posizione…';
+ $('#gpsTxt').textContent=tr('Cerco la tua posizione…','Finding your location…');
  watch=navigator.geolocation.watchPosition(pos=>{
-  me={la:pos.coords.latitude,lo:pos.coords.longitude};$('#gpsTxt').textContent='Posizione attiva';$('#gpsBtn').style.display='none';
+  me={la:pos.coords.latitude,lo:pos.coords.longitude};$('#gpsTxt').textContent=tr('Posizione attiva','Location on');$('#gpsBtn').style.display='none';
   if(window.maplibregl)drawMe();updDst();
-  if(st.tour&&st.tour.s.length){const ids=st.tour.s;for(let k=st.i;k<ids.length;k++){const id=ids[k];if(dist(me,byId[id])<30&&!near.has(id)){near.add(id);try{navigator.vibrate&&navigator.vibrate([200,80,200])}catch(e){}if(k!==st.i){st.i=k;renderTour()}toast('Sei arrivato: '+byId[id].n);if(auto)talk(byId[id].n+'. '+byId[id].d);break}}}
- },err=>{watch=null;$('#gpsTxt').textContent=err.code===1?'Hai negato il permesso: attivalo dalle impostazioni del browser.':'Non riesco a trovare la posizione, riprova all\'aperto.'},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+  if(st.tour&&st.tour.s.length){const ids=st.tour.s;for(let k=st.i;k<ids.length;k++){const id=ids[k];if(dist(me,byId[id])<30&&!near.has(id)){near.add(id);try{navigator.vibrate&&navigator.vibrate([200,80,200])}catch(e){}if(k!==st.i){st.i=k;renderTour()}toast(tr('Sei arrivato: ','You have arrived: ')+nm(id));if(auto)talk(nm(id)+'. '+ds(id));break}}}
+ },err=>{watch=null;$('#gpsTxt').textContent=err.code===1?tr('Hai negato il permesso: attivalo dalle impostazioni del browser.','Permission denied: turn it on in your browser settings.'):tr('Non riesco a trovare la posizione, riprova all\'aperto.','Cannot find your location, try again outdoors.')},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
 }
 let auto=true;
 $('#gpsBtn').onclick=startGps;
@@ -361,21 +414,21 @@ $('#gpsBtn').onclick=startGps;
 let speaking=false;
 function talk(txt){
  const b=$('#talk');
- if(!('speechSynthesis' in window)){b.textContent='Audio non disponibile';return}
+ if(!('speechSynthesis' in window)){b.textContent=tr('Audio non disponibile','Audio not available');return}
  if(speaking){stopTalk();return}
- try{const u=new SpeechSynthesisUtterance(txt);u.lang='it-IT';u.rate=.97;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('it'));if(v)u.voice=v;u.onend=u.onerror=()=>{speaking=false;if(b)b.textContent='Ascolta'};speechSynthesis.speak(u);speaking=true;b.textContent='Stop'}catch(e){b.textContent='Audio non disponibile'}
+ try{const u=new SpeechSynthesisUtterance(txt);u.lang=tr('it-IT','en-GB');u.rate=.97;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith(LANG));if(v)u.voice=v;u.onend=u.onerror=()=>{speaking=false;if(b)b.textContent=tr('Ascolta','Listen')};speechSynthesis.speak(u);speaking=true;b.textContent='Stop'}catch(e){b.textContent=tr('Audio non disponibile','Audio not available')}
 }
 function stopTalk(){try{speechSynthesis.cancel()}catch(e){}speaking=false}
 
 /* generatore */
-const G={time:[['60','1 ora'],['90','1,5 ore'],['120','2 ore'],['180','3 ore']],int:[['chiese','Chiese'],['storia','Storia'],['foto','Punti foto'],['mare','Mare e mura'],['cibo','Sapori']],pace:[['lento','Con calma'],['medio','Normale'],['veloce','Svelto']],who:[['coppia','In coppia'],['famiglia','Famiglia con bambini'],['amici','Con amici'],['solo','Da solo']]};
+const GD=()=>({time:[['60',tr('1 ora','1 hour')],['90',tr('1,5 ore','1.5 hours')],['120',tr('2 ore','2 hours')],['180',tr('3 ore','3 hours')]],int:[['chiese',tr('Chiese','Churches')],['storia',tr('Storia','History')],['foto',tr('Punti foto','Photo spots')],['mare',tr('Mare e mura','Sea and walls')],['cibo',tr('Sapori','Food')]],pace:[['lento',tr('Con calma','Relaxed')],['medio','Normale'.replace('Normale',tr('Normale','Normal'))],['veloce',tr('Svelto','Brisk')]],who:[['coppia',tr('In coppia','As a couple')],['famiglia',tr('Famiglia con bambini','Family with children')],['amici',tr('Con amici','With friends')],['solo',tr('Da solo','On my own')]]});
 const sel={time:'120',int:new Set(['storia','foto']),pace:'medio',who:'coppia'};
-document.querySelectorAll('#vGen .chips').forEach(c=>{const k=c.dataset.k;c.innerHTML=G[k].map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="false">${l}</button>`).join('');c.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(k==='int'){sel.int.has(b.dataset.v)?sel.int.delete(b.dataset.v):sel.int.add(b.dataset.v)}else sel[k]=b.dataset.v;syncChips()}});
+function drawChips(){const G=GD();document.querySelectorAll('#vGen .chips').forEach(c=>{const k=c.dataset.k;c.innerHTML=G[k].map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="false">${l}</button>`).join('');c.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(k==='int'){sel.int.has(b.dataset.v)?sel.int.delete(b.dataset.v):sel.int.add(b.dataset.v)}else sel[k]=b.dataset.v;syncChips()}});syncChips()}
 function syncChips(){document.querySelectorAll('#vGen .chips').forEach(c=>{const k=c.dataset.k;c.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',k==='int'?sel.int.has(b.dataset.v):sel[k]===b.dataset.v))})}
-syncChips();
-$('#goGen').onclick=()=>{if(!st.pass){openDlg('dlgPass');return}go('vGen','Il tuo percorso')};
+drawChips();
+$('#goGen').onclick=()=>{if(!st.pass){openDlg('dlgPass');return}go('vGen',tr('Il tuo percorso','Your tour'))};
 $('#doGen').onclick=()=>{
- if(!sel.int.size){$('#genMsg').textContent='Scegli almeno un interesse.';return}
+ if(!sel.int.size){$('#genMsg').textContent=tr('Scegli almeno un interesse.','Choose at least one interest.');return}
  const budget=+sel.time,stopMin={lento:14,medio:10,veloce:7}[sel.pace]+(sel.who==='famiglia'?3:0),speed={lento:55,medio:70,veloce:85}[sel.pace]*(sel.who==='famiglia'?.85:1);
  let pool=P.filter(p=>p.t.some(t=>sel.int.has(t))).map(p=>({p,s:p.t.filter(t=>sel.int.has(t)).length+(OLD.has(p.id)?.5:0)})).sort((a,b)=>b.s-a.s);
  let chosen=[];
@@ -383,13 +436,13 @@ $('#doGen').onclick=()=>{
  if(!pool.some(x=>x.p.id==='ponte'))pool.unshift({p:byId.ponte,s:9});
  for(const x of pool){const tryIds=order([...chosen,x.p.id]);if(cost(tryIds)<=budget)chosen=tryIds}
  const t={id:'gen',n:'Il tuo percorso',min:Math.round(cost(chosen)/5)*5,d:'',s:chosen};
- $('#genMsg').textContent='';st.tour=t;st.i=0;go('vTour','Il tuo percorso');renderTour();
+ $('#genMsg').textContent='';st.tour=t;st.i=0;go('vTour',tn(t));renderTour();
 };
 
 /* ieri/oggi */
 function openIO(p){
- $('#ioT').textContent='Ieri e oggi · '+p.n;
- $('#ioHint').textContent="Mettiti davanti allo scorcio, scatta la foto e poi scegli dalla galleria la foto d'epoca dello stesso punto. Nell'app finale le foto d'epoca saranno già dentro.";
+ $('#ioT').textContent=tr('Ieri e oggi','Then and now')+' · '+nm(p.id);
+ $('#ioHint').textContent=tr("Inquadra lo scorcio e scegli dalla galleria la foto d'epoca dello stesso punto. Nell'app finale le foto d'epoca saranno già dentro.","Frame the view and pick the old photo of the same spot from your gallery. In the final app the old photos will already be included.");
  ['imgNow','imgOld'].forEach(i=>{$('#'+i).hidden=true;$('#'+i).removeAttribute('src')});$('#cmpPh').hidden=false;$('#fade').value=50;fade();
  openDlg('dlgIO');startCam();
 }
@@ -408,8 +461,14 @@ $('#passBtn').onclick=()=>{if(!st.pass)openDlg('dlgPass')};
 $('#doPass').onclick=()=>{st.pass=true;try{localStorage.setItem('gt_pass','1')}catch(e){}$('#dlgPass').classList.remove('on');renderTours()};
 $('#tourList').onclick=e=>{const b=e.target.closest('[data-t]');if(b)openTour(T.find(t=>t.id===b.dataset.t))};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.dlg.on').forEach(d=>d.classList.remove('on'))});
-mount($('#heroMap'),[],-1);
-renderTours();
+const DI={"back": ["← Indietro", "← Back"], "h2": ["La città vecchia, <span>a piedi</span>, al tuo ritmo", "The old town, <span>on foot</span>, at your pace"], "heroP": ["Scegli un percorso, segui i point sulla mappa e guarda com'era Gallipoli cento anni fa.", "Pick a tour, follow the points on the map and see what Gallipoli looked like a hundred years ago."], "demo": ["Versione di prova: posizioni da fonti pubbliche, alcune stimate. Da verificare sul posto.", "Test version: locations from public sources, some estimated. To be checked on site."], "ready": ["Percorsi pronti", "Ready-made tours"], "mk": ["Crea il tuo percorso", "Create your tour"], "mkP": ["Dicci quanto tempo hai e cosa ti interessa: scegliamo noi i point.", "Tell us how much time you have and what you like: we pick the points."], "goGen": ["Crea il tuo percorso", "Create your tour"], "q1": ["Quanto tempo hai?", "How much time do you have?"], "q2": ["Cosa ti interessa?", "What are you interested in?"], "q3": ["Che ritmo?", "What pace?"], "q4": ["Con chi sei?", "Who are you with?"], "doGen": ["Genera il percorso", "Generate the tour"], "gpsBtn": ["Attiva la mia posizione", "Turn on my location"], "ioT": ["Ieri e oggi", "Then and now"], "cmpPh": ["Inquadra lo scorcio e scegli la foto d'epoca", "Frame the view and choose the old photo"], "oggi": ["Oggi", "Today"], "ieri": ["Ieri", "Then"], "useP": ["Usa una foto", "Use a photo"], "oldP": ["Foto d'epoca", "Old photo"], "close": ["Chiudi", "Close"], "passP": ["Tutti i percorsi, il generatore su misura e i confronti Ieri/Oggi. Nell'app vera si acquista una volta sola.", "All tours, the custom tour generator and the Then/Now comparisons. In the real app it is a one-time purchase."], "passN": ["Prova: nessun pagamento, il pulsante sblocca tutto su questo telefono.", "Test: no payment, the button unlocks everything on this phone."], "doPass": ["Sblocca (prova gratuita)", "Unlock (free trial)"], "notNow": ["Non ora", "Not now"]};
+function applyLang(){document.documentElement.lang=LANG;document.querySelectorAll('[data-i]').forEach(e=>{const v=DI[e.dataset.i];if(v)e.innerHTML=v[LANG==='en'?1:0]});
+ $('#langBtn').textContent=LANG==='en'?'IT':'EN';
+ drawChips();renderTours();mount($('#heroMap'),[],-1);
+ if($('#vTour').classList.contains('on')&&st.tour){$('#ttl').textContent=tn(st.tour);renderTour()}else if($('#vGen').classList.contains('on'))$('#ttl').textContent=tr('Il tuo percorso','Your tour');
+ const g=$('#gpsTxt');if(g.textContent)g.textContent=me?tr('Posizione attiva','Location on'):'';}
+$('#langBtn').onclick=()=>{stopTalk();LANG=LANG==='en'?'it':'en';try{localStorage.setItem('gt_lang',LANG)}catch(e){}applyLang()};
+applyLang();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
