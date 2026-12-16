@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -51,14 +51,13 @@ header h1{font-size:20px;font-weight:800;flex:1;white-space:nowrap;overflow:hidd
 .hero p{margin:0;color:var(--mut);max-width:60ch}
 .mapbox{background:var(--sea2);border-radius:20px;overflow:hidden;border:1px solid var(--line)}
 .mapbox:not(.lf) svg{display:block;width:100%;height:auto}
-.leaflet-control-attribution{font-size:10px!important;background:rgba(255,255,255,.7)!important;color:#5f6368!important}.leaflet-control-attribution a{color:#5f6368!important}
 .demo{font-size:13px;color:var(--mut)}
 </style>
 <section class="view on" id="vHome">
 <div class="hero"><div class="wrap">
 <h2>La città vecchia, <span>a piedi</span>, al tuo ritmo</h2>
 <p>Scegli un percorso, segui i point sulla mappa e guarda com'era Gallipoli cento anni fa.</p>
-<div class="mapbox hero" id="heroMap"></div>
+<div class="mapbox hero" id="heroMap"></div><div class="legend"></div>
 <div class="demo">Versione di prova: posizioni da fonti pubbliche, alcune stimate. Da verificare sul posto.</div>
 </div></div>
 
@@ -118,18 +117,14 @@ header h1{font-size:20px;font-weight:800;flex:1;white-space:nowrap;overflow:hidd
 .stops li button{width:100%;display:flex;gap:12px;align-items:center;background:transparent;color:var(--ink);font-weight:500;text-align:left;border-bottom:1px solid var(--line);border-radius:0;padding:6px 0}
 .dot{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--sea);color:#00141a;font-size:14px;font-weight:700}
 .done .dot{background:var(--line);color:var(--mut)}
-.cur .dot{background:var(--sun);color:#00141a}
+.cur .dot{outline:3px solid #fff;outline-offset:1px}
 .old{font-size:12px;color:var(--mut);margin-left:auto}
 .gm{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.gm a,.go2{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:14px;background:var(--sun);color:#00141a;font-weight:600;text-decoration:none}.go2{background:transparent;color:var(--az);border:1.5px solid var(--az)}
 .mapbox.lf{height:min(52vh,460px)}.mapbox.lf.hero{height:min(44vh,380px)}
-.leaflet-container{background:#e8eaed;font:inherit}
-.leaflet-tile-pane{filter:saturate(.7) brightness(1.04) contrast(.95)}
-.dk .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.6)}
-.pin{width:28px!important;height:28px!important;margin:-28px 0 0 -14px!important;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#ea4335;border:2px solid #b31412;box-shadow:0 2px 4px rgba(0,0,0,.35);display:grid;place-items:center}
-.pin span{display:block;transform:rotate(45deg);color:#fff;font:700 12px Roboto,Inter,Arial,sans-serif}
-.pin.cur{background:#1a73e8;border-color:#0b57d0;width:34px!important;height:34px!important;margin:-34px 0 0 -17px!important}.pin.done{background:#9aa0a6;border-color:#80868b}
-.pin.s{width:18px!important;height:18px!important;margin:-18px 0 0 -9px!important}.pin.s span{display:none}
-.me{width:18px!important;height:18px!important;margin:-9px 0 0 -9px!important;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 9px rgba(26,115,232,.22),0 1px 4px rgba(0,0,0,.4)}
+.me{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 9px rgba(26,115,232,.22),0 1px 4px rgba(0,0,0,.4)}
+.mk{cursor:pointer;line-height:0}.mk svg{filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.maplibregl-map{font:inherit}.maplibregl-ctrl-attrib{font-size:10px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mut);margin:10px 0 14px}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
 .toast{position:fixed;left:12px;right:12px;bottom:16px;z-index:20;background:#00b4d8;color:#00141a;border-radius:16px;padding:14px 16px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.6);display:none}.toast.on{display:block}
 .gpsbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-4px 0 12px;color:var(--mut);font-size:14px}
 .cmp video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -139,7 +134,7 @@ header h1{font-size:20px;font-weight:800;flex:1;white-space:nowrap;overflow:hidd
 .note{background:light-dark(#0b2730,#3a2c06);border-radius:14px;padding:12px 14px;font-size:15px}
 </style>
 <section class="view" id="vTour"><div class="wrap tv">
-<div class="mapbox" id="tourMap"></div>
+<div class="mapbox" id="tourMap"></div><div class="legend"></div>
 <div class="sum" id="tourSum"></div>
 <div class="gpsbar"><button class="go2" id="gpsBtn">Attiva la mia posizione</button><span id="gpsTxt"></span></div>
 <div id="tourNote"></div>
@@ -182,7 +177,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--sun)}
 <button class="b3" data-close>Non ora</button>
 </div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
 <script>
 {
 const P=[
@@ -239,6 +234,10 @@ const T=[
 {id:'gusto',n:'Sapori e storia',min:90,d:"Pesce del giorno, olio e botteghe storiche.",s:['pesce','castello','farmacia','frantoio','cattedrale','corte']}
 ];
 const LOOK={palazzi:['#041a21','#0a3c4b','M8 56h48v4H8zM12 24h40v4H12zM32 4l24 16H8zM14 30h6v24h-6zM29 30h6v24h-6zM44 30h6v24h-6z'],top:['#041a21','#0a3c4b','M32 6l7.6 15.4 17 2.5-12.3 12 2.9 16.9L32 45l-15.2 8 2.9-16.9-12.3-12 17-2.5z'],std:['#041a21','#0a3c4b','M32 6a26 26 0 1 0 .1 0zM32 14l7 18-7 18-7-18z'],chiese:['#041a21','#0a3c4b','M29 4h6v8h8v6h-8v6l16 10v26H13V34l16-10v-6h-8v-6h8zM27 60V46a5 5 0 0 1 10 0v14z'],edicole:['#041a21','#0a3c4b','M32 6l20 14v38H12V20zM22 30a10 10 0 0 1 20 0v20H22z'],foto:['#041a21','#0a3c4b','M10 20h12l5-7h10l5 7h12v34H10zM32 26a11 11 0 1 0 .1 0z'],mare:['#041a21','#0a3c4b','M4 30c7-7 14-7 21 0s14 7 21 0 14-7 18-3v8c-4-4-11-4-18 3s-14 7-21 0-14-7-21 0zM4 46c7-7 14-7 21 0s14 7 21 0 14-7 18-3v8c-4-4-11-4-18 3s-14 7-21 0-14-7-21 0z'],gusto:['#041a21','#0a3c4b','M6 32c10-14 30-16 44-4l8-8v24l-8-8C36 48 16 46 6 32zM40 28a3 3 0 1 0 .1 0z']};
+const CATS={chiese:['Chiese','#1ea7e1'],monumenti:['Monumenti','#f28c28'],foto:['Punti foto','#2bb24c'],commerciali:['Attività storiche','#8e44ad'],palazzi:['Palazzi','#f5c400']};
+const CATOF={foto:['spiaggia','tramonto','sauro','diaz','corte','canneto2'],commerciali:['farmacia','pesce','mercato'],palazzi:['vallebona','tafuri','episcopio','capitolo']};
+const cat=id=>{if(byId[id]&&byId[id].c)return 'chiese';for(const k in CATOF)if(CATOF[k].includes(id))return k;return 'monumenti'};
+const col=id=>CATS[cat(id)][1];
 const OLD=new Set(['ponte','fontana','castello','cattedrale','purita','spiaggia','sauro','rivellino','pesce','corte']);
 const byId=Object.fromEntries(P.map(p=>[p.id,p]));
 const $=s=>document.querySelector(s);
@@ -263,7 +262,7 @@ const pB=px({la:40.0558,lo:17.9796}),pE=px({la:40.0559,lo:17.9806}),pC=px({la:40
 function map(ids,cur){
  const pts=ids.map(id=>px(byId[id]));
  const line=pts.length>1?`<polyline points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#4fd8f2" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 10"/>`:'';
- const dots=(ids.length?ids:P.map(p=>p.id)).map((id,k)=>{const [x,y]=px(byId[id]);const c=ids.length?(k===cur?'#4fd8f2':k<cur?'#2c4650':'#00b4d8'):'#00b4d8';const tc='#00141a';return ids.length?`<g><circle cx="${x}" cy="${y}" r="13" fill="${c}" stroke="#000" stroke-width="2.5"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="13" font-weight="700" fill="${tc}" font-family="Inter,sans-serif">${k+1}</text></g>`:`<circle cx="${x}" cy="${y}" r="6" fill="${c}" stroke="#000" stroke-width="2"/>`}).join('');
+ const dots=(ids.length?ids:P.map(p=>p.id)).map((id,k)=>{const [x,y]=px(byId[id]);const c=ids.length&&k<cur?'#9aa0a6':col(id);const tc='#00141a';return ids.length?`<g><circle cx="${x}" cy="${y}" r="13" fill="${c}" stroke="#000" stroke-width="2.5"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="13" font-weight="700" fill="${tc}" font-family="Inter,sans-serif">${k+1}</text></g>`:`<circle cx="${x}" cy="${y}" r="6" fill="${c}" stroke="#000" stroke-width="2"/>`}).join('');
  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mappa del centro storico di Gallipoli${ids.length?' con i point del percorso':''}">
 <defs><pattern id="wv" width="40" height="18" patternUnits="userSpaceOnUse"><path d="M0 9c5-5 10-5 15 0s10 5 15 0" fill="none" stroke="#00b4d8" stroke-opacity=".18" stroke-width="1.5"/></pattern></defs><rect width="${W}" height="${H}" style="fill:var(--sea2)"/><rect width="${W}" height="${H}" fill="url(#wv)"/>
 <path d="M${W} 0 L${pE[0]+4} 0 L${pE[0]-2} ${pE[1]-14} L${pE[0]} ${pE[1]+10} L${pE[0]+10} ${H} L${W} ${H}Z" style="fill:var(--land)"/><line x1="${pE[0]}" y1="${pE[1]}" x2="${pC[0]}" y2="${pC[1]}" stroke="#2c4650" stroke-width="7" stroke-linecap="round"/><text x="${(pE[0]+pC[0])/2}" y="${pE[1]+22}" text-anchor="middle" font-size="12" style="fill:var(--mut)" font-family="Inter,sans-serif">Corso Roma</text>
@@ -274,18 +273,28 @@ function map(ids,cur){
 ${line}${dots}</svg>`;
 }
 const LM=new Map();
+const pinEl=(n,c,cur,done,small)=>{const e=document.createElement('div');e.className='mk';const w=small?18:cur?36:28,h=Math.round(w*1.36),fill=done?'#9aa0a6':c;
+ e.innerHTML=`<svg width="${w}" height="${h}" viewBox="0 0 28 38"><path d="M14 1C6.8 1 1 6.7 1 13.8 1 23.4 14 37 14 37s13-13.6 13-23.2C27 6.7 21.2 1 14 1z" fill="${fill}" stroke="${cur?'#fff':'rgba(0,0,0,.35)'}" stroke-width="${cur?2.5:1.2}"/>${small?'':`<text x="14" y="18.5" text-anchor="middle" font-family="Roboto,Inter,Arial,sans-serif" font-weight="700" font-size="12" fill="${fill==='#f5c400'?'#3a2e00':'#fff'}">${n}</text>`}</svg>`;return e};
+function legendHTML(ids){const used=new Set((ids.length?ids:P.map(p=>p.id)).map(cat));return Object.keys(CATS).filter(k=>used.has(k)).map(k=>`<span><i style="background:${CATS[k][1]}"></i>${CATS[k][0]}</span>`).join('')}
 function mount(el,ids,cur){
- if(!window.L){el.innerHTML=map(ids,cur);return}
+ const lg=el.nextElementSibling&&el.nextElementSibling.classList.contains('legend')?el.nextElementSibling:null;if(lg)lg.innerHTML=legendHTML(ids);
+ if(!window.maplibregl){el.innerHTML=map(ids,cur);return}
  el.classList.add('lf');
  let m=LM.get(el);
- if(!m){el.innerHTML='';const mp=L.map(el,{zoomControl:false,attributionControl:true});mp.attributionControl.setPrefix(false);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(mp);
-  L.control.zoom({position:'bottomright'}).addTo(mp);m={mp,g:L.layerGroup().addTo(mp),me:null};LM.set(el,m)}
- m.g.clearLayers();
- const list=ids.length?ids:P.map(p=>p.id),pts=list.map(id=>[byId[id].la,byId[id].lo]);
- if(ids.length>1)L.polyline(pts,{color:'#1a73e8',weight:5,dashArray:'1 10',lineCap:'round',opacity:.9}).addTo(m.g);
- list.forEach((id,k)=>{const c=!ids.length?'s':k===cur?'cur':k<cur?'done':'';const mk=L.marker(pts[k],{icon:L.divIcon({className:'pin '+c,html:'<span>'+(ids.length?k+1:'')+'</span>'}),zIndexOffset:k===cur?500:0}).addTo(m.g);mk.on('click',()=>{if(ids.length){st.i=k;stopTalk();renderTour()}});mk.bindTooltip(byId[id].n)});
- setTimeout(()=>{m.mp.invalidateSize();if(ids.length&&cur>=0&&m.fitted===ids.join())m.mp.panTo(pts[cur]);else{m.mp.fitBounds(pts,{padding:[30,30],maxZoom:17});m.fitted=ids.join()}},50);
+ if(!m){el.innerHTML='';
+  const mp=new maplibregl.Map({container:el,style:'https://tiles.openfreemap.org/styles/liberty',center:[17.977,40.0552],zoom:15.4,attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false});
+  mp.touchZoomRotate.disableRotation();
+  mp.addControl(new maplibregl.NavigationControl({showCompass:false}),'bottom-right');
+  m={mp,mk:[],me:null,line:null,ready:new Promise(r=>mp.on('load',r))};LM.set(el,m)}
+ m.mk.forEach(x=>x.remove());m.mk=[];
+ const list=ids.length?ids:P.map(p=>p.id),pts=list.map(id=>[byId[id].lo,byId[id].la]);
+ list.forEach((id,k)=>{const e=pinEl(k+1,col(id),ids.length&&k===cur,ids.length&&k<cur,!ids.length);e.title=byId[id].n;
+  e.addEventListener('click',ev=>{ev.stopPropagation();if(ids.length){st.i=k;stopTalk();renderTour()}else{new maplibregl.Popup({offset:20,closeButton:false}).setLngLat(pts[k]).setText(byId[id].n).addTo(m.mp)}});
+  m.mk.push(new maplibregl.Marker({element:e,anchor:'bottom'}).setLngLat(pts[k]).addTo(m.mp))});
+ if(ids.length&&cur>=0)m.mk[cur].getElement().style.zIndex=5;
+ const gj={type:'Feature',geometry:{type:'LineString',coordinates:ids.length>1?pts:[]}};
+ m.ready.then(()=>{const src=m.mp.getSource('route');if(src)src.setData(gj);else{m.mp.addSource('route',{type:'geojson',data:gj});m.mp.addLayer({id:'route',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#1a73e8','line-width':5,'line-dasharray':[0.1,2]}})}});
+ setTimeout(()=>{m.mp.resize();const key=ids.join();if(ids.length&&cur>=0&&m.fitted===key)m.mp.easeTo({center:pts[cur],duration:500});else{const bb=pts.reduce((b,p)=>b.extend(p),new maplibregl.LngLatBounds(pts[0],pts[0]));m.mp.fitBounds(bb,{padding:45,maxZoom:17,duration:0});m.fitted=key}},60);
  if(me)drawMe();
 }
 
@@ -325,7 +334,7 @@ function renderTour(){
 <a class="gmb" href="${gm(p)}" target="_blank" rel="noopener">${PINSVG}Portami al point con Google Maps</a>
 <span class="n" id="dst"></span>
 ${nx?`<span class="n">Prossima: ${esc(nx.n)}, circa ${Math.max(1,Math.round(dist(p,nx)*1.35/75))} min a piedi</span>`:''}`;
- $('#stopList').innerHTML=ids.map((id,k)=>`<li class="${k<st.i?'done':k===st.i?'cur':''}"><button data-k="${k}"><span class="dot">${k+1}</span>${esc(byId[id].n)}${OLD.has(id)?'<span class="old">ieri/oggi</span>':''}</button><a class="gmi" href="${gm(byId[id])}" target="_blank" rel="noopener" aria-label="Apri ${esc(byId[id].n)} in Google Maps">${PINSVG}</a></li>`).join('');
+ $('#stopList').innerHTML=ids.map((id,k)=>`<li class="${k<st.i?'done':k===st.i?'cur':''}"><button data-k="${k}"><span class="dot" style="background:${k<st.i?'#9aa0a6':col(id)};color:#fff">${k+1}</span>${esc(byId[id].n)}${OLD.has(id)?'<span class="old">ieri/oggi</span>':''}</button><a class="gmi" href="${gm(byId[id])}" target="_blank" rel="noopener" aria-label="Apri ${esc(byId[id].n)} in Google Maps">${PINSVG}</a></li>`).join('');
  $('#talk').onclick=()=>talk(p.n+'. '+p.d);
  updDst();
  if($('#io'))$('#io').onclick=()=>openIO(p);
@@ -335,7 +344,7 @@ $('#stopList').onclick=e=>{const b=e.target.closest('button[data-k]');if(b){st.i
 
 /* posizione */
 let me=null,watch=null,near=new Set();
-function drawMe(){LM.forEach(m=>{if(!m.me)m.me=L.marker([me.la,me.lo],{icon:L.divIcon({className:'me'}),zIndexOffset:1000}).addTo(m.mp);else m.me.setLatLng([me.la,me.lo])})}
+function drawMe(){LM.forEach(m=>{if(!m.me){const e=document.createElement('div');e.className='me';m.me=new maplibregl.Marker({element:e}).setLngLat([me.lo,me.la]).addTo(m.mp)}else m.me.setLngLat([me.lo,me.la])})}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),5000)}
 function updDst(){const e=$('#dst');if(!e||!me||!st.tour||!st.tour.s.length)return;const d=Math.round(dist(me,byId[st.tour.s[st.i]]));e.textContent=d<30?'Sei arrivato':'Sei a '+(d>999?(d/1000).toFixed(1).replace('.',',')+' km':d+' m')+' da questo point'}
 function startGps(){
@@ -344,7 +353,7 @@ function startGps(){
  $('#gpsTxt').textContent='Cerco la tua posizione…';
  watch=navigator.geolocation.watchPosition(pos=>{
   me={la:pos.coords.latitude,lo:pos.coords.longitude};$('#gpsTxt').textContent='Posizione attiva';$('#gpsBtn').style.display='none';
-  if(window.L)drawMe();updDst();
+  if(window.maplibregl)drawMe();updDst();
   if(st.tour&&st.tour.s.length){const ids=st.tour.s;for(let k=st.i;k<ids.length;k++){const id=ids[k];if(dist(me,byId[id])<30&&!near.has(id)){near.add(id);try{navigator.vibrate&&navigator.vibrate([200,80,200])}catch(e){}if(k!==st.i){st.i=k;renderTour()}toast('Sei arrivato: '+byId[id].n);if(auto)talk(byId[id].n+'. '+byId[id].d);break}}}
  },err=>{watch=null;$('#gpsTxt').textContent=err.code===1?'Hai negato il permesso: attivalo dalle impostazioni del browser.':'Non riesco a trovare la posizione, riprova all\'aperto.'},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
 }
