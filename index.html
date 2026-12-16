@@ -126,7 +126,15 @@ header h1{font-size:20px;letter-spacing:.02em;font-weight:800;flex:1;white-space
 .mapbox.lf{height:min(52vh,460px)}.mapbox.lf.hero{height:min(44vh,380px)}
 .me{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 9px rgba(26,115,232,.22),0 1px 4px rgba(0,0,0,.4)}
 .mk{cursor:pointer;line-height:0}.mk svg{filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
-.maplibregl-map{font:inherit}.maplibregl-ctrl-attrib{font-size:10px}
+.maplibregl-map{font:inherit}
+.pp .maplibregl-popup-content{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.pp.maplibregl-popup-anchor-bottom .maplibregl-popup-tip{border-top-color:var(--card)}
+.pp.maplibregl-popup-anchor-top .maplibregl-popup-tip{border-bottom-color:var(--card)}
+.pp .maplibregl-popup-close-button{color:var(--mut);font-size:20px;padding:2px 8px;right:2px;top:2px}
+.pp-c{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.pp-n{display:block;font-size:15px;line-height:1.3;margin:2px 22px 6px 0}
+.pp-d{margin:0 0 10px;font-size:13px;line-height:1.45;color:var(--mut);max-height:9.5em;overflow:auto}
+.pp-go{display:inline-block;background:var(--sea);color:#001318;font-weight:600;font-size:13px;padding:6px 12px;border-radius:999px;text-decoration:none}.maplibregl-ctrl-attrib{font-size:10px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mut);margin:10px 0 14px}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
 .toast{position:fixed;left:12px;right:12px;bottom:16px;z-index:20;background:#00b4d8;color:#00141a;border-radius:16px;padding:14px 16px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.6);display:none}.toast.on{display:block}
 .gpsbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-4px 0 12px;color:var(--mut);font-size:14px}
@@ -340,7 +348,7 @@ function mount(el,ids,cur){
  m.mk.forEach(x=>x.remove());m.mk=[];
  const list=ids.length?ids:P.map(p=>p.id),pts=list.map(id=>[byId[id].lo,byId[id].la]);
  list.forEach((id,k)=>{const e=pinEl(k+1,col(id),ids.length&&k===cur,ids.length&&k<cur,!ids.length);e.title=nm(id);
-  e.addEventListener('click',ev=>{ev.stopPropagation();if(ids.length){st.i=k;stopTalk();renderTour()}else{new maplibregl.Popup({offset:20,closeButton:false}).setLngLat(pts[k]).setText(nm(id)).addTo(m.mp)}});
+  e.addEventListener('click',ev=>{ev.stopPropagation();if(ids.length){st.i=k;stopTalk();renderTour()}else{new maplibregl.Popup({offset:20,closeButton:true,maxWidth:'280px',className:'pp'}).setLngLat(pts[k]).setHTML(popHTML(id)).addTo(m.mp)}});
   m.mk.push(new maplibregl.Marker({element:e,anchor:'bottom'}).setLngLat(pts[k]).addTo(m.mp))});
  if(ids.length&&cur>=0)m.mk[cur].getElement().style.zIndex=5;
  const gj={type:'Feature',geometry:{type:'LineString',coordinates:ids.length>1?pts:[]}};
@@ -371,6 +379,7 @@ function openTour(t){
  st.tour=t;st.i=0;near=new Set();go('vTour',tn(t));renderTour();startGps();
 }
 const PINSVG='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>';
+function popHTML(id){const p=byId[id],c=CATS[cat(id)];return '<div class="pp-c" style="color:'+c[1]+'">'+esc(tr(c[0],c[2]))+'</div><b class="pp-n">'+esc(nm(id))+'</b><p class="pp-d">'+esc(ds(id))+'</p><a class="pp-go" target="_blank" rel="noopener" href="'+gm(p)+'">'+tr('Portami qui','Take me there')+' ↗</a>'}
 const gm=p=>'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination='+p.la+','+p.lo;
 function renderTour(){
  const t=st.tour,ids=t.s;
