@@ -51,7 +51,7 @@ header h1{font-size:20px;font-weight:800;flex:1;white-space:nowrap;overflow:hidd
 .hero p{margin:0;color:var(--mut);max-width:60ch}
 .mapbox{background:var(--sea2);border-radius:20px;overflow:hidden;border:1px solid var(--line)}
 .mapbox:not(.lf) svg{display:block;width:100%;height:auto}
-.leaflet-control-attribution{font-size:10px!important;background:rgba(0,0,0,.55)!important;color:#8ba5af!important}.leaflet-control-attribution a{color:#8ba5af!important}
+.leaflet-control-attribution{font-size:10px!important;background:rgba(255,255,255,.7)!important;color:#5f6368!important}.leaflet-control-attribution a{color:#5f6368!important}
 .demo{font-size:13px;color:var(--mut)}
 </style>
 <section class="view on" id="vHome">
@@ -122,11 +122,13 @@ header h1{font-size:20px;font-weight:800;flex:1;white-space:nowrap;overflow:hidd
 .old{font-size:12px;color:var(--mut);margin-left:auto}
 .gm{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.gm a,.go2{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:14px;background:var(--sun);color:#00141a;font-weight:600;text-decoration:none}.go2{background:transparent;color:var(--az);border:1.5px solid var(--az)}
 .mapbox.lf{height:min(52vh,460px)}.mapbox.lf.hero{height:min(44vh,380px)}
-.leaflet-container{background:#071114;font:inherit}
+.leaflet-container{background:#e8eaed;font:inherit}
 .dk .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.6)}
-.pin{display:grid;place-items:center;width:30px!important;height:30px!important;margin:-15px 0 0 -15px!important;border-radius:50%;background:#00b4d8;color:#00141a;font:700 13px Inter,sans-serif;border:2.5px solid #000;box-shadow:0 0 0 2px rgba(0,180,216,.35)}
-.pin.cur{background:#fff;transform:scale(1.15)}.pin.done{background:#2c4650;color:#9fb6be}.pin.s{width:14px!important;height:14px!important;margin:-7px 0 0 -7px!important;font-size:0}
-.me{width:18px!important;height:18px!important;margin:-9px 0 0 -9px!important;border-radius:50%;background:#2f80ff;border:3px solid #fff;box-shadow:0 0 0 8px rgba(47,128,255,.25)}
+.pin{width:28px!important;height:28px!important;margin:-28px 0 0 -14px!important;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#ea4335;border:2px solid #b31412;box-shadow:0 2px 4px rgba(0,0,0,.35);display:grid;place-items:center}
+.pin span{transform:rotate(45deg);color:#fff;font:700 12px Roboto,Inter,Arial,sans-serif}
+.pin.cur{background:#1a73e8;border-color:#0b57d0;width:34px!important;height:34px!important;margin:-34px 0 0 -17px!important}.pin.done{background:#9aa0a6;border-color:#80868b}
+.pin.s{width:18px!important;height:18px!important;margin:-18px 0 0 -9px!important}.pin.s span{display:none}
+.me{width:18px!important;height:18px!important;margin:-9px 0 0 -9px!important;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 9px rgba(26,115,232,.22),0 1px 4px rgba(0,0,0,.4)}
 .toast{position:fixed;left:12px;right:12px;bottom:16px;z-index:20;background:#00b4d8;color:#00141a;border-radius:16px;padding:14px 16px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.6);display:none}.toast.on{display:block}
 .gpsbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-4px 0 12px;color:var(--mut);font-size:14px}
 .cmp video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -276,12 +278,12 @@ function mount(el,ids,cur){
  el.classList.add('lf');
  let m=LM.get(el);
  if(!m){el.innerHTML='';const mp=L.map(el,{zoomControl:false,attributionControl:true});mp.attributionControl.setPrefix(false);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(mp);
-  el.classList.add('dk');m={mp,g:L.layerGroup().addTo(mp),me:null};LM.set(el,m)}
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd',attribution:'&copy; OpenStreetMap &copy; CARTO'}).addTo(mp);
+  L.control.zoom({position:'bottomright'}).addTo(mp);m={mp,g:L.layerGroup().addTo(mp),me:null};LM.set(el,m)}
  m.g.clearLayers();
  const list=ids.length?ids:P.map(p=>p.id),pts=list.map(id=>[byId[id].la,byId[id].lo]);
- if(ids.length>1)L.polyline(pts,{color:'#4fd8f2',weight:4,dashArray:'2 9',lineCap:'round'}).addTo(m.g);
- list.forEach((id,k)=>{const c=!ids.length?'s':k===cur?'cur':k<cur?'done':'';const mk=L.marker(pts[k],{icon:L.divIcon({className:'pin '+c,html:ids.length?String(k+1):''}),zIndexOffset:k===cur?500:0}).addTo(m.g);mk.on('click',()=>{if(ids.length){st.i=k;stopTalk();renderTour()}});mk.bindTooltip(byId[id].n)});
+ if(ids.length>1)L.polyline(pts,{color:'#1a73e8',weight:5,dashArray:'1 10',lineCap:'round',opacity:.9}).addTo(m.g);
+ list.forEach((id,k)=>{const c=!ids.length?'s':k===cur?'cur':k<cur?'done':'';const mk=L.marker(pts[k],{icon:L.divIcon({className:'pin '+c,html:'<span>'+(ids.length?k+1:'')+'</span>'}),zIndexOffset:k===cur?500:0}).addTo(m.g);mk.on('click',()=>{if(ids.length){st.i=k;stopTalk();renderTour()}});mk.bindTooltip(byId[id].n)});
  setTimeout(()=>{m.mp.invalidateSize();if(ids.length&&cur>=0&&m.fitted===ids.join())m.mp.panTo(pts[cur]);else{m.mp.fitBounds(pts,{padding:[30,30],maxZoom:17});m.fitted=ids.join()}},50);
  if(me)drawMe();
 }
