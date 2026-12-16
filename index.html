@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gallipoli Tour</title>
-<meta name="description" content="Prototipo di app per tour a piedi autoguidati nel centro storico di Gallipoli. Si sceglie un percorso pronto o se ne crea uno su misura, si seguono le tappe numerate su una mappa disegnata dell'isola, si ascolta la descrizione di ogni tappa e si confronta una foto d'epoca con lo scorcio di oggi con una barra di sfumatura. Audioguida, city tour, itinerario turistico.">
+<title>E-POLIS Gallipoli</title>
+<meta name="description" content="E-POLIS Gallipoli: app per tour a piedi autoguidati nel centro storico di Gallipoli. Si sceglie un percorso pronto o se ne crea uno su misura, si seguono le tappe numerate su una mappa disegnata dell'isola, si ascolta la descrizione di ogni tappa e si confronta una foto d'epoca con lo scorcio di oggi con una barra di sfumatura. Audioguida, city tour, itinerario turistico.">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -32,7 +32,8 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid va
 <style>
 header{background:rgba(0,0,0,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);color:#fff;position:sticky;top:0;z-index:5}
 header .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
-header h1{font-size:20px;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1 small{font-weight:500;color:var(--az);font-size:.8em}
+header h1{font-size:20px;letter-spacing:.02em;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #langBtn{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5);padding:0 12px;font-size:14px;letter-spacing:.04em}
 #back{background:rgba(255,255,255,.15);color:#fff;display:none}
 .pass{background:var(--sun);color:#00141a;font-size:14px}
@@ -40,7 +41,7 @@ header h1{font-size:20px;font-weight:800;flex:1;white-space:nowrap;overflow:hidd
 </style>
 <header><div class="wrap">
 <button id="back" aria-label="Indietro" data-i="back">← Indietro</button>
-<h1 id="ttl">Gallipoli Tour</h1>
+<h1 id="ttl">E-POLIS <small>Gallipoli</small></h1>
 <button class="lng" id="langBtn" aria-label="Lingua / Language">EN</button>
 <button class="pass" id="passBtn">Sblocca tutto</button>
 </div></header>
@@ -360,7 +361,7 @@ const km=m=>(LANG==='en'?(m/1000).toFixed(1):(m/1000).toFixed(1).replace('.',','
 
 /* navigazione */
 let stack=['vHome'];
-function show(v,title){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));$('#ttl').textContent=title||'Gallipoli Tour';$('#back').style.display=v==='vHome'?'none':'block';window.scrollTo(0,0);stopTalk()}
+function show(v,title){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));if(title)$('#ttl').textContent=title;else $('#ttl').innerHTML='E-POLIS <small>Gallipoli</small>';$('#back').style.display=v==='vHome'?'none':'block';window.scrollTo(0,0);stopTalk()}
 function go(v,t){stack.push([v,t]);show(v,t)}
 $('#back').onclick=()=>{stack.pop();const l=stack[stack.length-1];Array.isArray(l)?show(l[0],l[1]):show('vHome')};
 
