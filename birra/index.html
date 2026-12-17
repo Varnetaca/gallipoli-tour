@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Birra Condivisa</title>
+<title>E-BEER</title>
 <meta name="description" content="La birra della community: ognuno fa una modifica al giorno e la ricetta nasce dalle idee di tutti.">
 <meta name="theme-color" content="#120d08">
 <link rel="manifest" href="manifest.webmanifest">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Birra Condivisa">
+<meta name="apple-mobile-web-app-title" content="E-BEER">
 <style>
 :root{color-scheme:dark;--bg:#120d08;--card:#1c1510;--card2:#251b13;--line:#33261a;--ink:#f6ece0;--mut:#b09a84;--amb:#f2a93b;--amb2:#ffcf7a;--bad:#ff8a6b;--ok:#8fd694}
 *{box-sizing:border-box}
@@ -112,6 +112,16 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 .mini svg{width:28px;height:36px;flex:none}
 .mini b{flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini span{font-size:13px;color:var(--mut);white-space:nowrap}
+.acc{margin-top:8px;display:flex;justify-content:center}
+.acc button{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px 6px 6px;font-size:14px}
+.acc button.lg{padding:8px 14px;border-color:#8e5cf7;color:#d7c4ff;font-weight:700}
+.acc img,.acc .av{width:26px;height:26px;border-radius:50%;object-fit:cover;background:#8e5cf7;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff}
+.acc small{color:var(--mut)}
+.dlg{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.dlg[hidden]{display:none}
+.dlg .box{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:18px;width:100%;max-width:480px;display:grid;gap:10px;margin-bottom:env(safe-area-inset-bottom)}
+.dlg h3{margin:0;font-size:20px}.dlg p{margin:0;color:var(--mut);font-size:14px}.dlg .small{font-size:12px}
+.nos{color:#b79cff;font-size:12px;font-weight:700;margin-left:4px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,150%);background:var(--ink);color:#1a1108;padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;transition:transform .25s;z-index:30;max-width:92vw;text-align:center}
 .toast.on{transform:translate(-50%,0)}
 @keyframes up{from{transform:translateY(0);opacity:0}15%{opacity:.8}to{transform:translateY(-190px);opacity:0}}
@@ -122,7 +132,16 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 <body>
 <div class="mini" id="mini" aria-hidden="true"><svg viewBox="0 0 120 160"><path d="M14 18 H106 L96 150 H24 Z" fill="#fff" opacity=".12"/><path id="miniBeer" d="M17 40 H103 L95 147 H25 Z"/><path d="M15 22 H105 L103 42 H17 Z" fill="#fff8ea"/></svg><b id="miniStyle">—</b><span id="miniAbv"></span></div>
 
-<header class="wrap"><h1>BIRRA <span>CONDIVISA</span></h1><div id="testB" hidden style="color:#ff8a6b;font-size:12px;font-weight:700">MODALITÀ DI PROVA</div><p>La birra della community: ognuno aggiunge la sua idea</p><div class="live" id="live"><i></i><span id="liveT">Mi collego…</span></div></header>
+<header class="wrap"><h1>E-<span>BEER</span></h1><div id="testB" hidden style="color:#ff8a6b;font-size:12px;font-weight:700">MODALITÀ DI PROVA</div><p>La birra della community: ognuno aggiunge la sua idea</p><div class="live" id="live"><i></i><span id="liveT">Mi collego…</span></div>
+<div class="acc" id="acc"></div></header>
+<div class="dlg" id="dlgLogin" hidden><div class="box">
+ <h3>Accedi con Nostr</h3>
+ <p>Con il tuo account Nostr le modifiche portano il tuo nome e la tua foto, e la regola "una al giorno" vale per il tuo account su qualsiasi telefono.</p>
+ <button class="btn p" id="lgExt" hidden>Usa l'estensione Nostr</button>
+ <button class="btn p" id="lgAmber">Accedi con Amber (Android)</button>
+ <p class="small">Amber è l'app gratuita per Android che custodisce la tua chiave Nostr: E-BEER non vede mai la tua chiave privata.</p>
+ <button class="btn s" data-x>Continua senza account</button>
+</div></div>
 
 <main class="wrap">
 <section class="hero" id="hero" aria-live="polite">
@@ -248,7 +267,8 @@ function colorName(s){return s<3?'paglierino':s<5?'dorato':s<8?'oro intenso':s<1
 
 /* ===== community ===== */
 const RELAYS=['wss://relay.damus.io','wss://nos.lol','wss://relay.primal.net','wss://relay.nostr.band'];
-const TEST=new URLSearchParams(location.search).has('test');
+const QS=new URLSearchParams(location.search);
+const TEST=QS.has('test')||QS.has('ambertestpk')||QS.has('ambertestsign');
 const KIND=8477,TAG=TEST?'birracondivisa-test':'birracondivisa-v1',SP=TEST?'bct_':'bc_';
 const COOLDOWN=20*3600;            // secondi tra due mosse della stessa persona (lato app 24h, regola 20h per tolleranza)
 const UI_COOLDOWN=24*3600;
@@ -337,9 +357,32 @@ function replay(){
 let SK=null;try{SK=localStorage.getItem('bc_sk')}catch(e){}
 if(!SK||!/^[0-9a-f]{64}$/.test(SK)){SK=NOS.newKey();try{localStorage.setItem('bc_sk',SK)}catch(e){}}
 const PK=NOS.pubFromSec(SK);
+/* accesso Nostr: estensione (NIP-07) o Amber (NIP-55) */
+let AUTH=null;try{AUTH=JSON.parse(localStorage.getItem('bc_auth'))}catch(e){}
+const ME=()=>AUTH&&AUTH.pk||PK;
+const PROF={};try{Object.assign(PROF,JSON.parse(localStorage.getItem('bc_prof'))||{})}catch(e){}
+const AMB=TEST?'ambertest':'amber';
+const cbUrl=k=>location.origin+location.pathname+'?'+AMB+k+'=';
+function setAuth(a){AUTH=a;try{a?localStorage.setItem('bc_auth',JSON.stringify(a)):localStorage.removeItem('bc_auth')}catch(e){}renderAcc();if(a)loadProfiles([a.pk]);if(typeof renderAll==='function'&&STATE)renderAll()}
+function profName(pk){const p=PROF[pk];return p&&(p.display_name||p.name)||''}
+function renderAcc(){const el=$('#acc');
+ if(!AUTH){el.innerHTML='<button class="lg" id="accBtn">🔑 Accedi con Nostr</button>';$('#nick').hidden=false}
+ else{const p=PROF[AUTH.pk]||{},nm=profName(AUTH.pk)||NOS.npubEncode(AUTH.pk).slice(0,14)+'…';
+  const av=p.picture&&/^https:\/\//.test(p.picture)?`<img src="${esc(p.picture)}" alt="" referrerpolicy="no-referrer">`:`<span class="av">${esc((nm[0]||'?').toUpperCase())}</span>`;
+  el.innerHTML=`<button id="accBtn">${av}<span>${esc(nm)}</span><small>· esci</small></button>`;$('#nick').hidden=true}
+ $('#accBtn').onclick=()=>{if(AUTH){if(confirm('Vuoi uscire dal tuo account Nostr?'))setAuth(null)}else{$('#lgExt').hidden=!window.nostr;$('#dlgLogin').hidden=false}}}
+$('#dlgLogin').addEventListener('click',e=>{if(e.target.id==='dlgLogin'||e.target.closest('[data-x]'))$('#dlgLogin').hidden=true});
+$('#lgExt').onclick=async()=>{try{const pk=await window.nostr.getPublicKey();if(!/^[0-9a-f]{64}$/.test(pk))throw 0;$('#dlgLogin').hidden=true;setAuth({m:'ext',pk});toast('Accesso fatto ✓')}catch(e){toast('L\'estensione non ha dato l\'accesso')}};
+$('#lgAmber').onclick=()=>{if(!/android/i.test(navigator.userAgent)&&!confirm('Amber funziona solo su Android. Provo comunque?'))return;
+ location.href='nostrsigner:?compressionType=none&returnType=signature&type=get_public_key&callbackUrl='+cbUrl('pk')};
+/* profili Nostr (nome e foto) */
+function loadProfiles(pks){pks=[...new Set(pks)].filter(k=>/^[0-9a-f]{64}$/.test(k));if(!pks.length)return;
+ const best={};NOS.query(RELAYS,{kinds:[0],authors:pks.slice(0,300)},{live:false,timeout:5000,
+  onEvent:e=>{if(e.kind!==0||(best[e.pubkey]&&best[e.pubkey]>=e.created_at))return;try{const c=JSON.parse(e.content);best[e.pubkey]=e.created_at;PROF[e.pubkey]={name:String(c.name||'').slice(0,40),display_name:String(c.display_name||c.displayName||'').slice(0,40),picture:String(c.picture||'').slice(0,400)}}catch(x){}},
+  onDone:()=>{try{localStorage.setItem('bc_prof',JSON.stringify(PROF))}catch(e){}renderAcc();if(typeof renderHist==='function')renderHist()}})}
 if(TEST)$('#testB').hidden=false;
 try{$('#nick').value=localStorage.getItem('bc_nick')||''}catch(e){}
-function myLast(){const mine=STATE.hist.filter(h=>h.e.pubkey===PK).map(h=>h.e.created_at);let l=mine.length?Math.max(...mine):0;try{l=Math.max(l,+localStorage.getItem(SP+'last')||0)}catch(e){}return l}
+function myLast(){const mine=STATE.hist.filter(h=>h.e.pubkey===ME()).map(h=>h.e.created_at);let l=mine.length?Math.max(...mine):0;try{l=Math.max(l,+localStorage.getItem(SP+'last')||0)}catch(e){}return l}
 
 /* ===== pinta ===== */
 const bub=$('#bubbles');
@@ -393,7 +436,7 @@ function when(ts){const d=new Date(ts*1000),now=new Date();const t=d.toLocaleTim
 function renderHist(){
  const H=STATE.hist.slice().reverse();$('#histN').textContent=STATE.hist.length?`${STATE.hist.length} ${STATE.hist.length===1?'modifica':'modifiche'} · ${STATE.people} ${STATE.people===1?'persona':'persone'}`:'';
  const list=showAll?H:H.slice(0,15);
- $('#hist').innerHTML=(list.length?list.map(h=>`<div class="h${h.e.pubkey===PK?' me':''}"><b>${esc(h.name)}</b> ${esc(describe(h.op))} → <b>${esc(h.style)}</b><div>${when(h.e.created_at)}${h.e.pubkey===PK?' · la tua':''}</div></div>`).join(''):'')+
+ $('#hist').innerHTML=(list.length?list.map(h=>`<div class="h${h.e.pubkey===ME()?' me':''}"><b>${esc(profName(h.e.pubkey)||h.name)}</b>${PROF[h.e.pubkey]?'<span class="nos">✓ nostr</span>':''} ${esc(describe(h.op))} → <b>${esc(h.style)}</b><div>${when(h.e.created_at)}${h.e.pubkey===ME()?' · la tua':''}</div></div>`).join(''):'')+
   `<div class="h"><b>Si parte</b> da una Pale Ale semplice: 4 kg di malto Pale Ale, 25 g di Cascade, lievito americano.</div>`;
  $('#more').hidden=showAll||H.length<=15;
 }
@@ -453,17 +496,25 @@ $('#confirm').onclick=async()=>{
  const nick=$('#nick').value.trim().slice(0,24);try{localStorage.setItem('bc_nick',nick)}catch(e){}
  const b=$('#confirm');b.disabled=true;b.textContent='Invio…';
  try{
-  const ev=await NOS.finish({kind:KIND,created_at:Math.floor(Date.now()/1000),tags:[['t',TAG]],content:JSON.stringify({op,n:nick})},SK);
-  const r=await NOS.publish(RELAYS,ev);
-  if(r.ok>0){EVENTS.set(ev.id,ev);try{localStorage.setItem(SP+'last',String(ev.created_at))}catch(e){}cacheSave();replay();closeEd();renderAll();toast('Fatto! La tua idea ora è nella birra 🍺');window.scrollTo({top:0,behavior:'smooth'})}
-  else toast('Non riesco a inviarla: controlla la connessione e riprova');
+  const base={kind:KIND,created_at:Math.floor(Date.now()/1000),tags:[['t',TAG]],content:JSON.stringify({op,n:AUTH?(profName(AUTH.pk)||nick):nick})};
+  let ev;
+  if(AUTH&&AUTH.m==='ext'){ev=await window.nostr.signEvent(base);if(!ev||ev.pubkey!==AUTH.pk)throw new Error('firma')}
+  else if(AUTH&&AUTH.m==='amber'){base.pubkey=AUTH.pk;base.id=await NOS.eventId(base);try{localStorage.setItem('bc_pending',JSON.stringify(base))}catch(e){}
+   location.href='nostrsigner:'+encodeURIComponent(JSON.stringify(base))+'?compressionType=none&returnType=signature&type=sign_event&callbackUrl='+cbUrl('sign');return}
+  else ev=await NOS.finish(base,SK);
+  await sendEvent(ev);
  }catch(e){toast('Errore durante l\'invio, riprova')}
  b.textContent='Conferma la mia modifica';preview();
 };
+async function sendEvent(ev){
+ const r=await NOS.publish(RELAYS,ev);
+ if(r.ok>0){EVENTS.set(ev.id,ev);try{localStorage.setItem(SP+'last',String(ev.created_at))}catch(e){}cacheSave();replay();closeEd();renderAll();toast('Fatto! La tua idea ora è nella birra 🍺');window.scrollTo({top:0,behavior:'smooth'})}
+ else toast('Non riesco a inviarla: controlla la connessione e riprova');
+}
 $('#more').onclick=()=>{showAll=true;renderHist()};
 $('#share').onclick=async()=>{const url=location.origin+location.pathname+(TEST?'?test':'');const c=calc(STATE.R),st=matchStyle(c,STATE.R).best;
  const text=`Stiamo facendo una birra tutti insieme: oggi è ${st?st[0]:'senza stile'}, ${it(c.abv,1)}%. Aggiungi la tua idea:`;
- try{if(navigator.share){await navigator.share({title:'Birra Condivisa',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{if(navigator.share){await navigator.share({title:'E-BEER',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(text+' '+url);toast('Link copiato')}catch(e){prompt('Copia il link',url)}};
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2600)}
 try{new IntersectionObserver(([en])=>$('#mini').classList.toggle('on',!en.isIntersecting),{threshold:0}).observe($('#pint'))}catch(e){}
@@ -471,13 +522,23 @@ try{new IntersectionObserver(([en])=>$('#mini').classList.toggle('on',!en.isInte
 /* ===== caricamento ===== */
 function cacheSave(){try{localStorage.setItem(SP+'ev',JSON.stringify([...EVENTS.values()].slice(-3000)))}catch(e){}}
 if(!new URLSearchParams(location.search).has('nocache'))try{(JSON.parse(localStorage.getItem(SP+'ev'))||[]).forEach(e=>e&&e.id&&EVENTS.set(e.id,e))}catch(e){}
-let ready=false;replay();renderAll();
+let ready=false;replay();renderAcc();renderAll();
+(async()=>{const pkv=QS.get(AMB+'pk'),sg=QS.get(AMB+'sign');if(pkv==null&&sg==null)return;
+ history.replaceState(null,'',location.pathname+(TEST?'?test':''));
+ if(pkv!=null){const pk=NOS.npubDecode(decodeURIComponent(pkv));if(pk){setAuth({m:'amber',pk});toast('Accesso con Amber fatto ✓')}else toast('Amber non ha restituito la chiave')}
+ if(sg!=null){let pend=null;try{pend=JSON.parse(localStorage.getItem('bc_pending'))}catch(e){}localStorage.removeItem('bc_pending');
+  let v=decodeURIComponent(sg).trim(),ev=null;
+  if(/^[0-9a-f]{128}$/.test(v)&&pend){ev=Object.assign({},pend,{sig:v})}
+  else{try{const o=JSON.parse(v);if(o&&o.sig&&o.id)ev=o}catch(e){}}
+  if(ev){toast('Invio la tua modifica…');await sendEvent(ev)}else toast('Firma non ricevuta da Amber')}
+})();
+loadProfiles([...new Set(STATE.hist.map(h=>h.e.pubkey))].concat(AUTH?[AUTH.pk]:[]));
 const okEv=e=>e&&e.kind===KIND&&typeof e.content==='string'&&Array.isArray(e.tags)&&e.tags.some(t=>t[0]==='t'&&t[1]===TAG);
 let pend=null;const later=()=>{clearTimeout(pend);pend=setTimeout(()=>{replay();renderAll();cacheSave()},250)};
 let openRelays=0;
 NOS.query(RELAYS,{kinds:[KIND],'#t':[TAG],limit:5000},{
  onEvent:e=>{if(!okEv(e)||EVENTS.has(e.id))return;EVENTS.set(e.id,e);if(ready)later()},
- onDone:()=>{ready=true;replay();renderAll();cacheSave();const l=$('#live');l.classList.add('on');$('#liveT').textContent='Birra in diretta'}
+ onDone:()=>{ready=true;replay();renderAll();cacheSave();loadProfiles(STATE.hist.map(h=>h.e.pubkey));const l=$('#live');l.classList.add('on');$('#liveT').textContent='Birra in diretta'}
 });
 setInterval(renderCta,60000);
 window.addEventListener('online',()=>location.reload());

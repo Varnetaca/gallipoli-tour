@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VICOLY Gallipoli</title>
+<meta name="description" content="VICOLY Gallipoli: app per tour a piedi autoguidati nel centro storico di Gallipoli. Si sceglie un percorso pronto o se ne crea uno su misura, si seguono le tappe numerate su una mappa disegnata dell'isola, si ascolta la descrizione di ogni tappa e si confronta una foto d'epoca con lo scorcio di oggi con una barra di sfumatura. Audioguida, city tour, itinerario turistico.">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="VICOLY Gallipoli">
+<meta name="application-name" content="VICOLY Gallipoli">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050708;--ink:#eaf6fa;--mut:#8ba5af;--sea:#00b4d8;--sea2:#071114;--sun:#1ec8ea;--coral:#0090c0;--deep:#000;--card:#0d1316;--line:#1b2930;--land:#151b1e;--az:#4fd8f2}
+
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:0 16px;font-weight:600}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.view{display:none}.view.on{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:rgba(0,0,0,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);color:#fff;position:sticky;top:0;z-index:5}
+header .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
+header h1 small{font-weight:500;color:var(--az);font-size:.8em}
+header h1{font-size:20px;letter-spacing:.02em;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.langm{position:absolute;top:calc(100% + 6px);right:12px;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;display:grid;min-width:170px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.langm[hidden]{display:none}.langm button{background:transparent;color:var(--ink);border:0;text-align:start;padding:10px 12px;border-radius:10px;font-size:15px;display:flex;gap:10px;align-items:center}
+.langm button b{color:var(--az);min-width:26px;font-size:13px}.langm button.on{background:var(--sea2)}
+[dir=rtl] .langm{right:auto;left:12px}
+#langBtn{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5);padding:0 12px;font-size:14px;letter-spacing:.04em}
+#back{background:rgba(255,255,255,.15);color:#fff;display:none}
+.pass{background:var(--sun);color:#00141a;font-size:14px}
+.pass.ok{background:rgba(255,255,255,.18);color:#fff}
+</style>
+<header><div class="wrap">
+<button id="back" aria-label="Indietro" data-i="back">← Indietro</button>
+<h1 id="ttl">VICOLY <small>Gallipoli</small></h1>
+<button class="lng" id="langBtn" aria-label="Lingua / Language">IT</button><div id="langMenu" class="langm" hidden></div>
+<button class="pass" id="passBtn">Sblocca tutto</button>
+</div></header>
+
+<style>
+.hero{background:#000;color:#fff;padding:4px 0 26px;border-bottom:1px solid var(--line)}
+.hero .wrap{display:grid;gap:14px}
+.hero h2{font-size:clamp(32px,8vw,52px);font-weight:800}
+.hero h2 span{color:var(--az)}
+.hero p{margin:0;color:var(--mut);max-width:60ch}
+.mapbox{background:var(--sea2);border-radius:20px;overflow:hidden;border:1px solid var(--line)}
+.mapbox:not(.lf) svg{display:block;width:100%;height:auto}
+.demo{font-size:13px;color:var(--mut)}
+</style>
+<section class="view on" id="vHome">
+<div class="hero"><div class="wrap">
+<h2 data-i="h2">Perditi tra i vicoli, <span>scopri Gallipoli</span></h2>
+<p data-i="heroP">Scegli un percorso, segui i point sulla mappa e guarda com'era Gallipoli cento anni fa.</p>
+<div class="mapbox hero" id="heroMap"></div><div class="legend"></div>
+<div class="demo" data-i="demo">Versione di prova: posizioni da fonti pubbliche, alcune stimate. Da verificare sul posto.</div>
+</div></div>
+
+<style>
+.sec{padding:28px 0 8px}
+.sec h3{font-size:26px;margin-bottom:14px}
+.tours{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
+.tour{background:var(--card);border-radius:18px;padding:16px;text-align:left;color:var(--ink);display:grid;gap:6px;font-weight:400;min-height:0;border:1px solid var(--line)}
+.tour b{font-family:Archivo,sans-serif;font-size:19px}
+.tour .m{color:var(--mut);font-size:14px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;border:1px solid var(--az);color:var(--az);justify-self:start}
+.tag.lock{background:var(--sun);color:#00141a}
+.tag.free{background:var(--az);color:#00141a}
+.tag.on{background:transparent}
+.cta{background:var(--sun);color:#00141a;width:100%;font-size:18px;min-height:56px;margin-top:6px}
+</style>
+<div class="sec"><div class="wrap">
+<h3 data-i="ready">Percorsi pronti</h3>
+<div class="tours" id="tourList"></div>
+</div></div>
+<div class="sec"><div class="wrap">
+<h3 data-i="mk">Crea il tuo percorso</h3>
+<p style="margin:0 0 6px;color:var(--mut)" data-i="mkP">Dicci quanto tempo hai e cosa ti interessa: scegliamo noi i point.</p>
+<button class="cta" id="goGen" data-i="goGen">Crea il tuo percorso</button>
+</div></div>
+</section>
+
+<style>
+.gen{padding:22px 0}
+.gen fieldset{border:0;padding:0;margin:0 0 20px}
+.gen legend{font-family:Archivo,sans-serif;font-weight:700;font-size:19px;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500}
+.chip[aria-pressed=true]{background:var(--sea);color:#00141a;border-color:var(--sea)}
+</style>
+<section class="view" id="vGen"><div class="wrap gen">
+<fieldset><legend data-i="q1">Quanto tempo hai?</legend><div class="chips" data-k="time"></div></fieldset>
+<fieldset><legend data-i="q2">Cosa ti interessa?</legend><div class="chips" data-k="int"></div></fieldset>
+<fieldset><legend data-i="q3">Che ritmo?</legend><div class="chips" data-k="pace"></div></fieldset>
+<fieldset><legend data-i="q4">Con chi sei?</legend><div class="chips" data-k="who"></div></fieldset>
+<button class="cta" id="doGen" data-i="doGen">Genera il percorso</button>
+<p id="genMsg" style="color:var(--mut)"></p>
+</div></section>
+
+<style>
+.tv{padding:16px 0}
+.tv .mapbox{margin-bottom:14px}
+.sum{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--mut);font-size:15px;margin-bottom:14px}
+.sum b{color:var(--ink);font-size:18px}
+.now{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;display:grid;gap:10px}
+.now .n{font-size:14px;color:var(--mut);font-weight:600}
+.now h3{font-size:26px}
+.now p{margin:0}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.b1{background:transparent;color:var(--az);border:1.5px solid var(--az)}.b2{background:var(--sun);color:#00141a}.b3{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.stops{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:6px}
+.stops li button{width:100%;display:flex;gap:12px;align-items:center;background:transparent;color:var(--ink);font-weight:500;text-align:left;border-bottom:1px solid var(--line);border-radius:0;padding:6px 0}
+.dot{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--sea);color:#00141a;font-size:14px;font-weight:700}
+.done .dot{background:var(--line);color:var(--mut)}
+.cur .dot{outline:3px solid #fff;outline-offset:1px}
+.old{font-size:12px;color:var(--mut);margin-left:auto}
+.gm{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.gm a,.go2{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:14px;background:var(--sun);color:#00141a;font-weight:600;text-decoration:none}.go2{background:transparent;color:var(--az);border:1.5px solid var(--az)}
+.mapbox.lf{height:min(52vh,460px)}.mapbox.lf.hero{height:min(44vh,380px)}
+.me{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 9px rgba(26,115,232,.22),0 1px 4px rgba(0,0,0,.4)}
+.mk{cursor:pointer;line-height:0}.mk svg{filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.maplibregl-map{font:inherit}
+.pp .maplibregl-popup-content{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.pp.maplibregl-popup-anchor-bottom .maplibregl-popup-tip{border-top-color:var(--card)}
+.pp.maplibregl-popup-anchor-top .maplibregl-popup-tip{border-bottom-color:var(--card)}
+.pp .maplibregl-popup-close-button{color:var(--mut);font-size:20px;padding:2px 8px;right:2px;top:2px}
+.pp-c{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.pp-n{display:block;font-size:15px;line-height:1.3;margin:2px 22px 6px 0}
+.oldph{margin:10px 0 12px;position:relative}.oldph img{cursor:zoom-in}.oldph .zm{position:absolute;right:8px;top:8px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:600;pointer-events:none}
+.lb{position:fixed;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
+.lb[hidden]{display:none}
+.lb img{max-width:100%;max-height:100%;transform-origin:0 0;user-select:none;-webkit-user-drag:none;will-change:transform}
+.lbx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:20px}
+.lbcap{position:absolute;left:0;right:0;bottom:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.85));color:#eaf6fa;font-size:14px;pointer-events:none}
+.oldph{margin:10px 0 12px;position:relative}.oldph img{display:block;width:100%;border-radius:12px;filter:sepia(.15)}.oldph figcaption{font-size:12px;color:var(--mut);margin-top:6px;display:flex;align-items:center;gap:8px}.oldy{background:var(--az);color:#001318;font-weight:700;font-size:12px;padding:2px 9px;border-radius:999px}
+.pp-d{white-space:pre-line;margin:0 0 10px;font-size:13px;line-height:1.45;color:var(--mut);max-height:9.5em;overflow:auto}
+.pp-go{display:inline-block;background:var(--sea);color:#001318;font-weight:600;font-size:13px;padding:6px 12px;border-radius:999px;text-decoration:none}.maplibregl-ctrl-attrib{font-size:10px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mut);margin:10px 0 14px}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.toast{position:fixed;left:12px;right:12px;bottom:16px;z-index:20;background:#00b4d8;color:#00141a;border-radius:16px;padding:14px 16px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.6);display:none}.toast.on{display:block}
+.gpsbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-4px 0 12px;color:var(--mut);font-size:14px}
+.cmp video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gmb{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;background:#fff;color:#00141a;font-weight:600;text-decoration:none}
+.stops li{display:flex;align-items:center;gap:8px}.stops li button{flex:1}
+.gmi{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--az);color:var(--az)}
+.note{background:light-dark(#0b2730,#3a2c06);border-radius:14px;padding:12px 14px;font-size:15px}
+</style>
+<section class="view" id="vTour"><div class="wrap tv">
+<div class="mapbox" id="tourMap"></div><div class="legend"></div>
+<div class="sum" id="tourSum"></div>
+<div class="gpsbar"><button class="go2" id="gpsBtn" data-i="gpsBtn">Attiva la mia posizione</button><span id="gpsTxt"></span></div>
+<div id="tourNote"></div>
+<div class="now" id="nowCard"></div>
+<ul class="stops" id="stopList"></ul>
+</div></section>
+
+<style>
+.dlg{position:fixed;inset:0;background:rgba(3,20,28,.72);display:none;align-items:flex-end;justify-content:center;z-index:9;padding:12px}
+.dlg.on{display:flex}
+.box{background:var(--bg);color:var(--ink);border-radius:22px;padding:18px;width:100%;max-width:560px;max-height:94vh;overflow:auto;display:grid;gap:12px}
+.box h3{font-size:24px}
+.cmp{position:relative;border-radius:16px;overflow:hidden;background:var(--card);aspect-ratio:3/4;display:grid;place-items:center;color:var(--mut);text-align:center;padding:0}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pick label{display:grid;place-items:center;min-height:48px;border-radius:14px;font-weight:600;cursor:pointer;text-align:center;padding:6px}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+input[type=range]{width:100%;height:44px;accent-color:var(--sun)}
+.rng{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin-top:-8px}
+</style>
+<div class="dlg" id="dlgIO" role="dialog" aria-modal="true" aria-labelledby="ioT"><div class="box">
+<h3 id="ioT">Ieri e oggi</h3>
+<p style="margin:0;color:var(--mut)" id="ioHint"></p>
+<div class="cmp" id="cmp"><span id="cmpPh" data-i="cmpPh">Inquadra lo scorcio e scegli la foto d'epoca</span><video id="vid" playsinline muted hidden></video><img id="imgNow" alt="Lo scorcio oggi" hidden><img id="imgOld" alt="Lo scorcio com'era" hidden></div>
+<input type="range" id="fade" min="0" max="100" value="50" aria-label="Sfuma tra oggi e ieri">
+<div class="rng" data-i="oggi"><span>Oggi</span><span data-i="ieri">Ieri</span></div>
+<div class="pick">
+<label class="b1"><input type="file" accept="image/*" capture="environment" id="inNow"><span data-i="useP">Usa una foto</span></label>
+<label class="b2"><input type="file" accept="image/*" id="inOld"><span data-i="oldP">Foto d'epoca</span></label>
+</div>
+<button class="b3" data-close data-i="close">Chiudi</button>
+</div></div>
+
+<div class="toast" id="toast" role="status"></div>
+<div id="lb" class="lb" role="dialog" aria-modal="true" hidden><img id="lbImg" alt=""><div class="lbcap" id="lbCap"></div><button class="lbx" id="lbX" aria-label="Chiudi">✕</button></div>
+<div class="dlg" id="dlgPass" role="dialog" aria-modal="true" aria-labelledby="pT"><div class="box">
+<h3 id="pT">Gallipoli Pass</h3>
+<p style="margin:0" data-i="passP">Tutti i percorsi, il generatore su misura e i confronti Ieri/Oggi. Nell'app vera si acquista una volta sola.</p>
+<p class="note" style="margin:0" data-i="passN">Prova: nessun pagamento, il pulsante sblocca tutto su questo telefono.</p>
+<button class="b2" id="doPass" data-i="doPass">Sblocca (prova gratuita)</button>
+<button class="b3" data-close data-i="notNow">Non ora</button>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
+<script src="i18n/de.js"></script><script src="i18n/zh.js"></script><script src="i18n/ja.js"></script><script src="i18n/ar.js"></script>
+<script>
+{
+const P=[
+{id:'sacrocuore',n:'Chiesa del Sacro Cuore',la:40.05556,lo:17.98806,t:['chiese'],c:1,d:"Sul Corso Roma, a pochi passi dalla stazione. Progettata dall'ingegnere Luigi Pastore e costruita tra il 1929 e il 1943: non è barocca, è una chiesa del Novecento, e segna l'inizio della passeggiata verso il mare."},
+{id:'canneto',n:'Santuario del Canneto',la:40.05494,lo:17.98103,t:['chiese'],c:1,d:"Il santuario barocco della Madonna del Canneto, vicino al ponte, affacciato sul Seno del Canneto. È legato alla vita dei pescatori, che alla Madonna affidavano il ritorno dal mare."},
+{id:'cristina',n:'Chiesetta di Santa Cristina',la:40.05569,lo:17.98087,t:['chiese','mare'],c:1,d:"Una piccola chiesa del 1607 accanto al porto peschereccio, dedicata a Santa Cristina, compatrona della città: ogni anno a luglio la sua festa riempie il porto."},
+{id:'ponte',n:'Ponte seicentesco',la:40.0559,lo:17.9801,t:['storia','foto'],d:"Il Ponte Seicentesco, oggi intitolato a Papa Giovanni Paolo II, collega il borgo moderno al centro storico di Gallipoli, costruito sull'isola. Progettato nel 1601 e realizzato tra il 1603 e il 1607, nacque in seguito al distacco del Rivellino dal Castello, diventando il nuovo accesso alla città.\n\nLa struttura originaria era composta da dodici arcate e terminava in prossimità dell'antica Porta Terra con un ponte levatoio in legno, che aveva una funzione difensiva e permetteva di controllare l'ingresso alla città.\n\nNel corso dei secoli il ponte ha subito numerose trasformazioni. Il ponte levatoio venne eliminato e, alla fine degli anni Trenta del Novecento, la struttura fu modificata e ampliata per adeguarla alle esigenze del traffico moderno. Oggi rimangono poche tracce del suo aspetto originario, ma il ponte continua a rappresentare un elemento fondamentale della storia e dell'identità di Gallipoli: il collegamento tra la città antica e la terraferma."},
+{id:'fontana',n:'Fontana Greca',la:40.055888,lo:17.981057,t:['storia','foto'],d:"È composta da due facciate distinte. Quella principale, rivolta verso il mare, è realizzata in pietra leccese e presenta una ricca decorazione scultorea, suddivisa in tre riquadri con bassorilievi raffiguranti le vicende mitologiche di Dirce, Salmace e Biblide, tre figure femminili legate a racconti di trasformazione in sorgenti d'acqua. Le scene sono incorniciate da figure scolpite, motivi ornamentali e vasche sostenute da putti.\n\nLa facciata posteriore, aggiunta nel 1765, ha un aspetto più sobrio. Ospita lo stemma della città di Gallipoli, raffigurante il gallo, le insegne di Carlo III di Borbone e il motto latino «Fideliter Excubat», traducibile come «Vigila fedelmente». Nella parte inferiore è presente un abbeveratoio, un tempo utilizzato per dissetare gli animali.\n\nLa fontana rappresenta un prezioso incontro tra arte rinascimentale, mitologia classica e storia locale, custodendo la memoria della vita quotidiana e dell'identità gallipolina."},
+{id:'castello',n:'Castello angioino-aragonese',la:40.055864,lo:17.979164,t:['storia','foto','mare'],d:"Il castello difendeva l'unico accesso all'isola. Le torri circolari erano pensate per resistere ai colpi d'artiglieria, e un tempo il mare lo circondava quasi interamente."},
+{id:'rivellino',n:'Torre del Rivellino',la:40.0565,lo:17.979,t:['storia','foto','mare'],d:"Una torre staccata dal castello, verso il porto. Completava la difesa dell'ingresso alla città."},
+{id:'paola',n:'San Francesco di Paola',la:40.05650,lo:17.97634,t:['chiese','mare'],c:1,d:"Edificata nel 1621 sulla Riviera Cristoforo Colombo, all'angolo con via Roncella: guarda dritto il porto."},
+{id:'farmacia',n:'Palazzo Pirelli e Farmacia Provenzano',la:40.054692,lo:17.976153,t:['storia'],d:"All'angolo tra via Duomo e via Antonietta De Pace. Il palazzo è del Cinquecento, rimaneggiato in età barocca; al piano terra c'è la farmacia aperta nel 1814, oggi tornata antica spezieria."},
+{id:'frantoio',n:'Frantoio ipogeo',la:40.054596,lo:17.975284,t:['storia'],d:"Un frantoio scavato nella roccia, sotto i palazzi. Da Gallipoli partiva l'olio lampante che illuminava le strade di mezza Europa: è la fonte della ricchezza della città."},
+{id:'cattedrale',n:"Cattedrale di Sant'Agata",la:40.05477,lo:17.97626,t:['chiese','storia','foto'],c:1,d:"Il cuore barocco dell'isola, costruita nel Seicento dove sorgeva una chiesa romanica e dedicata alla patrona Sant'Agata. Alla facciata lavorò anche Giuseppe Zimbalo, lo stesso architetto del barocco di Lecce."},
+{id:'teresa',n:'Chiesa di Santa Teresa',la:40.05436,lo:17.97620,t:['chiese'],c:1,d:"Pochi passi dopo la cattedrale, in via Duomo. Costruita tra il 1687 e il 1690 insieme al monastero delle monache Teresiane."},
+{id:'barba',n:'Museo civico Emanuele Barba',la:40.054713,lo:17.975356,t:['storia'],d:"Il museo civico in via Antonietta De Pace: reperti archeologici, monete, armi rinascimentali e la sala Coppola, tutto raccolto nelle sale nate dalla collezione di Emanuele Barba."},
+{id:'teatro',n:'Teatro Garibaldi',la:40.055141,lo:17.976169,t:['storia'],d:"Nato nel 1825 come Teatro del Giglio, è il teatro più antico della Puglia: piccolo e raccolto, nel cuore della città vecchia."},
+{id:'corte',n:'Corti e vicoli',la:40.055,lo:17.9753,t:['foto','storia'],d:"Le corti sono cortili comuni su cui si aprono più case: il cuore della vita quotidiana di un tempo. Entra in silenzio, qui la gente ci vive."},
+{id:'purita',n:'Chiesa della Purità',la:40.05527,lo:17.97494,t:['chiese','foto'],c:1,d:"Edificata tra il 1662 e il 1665 dalla confraternita dei Bastasi, gli scaricatori del porto. Fuori è semplice, dentro le pareti sono coperte di dipinti: una sorpresa."},
+{id:'spiaggia',n:'Spiaggia della Purità',la:40.055558,lo:17.974507,t:['mare','foto'],d:"L'unica spiaggia dentro la città vecchia, ai piedi delle mura. Al tramonto è uno degli scorci più fotografati di Gallipoli."},
+{id:'immacolata',n:"Chiesa dell'Immacolata",la:40.05441,lo:17.97362,t:['chiese'],c:1,d:"In via Raimondo Pasca, costruita tra il 1767 e il 1768. Dentro conserva tele del Settecento."},
+{id:'francesco',n:"San Francesco d'Assisi",la:40.05434,lo:17.97288,t:['chiese'],c:1,d:"Il nucleo è del Duecento, rimaneggiato tra Seicento e Settecento: è tra le chiese più antiche di Gallipoli. Famose le statue lignee dei due ladroni, tra cui il 'Malladrone'."},
+{id:'tramonto',n:'Belvedere del tramonto',la:40.05410,lo:17.97250,t:['foto','mare'],d:"Il lato più a ovest dell'isola: il sole scende dritto nel mare. Arriva mezz'ora prima del tramonto."},
+{id:'sauro',n:'Riviera Nazario Sauro',la:40.05380,lo:17.97290,t:['mare','foto'],d:"Il lungomare sulle mura, con le facciate chiare delle chiese affacciate sul mare aperto."},
+{id:'angeli',n:'Santa Maria degli Angeli',la:40.05346,lo:17.97352,t:['chiese'],c:1,d:"All'angolo tra la Riviera Nazario Sauro e via Angeli. Facciata bianca con frontone in pietra; dentro c'è un armonium del Settecento."},
+{id:'crocifisso',n:'Santissimo Crocifisso',la:40.05306,lo:17.97389,t:['chiese'],c:1,d:"Santuario del 1750 sulla Riviera Nazario Sauro, con un interno barocco quasi interamente bianco."},
+{id:'domenico',n:'San Domenico al Rosario',la:40.05307,lo:17.97414,t:['chiese'],c:1,d:"Riedificata alla fine del Seicento, ha una pianta ottagonale e dieci altari barocchi. Dentro ci sono opere del pittore gallipolino Gian Domenico Catalano."},
+{id:'pietropaolo',n:'Santi Pietro e Paolo (San Giuseppe)',la:40.05446,lo:17.97482,t:['chiese'],c:1,d:"Costruita tra il 1598 e il 1600 per il monastero delle Clarisse, dal 1904 circa è la sede della confraternita di San Giuseppe e della Buona Morte. Dentro conserva una raccolta di tele del pittore gallipolino Gian Domenico Catalano."},
+{id:'medici',n:'Santi Medici Cosma e Damiano',la:40.05356,lo:17.97572,t:['chiese'],c:1,d:"Piccola chiesa neoclassica dell'Ottocento a navata unica, vicino alla Riviera Armando Diaz, sorta dove c'era una cappella di San Giovanni Battista. A settembre è il centro della festa dei Santi Medici."},
+{id:'luigi',n:'Oratorio di San Luigi Gonzaga',la:40.05387,lo:17.97573,t:['chiese'],c:1,d:"Un piccolo oratorio confraternale del Settecento in via San Luigi, a due passi dalla Riviera Armando Diaz. Custodisce una delle statue dell'Addolorata portate in processione nella Settimana Santa."},
+{id:'anime',n:'Chiesa delle Anime',la:40.05344,lo:17.97731,t:['chiese','mare'],c:1,d:"La chiesa della Santissima Trinità e delle Anime del Purgatorio, affacciata sulla Riviera Armando Diaz. Fu costruita nella seconda metà del Seicento su progetto di padre Carlo Coi. Fuori è sobria; dentro ci sono tele di Liborio Riccio e Giuseppe Franco, il pavimento antico in maiolica e, sull'altare, la tela delle Anime. In passato la sua confraternita era detta 'dei nobili'."},
+{id:'carmine',n:'Chiesa del Carmine',la:40.05497,lo:17.97723,t:['chiese'],c:1,d:"La chiesa di Maria Santissima del Monte Carmelo e della Misericordia, verso l'ingresso dell'isola. È la sede della confraternita del Carmine e della Misericordia, una delle protagoniste dei riti della Settimana Santa."},
+{id:'vallebona',n:'Palazzo Vallebona',la:40.056806,lo:17.988604,t:['storia'],m:1,d:"In viale Giovanni Bovio, accanto al Sacro Cuore. Costruito nel 1930-31, racconta il borgo moderno nato fuori dall'isola."},
+{id:'schipa',n:'Cinema Teatro Schipa',la:40.056274,lo:17.984643,t:['storia'],m:1,d:"Sul Corso Roma, costruito nel 1900 e intitolato al grande tenore salentino Tito Schipa. Circa 500 posti."},
+{id:'canneto2',n:'Seno del Canneto',la:40.054796,lo:17.979917,t:['mare','foto'],m:1,d:"Il porticciolo dei pescatori accanto al santuario del Canneto, con le paranze ormeggiate."},
+{id:'mercato',n:'Mercato coperto',la:40.054554,lo:17.978287,t:['cibo'],m:1,d:"Il mercato coperto all'ingresso dell'isola, aperto tutti i giorni fino a tarda sera."},
+{id:'tafuri',n:'Palazzo Tafuri',la:40.056781,lo:17.975081,t:['storia','foto'],m:1,d:"In largo Bonavoglia, un esempio di barocco leccese, riconoscibile dalle finestre di gusto spagnolo."},
+{id:'sangiorgio',n:'Bastione di San Giorgio',la:40.05747,lo:17.975489,t:['storia','mare'],m:1,d:"Gemello del bastione di San Benedetto, sul lato nord dell'isola. Nel Novecento era già quasi scomparso."},
+{id:'episcopio',n:'Episcopio',la:40.05455,lo:17.976667,t:['storia'],m:1,d:"Il palazzo del vescovo, accanto alla cattedrale. Ricostruito nel 1652, nel 1844 ospitò il re Ferdinando II."},
+{id:'diocesano',n:'Museo diocesano',la:40.054998,lo:17.976965,t:['storia'],m:1,d:"Nel Palazzo del Seminario, costruito tra il 1752 e il 1760, in via Antonietta De Pace."},
+{id:'capitolo',n:'Palazzo del Capitolo',la:40.053591,lo:17.976939,t:['storia'],m:1,d:"In via Bosco. Fu commissionato nel 1730 e progettato dall'architetto Preite."},
+{id:'museomare',n:'Museo del Mare',la:40.054979,lo:17.975915,t:['storia','mare'],m:1,d:"Dentro il municipio, in via Sant'Angelo: una piccola raccolta dedicata ai cetacei del mare di Gallipoli."},
+{id:'vicere',n:'Frantoio del Vicerè',la:40.054516,lo:17.975565,t:['storia'],m:1,d:"Un altro frantoio ipogeo, in via Santa Maria: la prova di quanti ce ne fossero sotto l'isola quando l'olio faceva ricca la città."},
+{id:'santagata',n:"Bastione di Sant'Agata",la:40.054788,lo:17.973218,t:['storia','mare'],m:1,d:"Sulla Riviera Nazario Sauro, rifatto nel Cinquecento con le aperture per il tiro radente sul mare."},
+{id:'sanfrancesco_b',n:'Bastione di San Francesco',la:40.054391,lo:17.972574,t:['storia','mare','foto'],m:1,d:"Il bastione più imponente dell'isola. Sopra fu costruito in seguito Palazzo Ferocino."},
+{id:'marea',n:'Marea, centro del mare',la:40.052955,lo:17.974071,t:['storia','mare'],m:1,d:"Museo multimediale dedicato al mare, nell'antico chiostro dei Domenicani sulla Riviera Nazario Sauro."},
+{id:'sandomenico_b',n:'Bastione di San Domenico',la:40.052483,lo:17.974384,t:['storia','mare'],m:1,d:"Detto anche degli 'arsi vivi'. Bastione a pianta pentagonale rifatto nel 1593, rimase in uso fino alla fine della Seconda guerra mondiale."},
+{id:'diaz',n:'Riviera Armando Diaz',la:40.05310,lo:17.97680,t:['mare','foto'],d:"Il lungomare sud: mura, scogli e vista aperta sullo Ionio. Bella passeggiata nel tardo pomeriggio."}
+];
+const T=[
+{id:'top',n:'Top 10',min:90,free:1,d:'I dieci luoghi più visitati, dal ponte al tramonto.',s:['ponte','fontana','castello','cattedrale','frantoio','purita','spiaggia','sauro','rivellino','canneto']},
+{id:'std',n:'Tour classico',min:150,d:"Il giro completo dell'isola: storia, chiese e lungomare.",s:['ponte','fontana','castello','rivellino','paola','farmacia','frantoio','cattedrale','teresa','barba','teatro','purita','spiaggia','francesco','sauro','domenico','diaz','corte','tramonto','mercato','canneto2']},
+{id:'chiese',n:'Tour delle chiese',min:150,keep:1,d:"Dal Sacro Cuore, vicino alla stazione, fino alle chiese delle confraternite sul mare.",s:['sacrocuore','canneto','cristina','paola','carmine','cattedrale','teresa','pietropaolo','purita','immacolata','francesco','angeli','crocifisso','domenico','medici','luigi','anime']},
+{id:'palazzi',n:'Palazzi, musei e bastioni',min:150,keep:1,d:"Dal Corso Roma al castello, poi i palazzi nobili, i frantoi e i bastioni sul mare.",s:['vallebona','schipa','fontana','ponte','castello','mercato','tafuri','sangiorgio','farmacia','episcopio','diocesano','capitolo','teatro','museomare','barba','frantoio','vicere','santagata','sanfrancesco_b','marea','sandomenico_b']},
+{id:'mare',n:'Giro delle mura',min:75,d:"Tutto il perimetro dell'isola sul mare.",s:['castello','rivellino','paola','spiaggia','tramonto','sauro','domenico','diaz']},
+];
+const LOOK={palazzi:['#041a21','#0a3c4b','M8 56h48v4H8zM12 24h40v4H12zM32 4l24 16H8zM14 30h6v24h-6zM29 30h6v24h-6zM44 30h6v24h-6z'],top:['#041a21','#0a3c4b','M32 6l7.6 15.4 17 2.5-12.3 12 2.9 16.9L32 45l-15.2 8 2.9-16.9-12.3-12 17-2.5z'],std:['#041a21','#0a3c4b','M32 6a26 26 0 1 0 .1 0zM32 14l7 18-7 18-7-18z'],chiese:['#041a21','#0a3c4b','M29 4h6v8h8v6h-8v6l16 10v26H13V34l16-10v-6h-8v-6h8zM27 60V46a5 5 0 0 1 10 0v14z'],edicole:['#041a21','#0a3c4b','M32 6l20 14v38H12V20zM22 30a10 10 0 0 1 20 0v20H22z'],foto:['#041a21','#0a3c4b','M10 20h12l5-7h10l5 7h12v34H10zM32 26a11 11 0 1 0 .1 0z'],mare:['#041a21','#0a3c4b','M4 30c7-7 14-7 21 0s14 7 21 0 14-7 18-3v8c-4-4-11-4-18 3s-14 7-21 0-14-7-21 0zM4 46c7-7 14-7 21 0s14 7 21 0 14-7 18-3v8c-4-4-11-4-18 3s-14 7-21 0-14-7-21 0z'],gusto:['#041a21','#0a3c4b','M6 32c10-14 30-16 44-4l8-8v24l-8-8C36 48 16 46 6 32zM40 28a3 3 0 1 0 .1 0z']};
+const EN={
+sacrocuore:['Church of the Sacred Heart',"On Corso Roma, a few steps from the station. Designed by engineer Luigi Pastore and built between 1929 and 1943: not Baroque but a twentieth-century church, it marks the start of the walk towards the sea."],
+canneto:['Sanctuary of the Canneto',"The Baroque sanctuary of Our Lady of the Canneto, by the bridge, overlooking the Seno del Canneto bay. It is tied to the fishermen, who prayed to Our Lady for a safe return from the sea."],
+cristina:['Little Church of Saint Christina',"A small church from 1607 next to the fishing harbour, dedicated to Saint Christina, co-patron of the town: every year her feast fills the port."],
+ponte:['Seventeenth-century bridge',"The Seventeenth-Century Bridge, now named after Pope John Paul II, links the modern town to Gallipoli's old centre, built on the island. Designed in 1601 and built between 1603 and 1607, it came about after the Rivellino was separated from the Castle, and became the new way into the city.\n\nThe original structure had twelve arches and ended near the old Porta Terra with a wooden drawbridge, which served for defence and let the guards control who entered the city.\n\nOver the centuries the bridge was transformed many times. The drawbridge was removed and, in the late 1930s, the structure was altered and widened to handle modern traffic. Little of its original look survives today, but the bridge is still a key part of Gallipoli's history and identity: the link between the old city and the mainland."],
+fontana:['Greek Fountain',"It has two distinct façades. The main one, facing the sea, is made of Lecce stone and richly carved, divided into three panels with bas-reliefs telling the myths of Dirce, Salmacis and Byblis, three women whose stories end with their transformation into springs of water. The scenes are framed by sculpted figures, ornamental motifs and basins held up by cherubs.\n\nThe rear façade, added in 1765, is plainer. It bears the coat of arms of Gallipoli with its rooster, the insignia of Charles III of Bourbon and the Latin motto «Fideliter Excubat», meaning «It keeps faithful watch». At the bottom is a trough once used to water animals.\n\nThe fountain is a precious meeting of Renaissance art, classical myth and local history, keeping the memory of everyday life and of Gallipoli's identity."],
+castello:['Angevin-Aragonese Castle',"The castle guarded the only way into the island. Its round towers were built to resist cannon fire, and the sea once surrounded it almost entirely."],
+rivellino:['Rivellino Tower',"A tower standing apart from the castle, facing the harbour. It completed the defence of the town entrance."],
+paola:['Saint Francis of Paola',"Built in 1621 on Riviera Cristoforo Colombo, at the corner of Via Roncella: it looks straight at the harbour."],
+farmacia:['Palazzo Pirelli and Provenzano Pharmacy',"At the corner of Via Duomo and Via Antonietta De Pace. The palace dates from the 1500s and was reworked in Baroque times; on the ground floor is the pharmacy opened in 1814, now an apothecary again."],
+frantoio:['Underground olive mill',"An olive mill carved into the rock beneath the palaces. Gallipoli shipped the lamp oil that lit the streets of half of Europe: this was the source of the town's wealth."],
+cattedrale:["Cathedral of Saint Agatha","The Baroque heart of the island, built in the 1600s on the site of a Romanesque church and dedicated to the patron Saint Agatha. Giuseppe Zimbalo, the architect of Lecce's Baroque, also worked on the facade."],
+teresa:['Church of Saint Teresa',"A few steps past the cathedral, in Via Duomo. Built between 1687 and 1690 together with the convent of the Teresian nuns."],
+barba:['Emanuele Barba Civic Museum',"The civic museum in Via Antonietta De Pace: archaeological finds, coins, Renaissance weapons and the Coppola room, born from Emanuele Barba's collection."],
+teatro:['Garibaldi Theatre',"Opened in 1825 as the Teatro del Giglio, it is the oldest theatre in Apulia: small and intimate, in the heart of the old town."],
+corte:['Courtyards and alleys',"The corti are shared courtyards onto which several houses open: the heart of everyday life in the past. Step in quietly, people live here."],
+purita:['Church of the Purità',"Built between 1662 and 1665 by the brotherhood of the Bastasi, the harbour porters. Plain outside, its walls inside are covered in paintings: a surprise."],
+spiaggia:['Purità Beach',"The only beach inside the old town, at the foot of the walls. At sunset it is one of the most photographed views of Gallipoli."],
+immacolata:['Church of the Immaculate',"In Via Raimondo Pasca, built in 1767–1768. Inside are eighteenth-century paintings."],
+francesco:['Saint Francis of Assisi',"Its core dates from the 1200s, reworked in the 1600s and 1700s: one of the oldest churches in Gallipoli. Famous for the wooden statues of the two thieves, including the 'Malladrone'."],
+tramonto:['Sunset viewpoint',"The westernmost side of the island: the sun sets straight into the sea. Arrive half an hour before sunset."],
+sauro:['Riviera Nazario Sauro',"The promenade on the walls, with the pale church facades facing the open sea."],
+angeli:['Saint Mary of the Angels',"At the corner of Riviera Nazario Sauro and Via Angeli. White facade with a stone pediment; inside is an eighteenth-century harmonium."],
+crocifisso:['Most Holy Crucifix',"A sanctuary from 1750 on Riviera Nazario Sauro, with a Baroque interior almost entirely white."],
+domenico:['Saint Dominic of the Rosary',"Rebuilt at the end of the 1600s, it has an octagonal plan and ten Baroque altars. Inside are works by the Gallipoli painter Gian Domenico Catalano."],
+vallebona:['Palazzo Vallebona',"In Viale Giovanni Bovio, next to the Sacred Heart. Built in 1930–31, it tells the story of the modern town that grew outside the island."],
+schipa:['Schipa Cinema Theatre',"On Corso Roma, built in 1900 and named after the great Salento tenor Tito Schipa. About 500 seats."],
+canneto2:['Seno del Canneto',"The fishermen's little harbour next to the Canneto sanctuary, with the paranza boats moored."],
+mercato:['Covered market',"The covered market at the entrance to the island, open every day until late."],
+tafuri:['Palazzo Tafuri',"In Largo Bonavoglia, an example of Lecce Baroque, recognisable by its Spanish-style windows."],
+sangiorgio:['Bastion of Saint George',"Twin of the Saint Benedict bastion, on the north side of the island. By the twentieth century it had almost disappeared."],
+episcopio:["Bishop's Palace","The bishop's palace next to the cathedral. Rebuilt in 1652, it hosted King Ferdinand II in 1844."],
+diocesano:['Diocesan Museum',"In the Seminary Palace, built between 1752 and 1760, in Via Antonietta De Pace."],
+capitolo:['Palazzo del Capitolo',"In Via Bosco. Commissioned in 1730 and designed by the architect Preite."],
+museomare:['Museum of the Sea',"Inside the town hall, in Via Sant'Angelo: a small collection devoted to the whales and dolphins of the Gallipoli sea."],
+vicere:["Viceroy's olive mill","Another underground mill, in Via Santa Maria: proof of how many lay beneath the island when oil made the town rich."],
+santagata:["Bastion of Saint Agatha","On Riviera Nazario Sauro, rebuilt in the 1500s with openings for grazing fire over the sea."],
+sanfrancesco_b:['Bastion of Saint Francis',"The most imposing bastion on the island. Palazzo Ferocino was later built on top of it."],
+marea:['Marea, sea centre',"A multimedia museum about the sea, in the former Dominican cloister on Riviera Nazario Sauro."],
+sandomenico_b:['Bastion of Saint Dominic',"Also called 'of the burnt alive'. A pentagonal bastion rebuilt in 1593, it stayed in use until the end of the Second World War."],
+pietropaolo:['Saints Peter and Paul (Saint Joseph)',"Built between 1598 and 1600 for the Poor Clares' convent; since around 1904 it has been the seat of the Brotherhood of Saint Joseph and the Good Death. Inside is a collection of canvases by the Gallipoli painter Gian Domenico Catalano."],
+medici:['Saints Cosmas and Damian',"A small single-nave neoclassical church from the 1800s near Riviera Armando Diaz, built where a chapel of Saint John the Baptist once stood. In September it is the heart of the feast of the Holy Physicians."],
+luigi:['Oratory of Saint Aloysius Gonzaga',"A small eighteenth-century brotherhood oratory on Via San Luigi, a few steps from Riviera Armando Diaz. It keeps one of the statues of Our Lady of Sorrows carried in the Holy Week processions."],
+anime:['Church of the Souls',"The Church of the Holy Trinity and the Souls in Purgatory, facing Riviera Armando Diaz. It was built in the second half of the 1600s to a design by Father Carlo Coi. Plain outside; inside are canvases by Liborio Riccio and Giuseppe Franco, the old majolica floor and, over the altar, the painting of the Souls. Its brotherhood was once known as the 'nobles' brotherhood'."],
+carmine:['Church of the Carmine',"The Church of Our Lady of Mount Carmel and of Mercy, towards the entrance of the island. It is the seat of the Brotherhood of the Carmine and of Mercy, one of the leading groups in the Holy Week rites."],
+diaz:['Riviera Armando Diaz',"The southern promenade: walls, rocks and an open view of the Ionian Sea. Lovely in the late afternoon."]
+};
+const TEN={top:['Top 10','The ten most visited places, from the bridge to sunset.'],std:['Classic tour','The full tour of the island: history, churches and seafront.'],chiese:['Churches tour','From the Sacred Heart, near the station, to the brotherhood churches by the sea.'],palazzi:['Palaces, museums and bastions','From Corso Roma to the castle, then the noble palaces, the olive mills and the bastions by the sea.'],mare:['Around the walls',"The whole perimeter of the island along the sea."],gen:['Your tour','']};
+let LANG=null;try{LANG=localStorage.getItem('gt_lang')}catch(e){}
+const LANGS=[['it','Italiano'],['en','English'],['de','Deutsch'],['zh','中文'],['ja','日本語'],['ar','العربية']];
+const I18=window.I18N||{};
+if(!LANGS.some(l=>l[0]===LANG)||(LANG!=='it'&&LANG!=='en'&&!I18[LANG])){const n=(navigator.language||'it').toLowerCase().slice(0,2);LANG=LANGS.some(l=>l[0]===n)&&(n==='it'||n==='en'||I18[n])?n:'en'}
+const X=()=>I18[LANG];
+const tr=(i,e)=>{if(LANG==='it')return i;if(LANG==='en'||!X())return e;const v=X().tr[e];return v===undefined?e:v};
+const nm=id=>{if(LANG==='it')return byId[id].n;const x=X();if(x&&x.p[id])return x.p[id][0];return EN[id]?EN[id][0]:byId[id].n};
+const ds=id=>{if(LANG==='it')return byId[id].d;const x=X();if(x&&x.p[id])return x.p[id][1];return EN[id]?EN[id][1]:byId[id].d};
+const tn=t=>{if(LANG==='it')return t.n;const x=X();if(x&&x.t[t.id])return x.t[t.id][0];return TEN[t.id]?TEN[t.id][0]:t.n};
+const td=t=>{if(LANG==='it')return t.d;const x=X();if(x&&x.t[t.id])return x.t[t.id][1];return TEN[t.id]?TEN[t.id][1]:t.d};
+const SPK=()=>({it:'it-IT',en:'en-GB'}[LANG]||(X()&&X().speech)||'en-GB');
+const DEC=()=>LANG==='it'||LANG==='de'?',':'.';
+const CATS={chiese:['Chiese','#1ea7e1','Churches'],monumenti:['Monumenti','#f28c28','Monuments'],foto:['Punti foto','#2bb24c','Photo spots'],commerciali:['Attività storiche','#8e44ad','Historic shops'],palazzi:['Palazzi','#f5c400','Palaces']};
+const CATOF={foto:['spiaggia','tramonto','sauro','diaz','corte','canneto2'],commerciali:['farmacia','mercato'],palazzi:['vallebona','tafuri','episcopio','capitolo']};
+const cat=id=>{if(byId[id]&&byId[id].c)return 'chiese';for(const k in CATOF)if(CATOF[k].includes(id))return k;return 'monumenti'};
+const col=id=>CATS[cat(id)][1];
+const OLDP={ponte:{src:'old/ponte.jpg'},fontana:{src:'old/fontana.jpg',y:'1918'}};
+const OLD=new Set(['ponte','fontana','castello','cattedrale','purita','spiaggia','sauro','rivellino','corte']);
+const byId=Object.fromEntries(P.map(p=>[p.id,p]));
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st={pass:false,tour:null,i:0};
+try{st.pass=localStorage.getItem('gt_pass')==='1'}catch(e){}
+
+/* distanze */
+const R=6371000,rad=x=>x*Math.PI/180;
+const dist=(a,b)=>{const dl=rad(b.la-a.la),dn=rad(b.lo-a.lo);const h=Math.sin(dl/2)**2+Math.cos(rad(a.la))*Math.cos(rad(b.la))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const routeLen=ids=>ids.reduce((s,id,k)=>k?s+dist(byId[ids[k-1]],byId[id]):0,0)*1.35;
+
+const order=ids=>{if(!ids.length)return ids;const st0=ids.includes('ponte')?'ponte':ids[0];const out=[st0];let rest=ids.filter(x=>x!==st0),cur=byId[st0];while(rest.length){rest.sort((a,b)=>dist(cur,byId[a])-dist(cur,byId[b]));const n=rest.shift();out.push(n);cur=byId[n]}return out};
+T.forEach(t=>{if(!t.keep)t.s=order(t.s)});
+/* mappa */
+const X0=17.9712,X1=17.9895,Y0=40.0582,Y1=40.0518;
+const W=600,H=Math.round(W*(Y0-Y1)/((X1-X0)*Math.cos(rad(40.056))));
+const px=p=>[(p.lo-X0)/(X1-X0)*W,(Y0-p.la)/(Y0-Y1)*H];
+const isl=[[40.0573,17.9745],[40.0577,17.9758],[40.0575,17.9772],[40.0568,17.9786],[40.0561,17.9796],[40.0553,17.9797],[40.0543,17.9790],[40.0533,17.9779],[40.0526,17.9763],[40.0522,17.9746],[40.0529,17.9733],[40.0539,17.9723],[40.0548,17.9724],[40.0556,17.9738],[40.0565,17.9741]];
+const islPath='M'+isl.map(([la,lo])=>px({la,lo}).map(v=>v.toFixed(1)).join(' ')).join('L')+'Z';
+const pB=px({la:40.0558,lo:17.9796}),pE=px({la:40.0559,lo:17.9806}),pC=px({la:40.05556,lo:17.98806});
+function map(ids,cur){
+ const pts=ids.map(id=>px(byId[id]));
+ const line=pts.length>1?`<polyline points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#4fd8f2" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 10"/>`:'';
+ const dots=(ids.length?ids:P.map(p=>p.id)).map((id,k)=>{const [x,y]=px(byId[id]);const c=ids.length&&k<cur?'#9aa0a6':col(id);const tc='#00141a';return ids.length?`<g><circle cx="${x}" cy="${y}" r="13" fill="${c}" stroke="#000" stroke-width="2.5"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="13" font-weight="700" fill="${tc}" font-family="Inter,sans-serif">${k+1}</text></g>`:`<circle cx="${x}" cy="${y}" r="6" fill="${c}" stroke="#000" stroke-width="2"/>`}).join('');
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mappa del centro storico di Gallipoli${ids.length?' con i point del percorso':''}">
+<defs><pattern id="wv" width="40" height="18" patternUnits="userSpaceOnUse"><path d="M0 9c5-5 10-5 15 0s10 5 15 0" fill="none" stroke="#00b4d8" stroke-opacity=".18" stroke-width="1.5"/></pattern></defs><rect width="${W}" height="${H}" style="fill:var(--sea2)"/><rect width="${W}" height="${H}" fill="url(#wv)"/>
+<path d="M${W} 0 L${pE[0]+4} 0 L${pE[0]-2} ${pE[1]-14} L${pE[0]} ${pE[1]+10} L${pE[0]+10} ${H} L${W} ${H}Z" style="fill:var(--land)"/><line x1="${pE[0]}" y1="${pE[1]}" x2="${pC[0]}" y2="${pC[1]}" stroke="#2c4650" stroke-width="7" stroke-linecap="round"/><text x="${(pE[0]+pC[0])/2}" y="${pE[1]+22}" text-anchor="middle" font-size="12" style="fill:var(--mut)" font-family="Inter,sans-serif">Corso Roma</text>
+<line x1="${pB[0]}" y1="${pB[1]}" x2="${pE[0]}" y2="${pE[1]}" stroke="#2c4650" stroke-width="9"/>
+<path d="${islPath}" style="fill:var(--land)" stroke="#00b4d8" stroke-width="4"/>
+<text x="${W-14}" y="${H-14}" text-anchor="end" font-size="14" style="fill:var(--mut)" font-family="Inter,sans-serif">Borgo</text>
+<text x="18" y="28" font-size="14" style="fill:var(--mut)" font-family="Inter,sans-serif">Mar Ionio</text>
+${line}${dots}</svg>`;
+}
+const LM=new Map();
+const pinEl=(n,c,cur,done,small)=>{const e=document.createElement('div');e.className='mk';const w=small?18:cur?36:28,h=Math.round(w*1.36),fill=done?'#9aa0a6':c;
+ e.innerHTML=`<svg width="${w}" height="${h}" viewBox="0 0 28 38"><path d="M14 1C6.8 1 1 6.7 1 13.8 1 23.4 14 37 14 37s13-13.6 13-23.2C27 6.7 21.2 1 14 1z" fill="${fill}" stroke="${cur?'#fff':'rgba(0,0,0,.35)'}" stroke-width="${cur?2.5:1.2}"/>${small?'':`<text x="14" y="18.5" text-anchor="middle" font-family="Roboto,Inter,Arial,sans-serif" font-weight="700" font-size="12" fill="${fill==='#f5c400'?'#3a2e00':'#fff'}">${n}</text>`}</svg>`;return e};
+function legendHTML(ids){const used=new Set((ids.length?ids:P.map(p=>p.id)).map(cat));return Object.keys(CATS).filter(k=>used.has(k)).map(k=>`<span><i style="background:${CATS[k][1]}"></i>${tr(CATS[k][0],CATS[k][2])}</span>`).join('')}
+function mount(el,ids,cur){
+ const lg=el.nextElementSibling&&el.nextElementSibling.classList.contains('legend')?el.nextElementSibling:null;if(lg)lg.innerHTML=legendHTML(ids);
+ if(!window.maplibregl){el.innerHTML=map(ids,cur);return}
+ el.classList.add('lf');
+ let m=LM.get(el);
+ if(!m){el.innerHTML='';
+  const mp=new maplibregl.Map({container:el,style:'https://tiles.openfreemap.org/styles/liberty',center:[17.977,40.0552],zoom:15.4,attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false});
+  mp.touchZoomRotate.disableRotation();
+  mp.addControl(new maplibregl.NavigationControl({showCompass:false}),'bottom-right');
+  m={mp,mk:[],me:null,line:null,ready:new Promise(r=>mp.on('load',r))};LM.set(el,m)}
+ m.mk.forEach(x=>x.remove());m.mk=[];
+ const list=ids.length?ids:P.map(p=>p.id),pts=list.map(id=>[byId[id].lo,byId[id].la]);
+ list.forEach((id,k)=>{const e=pinEl(k+1,col(id),ids.length&&k===cur,ids.length&&k<cur,!ids.length);e.title=nm(id);
+  e.addEventListener('click',ev=>{ev.stopPropagation();if(ids.length){st.i=k;stopTalk();renderTour()}else{new maplibregl.Popup({offset:20,closeButton:true,maxWidth:'280px',className:'pp'}).setLngLat(pts[k]).setHTML(popHTML(id)).addTo(m.mp)}});
+  m.mk.push(new maplibregl.Marker({element:e,anchor:'bottom'}).setLngLat(pts[k]).addTo(m.mp))});
+ if(ids.length&&cur>=0)m.mk[cur].getElement().style.zIndex=5;
+ const gj={type:'Feature',geometry:{type:'LineString',coordinates:ids.length>1?pts:[]}};
+ m.ready.then(()=>{const src=m.mp.getSource('route');if(src)src.setData(gj);else{m.mp.addSource('route',{type:'geojson',data:gj});m.mp.addLayer({id:'route',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#1a73e8','line-width':5,'line-dasharray':[0.1,2]}})}});
+ setTimeout(()=>{m.mp.resize();const key=ids.join();if(ids.length&&cur>=0&&m.fitted===key)m.mp.easeTo({center:pts[cur],duration:500});else{const bb=pts.reduce((b,p)=>b.extend(p),new maplibregl.LngLatBounds(pts[0],pts[0]));m.mp.fitBounds(bb,{padding:45,maxZoom:17,duration:0});m.fitted=key}},60);
+ if(me)drawMe();
+}
+
+
+
+/* home */
+function renderTours(){
+ $('#tourList').innerHTML=T.map(t=>{const lock=!t.free&&!st.pass;return `<button class="tour" data-t="${t.id}"><span class="tag ${t.free?'free':''}">${t.free?tr('Gratis','Free'):lock?tr('Con il Pass','With the Pass'):tr('Sbloccato','Unlocked')}</span><b>${esc(tn(t))}</b><span>${esc(td(t))}</span><span class="m">${fmt(t.min)} · ${t.todo?tr('point da rilevare','points to be surveyed'):t.s.length+tr(' point · ',' points · ')+km(routeLen(t.s))}</span></button>`}).join('');
+ const b=$('#passBtn');b.textContent=st.pass?tr('Pass attivo','Pass active'):tr('Sblocca tutto','Unlock all');b.classList.toggle('ok',st.pass);
+}
+const fmt=m=>m<60?m+' '+tr('min','min'):m%60===0?m/60+(m===60?tr(' ora',' hour'):tr(' ore',' hours')):m%30===0?String(m/60).replace('.',DEC())+tr(' ore',' hours'):Math.floor(m/60)+' h '+m%60+' min';
+const km=m=>(m/1000).toFixed(1).replace('.',DEC())+' km';
+
+/* navigazione */
+let stack=['vHome'];
+function show(v,title){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));if(title)$('#ttl').textContent=title;else $('#ttl').innerHTML='VICOLY <small>Gallipoli</small>';$('#back').style.display=v==='vHome'?'none':'block';window.scrollTo(0,0);stopTalk()}
+function go(v,t){stack.push([v,t]);show(v,t)}
+$('#back').onclick=()=>{stack.pop();const l=stack[stack.length-1];Array.isArray(l)?show(l[0],l[1]):show('vHome')};
+
+/* tour */
+function openTour(t){
+ if(!t.free&&!st.pass){openDlg('dlgPass');return}
+ st.tour=t;st.i=0;near=new Set();go('vTour',tn(t));renderTour();startGps();
+}
+const PINSVG='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>';
+function popHTML(id){const p=byId[id],c=CATS[cat(id)];return '<div class="pp-c" style="color:'+c[1]+'">'+esc(tr(c[0],c[2]))+'</div><b class="pp-n">'+esc(nm(id))+'</b><p class="pp-d">'+esc(ds(id))+'</p><a class="pp-go" target="_blank" rel="noopener" href="'+gm(p)+'">'+tr('Portami qui','Take me there')+' ↗</a>'}
+const gm=p=>'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination='+p.la+','+p.lo;
+function renderTour(){
+ const t=st.tour,ids=t.s;
+ mount($('#tourMap'),ids,st.i);
+ $('#tourSum').innerHTML=`<span><b>${fmt(t.min)}</b> ${tr('durata','duration')}</span><span><b>${ids.length}</b> ${tr('point','points')}</span><span><b>${km(routeLen(ids))}</b> ${tr('a piedi','on foot')}</span>`;
+ $('#tourNote').innerHTML=t.todo?`<p class="note">Le edicole votive vanno rilevate sul posto, una per una: posizione, foto e storia. Quando le avrai raccolte, entrano qui.</p>`:'';
+ if(!ids.length){$('#nowCard').innerHTML='';$('#stopList').innerHTML='';return}
+ const p=byId[ids[st.i]],last=st.i===ids.length-1;
+ const nx=last?null:byId[ids[st.i+1]];
+ $('#nowCard').innerHTML=`<span class="n">${tr('Point','Point')} ${st.i+1} ${tr('di','of')} ${ids.length}</span><h3>${esc(nm(p.id))}</h3>${OLDP[p.id]?`<figure class="oldph"><img src="${OLDP[p.id].src}" alt="${esc(tr('Foto storica: ','Historic photo: ')+nm(p.id))}" loading="lazy" data-zoom><span class="zm">${tr('🔍 Tocca per ingrandire','🔍 Tap to enlarge')}</span><figcaption>${OLDP[p.id].y?`<span class="oldy">${OLDP[p.id].y}</span>`:''}${OLDP[p.id].y?(LANG==='it'?'Com\'era nel {y}':tr('','How it looked in {y}')).replace('{y}',OLDP[p.id].y):tr('Com\'era una volta','How it used to be')}</figcaption></figure>`:''}<p style="white-space:pre-line">${esc(ds(p.id))}</p>
+<div class="acts"><button class="b1" id="talk">${tr('Ascolta','Listen')}</button>${OLD.has(p.id)?`<button class="b2" id="io">${tr('Ieri e oggi','Then and now')}</button>`:''}<button class="b3" id="next">${last?tr('Fine del giro','End of tour'):tr('Sono arrivato, avanti','I am here, next')}</button></div>
+<a class="gmb" href="${gm(p)}" target="_blank" rel="noopener">${PINSVG}${tr('Portami al point con Google Maps','Take me there with Google Maps')}</a>
+<span class="n" id="dst"></span>
+${nx?`<span class="n">${tr('Prossima','Next')}: ${esc(nm(nx.id))}, ${tr('circa','about')} ${Math.max(1,Math.round(dist(p,nx)*1.35/75))} ${tr('min','min')} ${tr('a piedi','on foot')}</span>`:''}`;
+ $('#stopList').innerHTML=ids.map((id,k)=>`<li class="${k<st.i?'done':k===st.i?'cur':''}"><button data-k="${k}"><span class="dot" style="background:${k<st.i?'#9aa0a6':col(id)};color:${k>=st.i&&cat(id)==='palazzi'?'#3a2e00':'#fff'}">${k+1}</span>${esc(nm(id))}${OLD.has(id)?`<span class="old">${tr('ieri/oggi','then/now')}</span>`:''}</button><a class="gmi" href="${gm(byId[id])}" target="_blank" rel="noopener" aria-label="Google Maps: ${esc(nm(id))}">${PINSVG}</a></li>`).join('');
+ $('#talk').onclick=()=>talk(nm(p.id)+'. '+ds(p.id));
+ updDst();
+ if($('#io'))$('#io').onclick=()=>openIO(p);
+ $('#next').onclick=()=>{stopTalk();if(last){stack.pop();show('vHome');return}st.i++;renderTour();};
+}
+$('#stopList').onclick=e=>{const b=e.target.closest('button[data-k]');if(b){st.i=+b.dataset.k;stopTalk();renderTour()}};
+
+/* posizione */
+let me=null,watch=null,near=new Set();
+function drawMe(){LM.forEach(m=>{if(!m.me){const e=document.createElement('div');e.className='me';m.me=new maplibregl.Marker({element:e}).setLngLat([me.lo,me.la]).addTo(m.mp)}else m.me.setLngLat([me.lo,me.la])})}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),5000)}
+function updDst(){const e=$('#dst');if(!e||!me||!st.tour||!st.tour.s.length)return;const d=Math.round(dist(me,byId[st.tour.s[st.i]]));e.textContent=d<=ARR()?tr('Sei arrivato','You have arrived'):tr('Sei a ','You are ')+(d>999?(d/1000).toFixed(1)+' km':d+' m')+tr(' da questo point',' from this point')}
+function startGps(){
+ if(!('geolocation' in navigator)){$('#gpsTxt').textContent=tr('Posizione non disponibile su questo telefono.','Location not available on this phone.');return}
+ if(watch!==null)return;
+ $('#gpsTxt').textContent=tr('Cerco la tua posizione…','Finding your location…');
+ watch=navigator.geolocation.watchPosition(pos=>{
+  me={la:pos.coords.latitude,lo:pos.coords.longitude,acc:pos.coords.accuracy||0};$('#gpsTxt').textContent=tr('Posizione attiva','Location on');$('#gpsBtn').style.display='none';
+  if(window.maplibregl)drawMe();updDst();
+  if(st.tour&&st.tour.s.length){const ids=st.tour.s;for(let k=st.i;k<ids.length;k++){const id=ids[k];if(dist(me,byId[id])<=ARR()&&!near.has(id)){near.add(id);try{navigator.vibrate&&navigator.vibrate([200,80,200])}catch(e){}if(k!==st.i){st.i=k;renderTour()}toast(tr('Sei arrivato: ','You have arrived: ')+nm(id));if(auto){stopTalk();talk(nm(id)+'. '+ds(id))}break}}}
+ },err=>{watch=null;$('#gpsTxt').textContent=err.code===1?tr('Hai negato il permesso: attivalo dalle impostazioni del browser.','Permission denied: turn it on in your browser settings.'):tr('Non riesco a trovare la posizione, riprova all\'aperto.','Cannot find your location, try again outdoors.')},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+}
+let auto=true;
+/* raggio di arrivo: 10 m; se il GPS è poco preciso si allarga fino a 20 m per non saltare il point */
+const ARR=()=>Math.min(20,Math.max(10,me&&me.acc?me.acc:10));
+$('#gpsBtn').onclick=startGps;
+
+/* voce */
+let speaking=false;
+/* sceglie la voce migliore disponibile sul telefono (voci online/naturali prima) */
+function bestVoice(){const L=LANG;const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith(L));if(!vs.length)return null;
+ const sc=v=>{const n=v.name.toLowerCase();let k=0;if(/natural|neural|online|enhanced|premium|wavenet|studio/.test(n))k+=6;if(/google/.test(n))k+=4;if(!v.localService)k+=3;if(v.lang.replace('_','-').toLowerCase()===SPK().toLowerCase())k+=1;if(L==='en'&&/en-gb/i.test(v.lang))k+=1;if(/compact|espeak/.test(n))k-=5;return k};
+ return vs.sort((a,b)=>sc(b)-sc(a))[0]}
+try{speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+let talkRun=0;
+function talk(txt){
+ const b=$('#talk');
+ if(!('speechSynthesis' in window)){b.textContent=tr('Audio non disponibile','Audio not available');return}
+ if(speaking){stopTalk();return}
+ try{
+  /* frasi brevi una dopo l'altra: suono più naturale e niente tagli sui testi lunghi */
+  const parts=String(txt).replace(/\n+/g,' ').match(/[^.!?;:]+[.!?;:]*\s*/g)||[txt];const v=bestVoice();let i=0;const run=++talkRun;
+  const fin=()=>{if(run!==talkRun)return;speaking=false;if(b)b.textContent=tr('Ascolta','Listen')};
+  const next=()=>{if(run!==talkRun||!speaking)return;if(i>=parts.length)return fin();const u=new SpeechSynthesisUtterance(parts[i++].trim());u.lang=v?v.lang:SPK();if(v)u.voice=v;u.rate=.95;u.pitch=1;u.onend=next;u.onerror=fin;speechSynthesis.speak(u)};
+  speechSynthesis.cancel();speaking=true;b.textContent=tr('Stop','Stop');next();
+ }catch(e){b.textContent=tr('Audio non disponibile','Audio not available')}
+}
+function stopTalk(){talkRun++;speaking=false;try{speechSynthesis.cancel()}catch(e){}}
+
+/* generatore */
+const GD=()=>({time:[['60',tr('1 ora','1 hour')],['90',tr('1,5 ore','1.5 hours')],['120',tr('2 ore','2 hours')],['180',tr('3 ore','3 hours')]],int:[['chiese',tr('Chiese','Churches')],['storia',tr('Storia','History')],['foto',tr('Punti foto','Photo spots')],['mare',tr('Mare e mura','Sea and walls')],['cibo',tr('Sapori','Food')]],pace:[['lento',tr('Con calma','Relaxed')],['medio','Normale'.replace('Normale',tr('Normale','Normal'))],['veloce',tr('Svelto','Brisk')]],who:[['coppia',tr('In coppia','As a couple')],['famiglia',tr('Famiglia con bambini','Family with children')],['amici',tr('Con amici','With friends')],['solo',tr('Da solo','On my own')]]});
+const sel={time:'120',int:new Set(['storia','foto']),pace:'medio',who:'coppia'};
+function drawChips(){const G=GD();document.querySelectorAll('#vGen .chips').forEach(c=>{const k=c.dataset.k;c.innerHTML=G[k].map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="false">${l}</button>`).join('');c.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(k==='int'){sel.int.has(b.dataset.v)?sel.int.delete(b.dataset.v):sel.int.add(b.dataset.v)}else sel[k]=b.dataset.v;syncChips()}});syncChips()}
+function syncChips(){document.querySelectorAll('#vGen .chips').forEach(c=>{const k=c.dataset.k;c.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',k==='int'?sel.int.has(b.dataset.v):sel[k]===b.dataset.v))})}
+drawChips();
+$('#goGen').onclick=()=>{if(!st.pass){openDlg('dlgPass');return}go('vGen',tr('Il tuo percorso','Your tour'))};
+$('#doGen').onclick=()=>{
+ if(!sel.int.size){$('#genMsg').textContent=tr('Scegli almeno un interesse.','Choose at least one interest.');return}
+ const budget=+sel.time,stopMin={lento:14,medio:10,veloce:7}[sel.pace]+(sel.who==='famiglia'?3:0),speed={lento:55,medio:70,veloce:85}[sel.pace]*(sel.who==='famiglia'?.85:1);
+ let pool=P.filter(p=>p.t.some(t=>sel.int.has(t))).map(p=>({p,s:p.t.filter(t=>sel.int.has(t)).length+(OLD.has(p.id)?.5:0)})).sort((a,b)=>b.s-a.s);
+ let chosen=[];
+ const cost=ids=>ids.length*stopMin+routeLen(ids)/speed;
+ if(!pool.some(x=>x.p.id==='ponte'))pool.unshift({p:byId.ponte,s:9});
+ for(const x of pool){const tryIds=order([...chosen,x.p.id]);if(cost(tryIds)<=budget)chosen=tryIds}
+ const t={id:'gen',n:'Il tuo percorso',min:Math.round(cost(chosen)/5)*5,d:'',s:chosen};
+ $('#genMsg').textContent='';st.tour=t;st.i=0;go('vTour',tn(t));renderTour();
+};
+
+/* ieri/oggi */
+/* visore foto a schermo intero con zoom */
+const LB={s:1,x:0,y:0,pts:new Map(),st:null};
+function lbApply(){$('#lbImg').style.transform=`translate(${LB.x}px,${LB.y}px) scale(${LB.s})`}
+function openLB(src,cap){const lb=$('#lb'),im=$('#lbImg');im.src=src;im.alt=cap;$('#lbCap').textContent=cap+' · '+tr('Pizzica o tocca due volte per ingrandire','Pinch or double-tap to zoom');lb.hidden=false;LB.s=1;LB.x=0;LB.y=0;lbApply();try{history.pushState({lb:1},'')}catch(e){}}
+function closeLB(){if($('#lb').hidden)return;$('#lb').hidden=true;LB.pts.clear()}
+function lbZoomAt(cx,cy,ns){const im=$('#lbImg'),r=im.getBoundingClientRect();const ox=r.left-LB.x,oy=r.top-LB.y;const px=(cx-r.left)/LB.s,py=(cy-r.top)/LB.s;ns=Math.min(5,Math.max(1,ns));LB.x=cx-ox-px*ns;LB.y=cy-oy-py*ns;LB.s=ns;if(ns===1){LB.x=0;LB.y=0}lbApply()}
+{const lb=$('#lb');let lastTap=0;
+ lb.addEventListener('pointerdown',e=>{if(e.target.id==='lbX')return;LB.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(LB.pts.size===2){const[a,b]=[...LB.pts.values()];LB.st={d:Math.hypot(a.x-b.x,a.y-b.y),s:LB.s}}
+  else{if(e.pointerType==='touch'){const now=Date.now();if(now-lastTap<320){lbZoomAt(e.clientX,e.clientY,LB.s>1.2?1:2.5);lastTap=0}else lastTap=now}LB.st={x:e.clientX,y:e.clientY,ox:LB.x,oy:LB.y}}});
+ lb.addEventListener('pointermove',e=>{if(!LB.pts.has(e.pointerId))return;LB.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(LB.pts.size===2&&LB.st&&LB.st.d){const[a,b]=[...LB.pts.values()];lbZoomAt((a.x+b.x)/2,(a.y+b.y)/2,LB.st.s*Math.hypot(a.x-b.x,a.y-b.y)/LB.st.d)}
+  else if(LB.pts.size===1&&LB.st&&LB.st.ox!==undefined&&LB.s>1){LB.x=LB.st.ox+e.clientX-LB.st.x;LB.y=LB.st.oy+e.clientY-LB.st.y;lbApply()}});
+ const up=e=>{LB.pts.delete(e.pointerId);if(LB.pts.size===1){const[a]=[...LB.pts.values()];LB.st={x:a.x,y:a.y,ox:LB.x,oy:LB.y}}};
+ lb.addEventListener('pointerup',up);lb.addEventListener('pointercancel',up);lb.addEventListener('pointerleave',up);
+ lb.addEventListener('dblclick',e=>lbZoomAt(e.clientX,e.clientY,LB.s>1.2?1:2.5));
+ lb.addEventListener('click',e=>{if(e.target===lb&&LB.s===1)closeLB()});
+ lb.addEventListener('wheel',e=>{e.preventDefault();lbZoomAt(e.clientX,e.clientY,LB.s*(e.deltaY<0?1.2:1/1.2))},{passive:false});
+ $('#lbX').onclick=()=>{closeLB();try{if(history.state&&history.state.lb)history.back()}catch(e){}};
+ window.addEventListener('popstate',closeLB);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLB()});
+ document.addEventListener('click',e=>{const im=e.target.closest('img[data-zoom]');if(im)openLB(im.currentSrc||im.src,im.alt)});
+}
+function openIO(p){
+ $('#ioT').textContent=tr('Ieri e oggi','Then and now')+' · '+nm(p.id);
+ $('#ioHint').textContent=tr("Inquadra lo scorcio e scegli dalla galleria la foto d'epoca dello stesso punto. Nell'app finale le foto d'epoca saranno già dentro.","Frame the view and pick the old photo of the same spot from your gallery. In the final app the old photos will already be included.");
+ ['imgNow','imgOld'].forEach(i=>{$('#'+i).hidden=true;$('#'+i).removeAttribute('src')});$('#cmpPh').hidden=false;$('#fade').value=50;fade();
+ if(OLDP[p.id]){const o=$('#imgOld');o.src=OLDP[p.id].src;o.hidden=false;$('#cmpPh').hidden=true;$('#ioHint').textContent=tr("Inquadra lo stesso scorcio e usa il cursore per passare dalla foto d'epoca a oggi.","Frame the same view and use the slider to move between the old photo and today.")}
+ openDlg('dlgIO');startCam();
+}
+let stream=null;
+async function startCam(){const v=$('#vid');try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});v.srcObject=stream;v.hidden=false;await v.play();$('#cmpPh').hidden=true}catch(e){v.hidden=true}}
+function stopCam(){try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}stream=null;$('#vid').hidden=true}
+function load(inp,img){inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f)return;const u=URL.createObjectURL(f);const el=$(img);el.src=u;el.hidden=false;$('#cmpPh').hidden=true;inp.value=''}}
+load($('#inNow'),'#imgNow');$('#inNow').addEventListener('change',stopCam);load($('#inOld'),'#imgOld');
+function fade(){$('#imgOld').style.opacity=$('#fade').value/100}
+$('#fade').oninput=fade;
+
+/* dialoghi e pass */
+function openDlg(id){$('#'+id).classList.add('on')}
+document.querySelectorAll('.dlg').forEach(d=>d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]')){d.classList.remove('on');stopCam()}}));
+$('#passBtn').onclick=()=>{if(!st.pass)openDlg('dlgPass')};
+$('#doPass').onclick=()=>{st.pass=true;try{localStorage.setItem('gt_pass','1')}catch(e){}$('#dlgPass').classList.remove('on');renderTours()};
+$('#tourList').onclick=e=>{const b=e.target.closest('[data-t]');if(b)openTour(T.find(t=>t.id===b.dataset.t))};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.dlg.on').forEach(d=>d.classList.remove('on'))});
+const DI={"back": ["← Indietro", "← Back"], "h2": ["Perditi tra i vicoli, <span>scopri Gallipoli</span>", "Get lost in the alleys, <span>discover Gallipoli</span>"], "heroP": ["Scegli un percorso, segui i point sulla mappa e guarda com'era Gallipoli cento anni fa.", "Pick a tour, follow the points on the map and see what Gallipoli looked like a hundred years ago."], "demo": ["Versione di prova: posizioni da fonti pubbliche, alcune stimate. Da verificare sul posto.", "Test version: locations from public sources, some estimated. To be checked on site."], "ready": ["Percorsi pronti", "Ready-made tours"], "mk": ["Crea il tuo percorso", "Create your tour"], "mkP": ["Dicci quanto tempo hai e cosa ti interessa: scegliamo noi i point.", "Tell us how much time you have and what you like: we pick the points."], "goGen": ["Crea il tuo percorso", "Create your tour"], "q1": ["Quanto tempo hai?", "How much time do you have?"], "q2": ["Cosa ti interessa?", "What are you interested in?"], "q3": ["Che ritmo?", "What pace?"], "q4": ["Con chi sei?", "Who are you with?"], "doGen": ["Genera il percorso", "Generate the tour"], "gpsBtn": ["Attiva la mia posizione", "Turn on my location"], "ioT": ["Ieri e oggi", "Then and now"], "cmpPh": ["Inquadra lo scorcio e scegli la foto d'epoca", "Frame the view and choose the old photo"], "oggi": ["Oggi", "Today"], "ieri": ["Ieri", "Then"], "useP": ["Usa una foto", "Use a photo"], "oldP": ["Foto d'epoca", "Old photo"], "close": ["Chiudi", "Close"], "passP": ["Tutti i percorsi, il generatore su misura e i confronti Ieri/Oggi. Nell'app vera si acquista una volta sola.", "All tours, the custom tour generator and the Then/Now comparisons. In the real app it is a one-time purchase."], "passN": ["Prova: nessun pagamento, il pulsante sblocca tutto su questo telefono.", "Test: no payment, the button unlocks everything on this phone."], "doPass": ["Sblocca (prova gratuita)", "Unlock (free trial)"], "notNow": ["Non ora", "Not now"]};
+function applyLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';document.querySelectorAll('[data-i]').forEach(e=>{const v=DI[e.dataset.i];if(v)e.innerHTML=LANG==='it'?v[0]:LANG==='en'?v[1]:((X()&&X().ui[e.dataset.i])||v[1])});
+ $('#langBtn').textContent=LANG.toUpperCase();
+ drawChips();renderTours();mount($('#heroMap'),[],-1);
+ if($('#vTour').classList.contains('on')&&st.tour){$('#ttl').textContent=tn(st.tour);renderTour()}else if($('#vGen').classList.contains('on'))$('#ttl').textContent=tr('Il tuo percorso','Your tour');
+ const g=$('#gpsTxt');if(g.textContent)g.textContent=me?tr('Posizione attiva','Location on'):'';}
+$('#langBtn').onclick=e=>{e.stopPropagation();const m=$('#langMenu');if(!m.hidden){m.hidden=true;return}
+ m.innerHTML=LANGS.filter(l=>l[0]==='it'||l[0]==='en'||I18[l[0]]).map(l=>`<button data-l="${l[0]}" class="${l[0]===LANG?'on':''}" lang="${l[0]}"><b>${l[0].toUpperCase()}</b> ${l[1]}</button>`).join('');m.hidden=false};
+$('#langMenu').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;$('#langMenu').hidden=true;stopTalk();LANG=b.dataset.l;try{localStorage.setItem('gt_lang',LANG)}catch(e){}applyLang()};
+document.addEventListener('click',e=>{const m=$('#langMenu');if(m&&!m.hidden&&!e.target.closest('#langMenu'))m.hidden=true});
+applyLang();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

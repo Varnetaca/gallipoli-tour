@@ -68,5 +68,14 @@ function publish(relays,ev,timeout=7000){
    ws.onmessage=m=>{let d;try{d=JSON.parse(m.data)}catch(e){return}if(d[0]==='OK'&&d[1]===ev.id){if(d[2]){ok++;setTimeout(fin,800)}out.push([u,d[2],d[3]]);try{ws.close()}catch(e){}if(--left===0)fin()}};
    ws.onerror=()=>{out.push([u,false,'errore']);if(--left===0)fin()}})});
 }
-G.NOS={newKey,pubFromSec,sign,finish,query,publish,hex,unhex};
+/* bech32 per npub */
+const B32='qpzry9x8gf2tvdw0s3jn54khce6mua7l';
+function polymod(v){const g=[0x3b6a57b2,0x26508e6d,0x1ea119fa,0x3d4233dd,0x2a1462b3];let c=1;for(const x of v){const b=c>>25;c=(c&0x1ffffff)<<5^x;for(let i=0;i<5;i++)if(b>>i&1)c^=g[i]}return c}
+const hrpX=h=>[...[...h].map(c=>c.charCodeAt(0)>>5),0,...[...h].map(c=>c.charCodeAt(0)&31)];
+function conv(d,f,t,pad){let a=0,b=0;const o=[],m=(1<<t)-1;for(const v of d){a=a<<f|v;b+=f;while(b>=t){b-=t;o.push(a>>b&m)}}if(pad&&b)o.push(a<<t-b&m);else if(!pad&&(b>=f||a<<t-b&m))return null;return o}
+function npubEncode(h){const d=conv(unhex(h),8,5,true),hr='npub';const c=polymod([...hrpX(hr),...d,0,0,0,0,0,0])^1;const cs=[0,1,2,3,4,5].map(i=>c>>5*(5-i)&31);return hr+'1'+[...d,...cs].map(x=>B32[x]).join('')}
+function npubDecode(s){s=String(s).trim().toLowerCase();if(/^[0-9a-f]{64}$/.test(s))return s;const i=s.lastIndexOf('1');if(s.slice(0,i)!=='npub')return null;
+ const d=[...s.slice(i+1)].map(c=>B32.indexOf(c));if(d.some(x=>x<0)||polymod([...hrpX('npub'),...d])!==1)return null;const b=conv(d.slice(0,-6),5,8,false);return b&&b.length===32?hex(b):null}
+async function eventId(ev){return hex(await sha(enc.encode(JSON.stringify([0,ev.pubkey,ev.created_at,ev.kind,ev.tags,ev.content]))))}
+G.NOS={npubEncode,npubDecode,eventId,newKey,pubFromSec,sign,finish,query,publish,hex,unhex};
 })(typeof window!=='undefined'?window:globalThis);
