@@ -135,6 +135,7 @@ header h1{font-size:20px;letter-spacing:.02em;font-weight:800;flex:1;white-space
 .pp .maplibregl-popup-close-button{color:var(--mut);font-size:20px;padding:2px 8px;right:2px;top:2px}
 .pp-c{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
 .pp-n{display:block;font-size:15px;line-height:1.3;margin:2px 22px 6px 0}
+.oldph{margin:10px 0 12px}.oldph img{display:block;width:100%;border-radius:12px;filter:sepia(.15)}.oldph figcaption{font-size:12px;color:var(--mut);margin-top:6px;display:flex;align-items:center;gap:8px}.oldy{background:var(--az);color:#001318;font-weight:700;font-size:12px;padding:2px 9px;border-radius:999px}
 .pp-d{white-space:pre-line;margin:0 0 10px;font-size:13px;line-height:1.45;color:var(--mut);max-height:9.5em;overflow:auto}
 .pp-go{display:inline-block;background:var(--sea);color:#001318;font-weight:600;font-size:13px;padding:6px 12px;border-radius:999px;text-decoration:none}.maplibregl-ctrl-attrib{font-size:10px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mut);margin:10px 0 14px}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
@@ -307,6 +308,7 @@ const CATS={chiese:['Chiese','#1ea7e1','Churches'],monumenti:['Monumenti','#f28c
 const CATOF={foto:['spiaggia','tramonto','sauro','diaz','corte','canneto2'],commerciali:['farmacia','mercato'],palazzi:['vallebona','tafuri','episcopio','capitolo']};
 const cat=id=>{if(byId[id]&&byId[id].c)return 'chiese';for(const k in CATOF)if(CATOF[k].includes(id))return k;return 'monumenti'};
 const col=id=>CATS[cat(id)][1];
+const OLDP={ponte:{src:'old/ponte.jpg'},fontana:{src:'old/fontana.jpg',y:'1918'}};
 const OLD=new Set(['ponte','fontana','castello','cattedrale','purita','spiaggia','sauro','rivellino','corte']);
 const byId=Object.fromEntries(P.map(p=>[p.id,p]));
 const $=s=>document.querySelector(s);
@@ -399,7 +401,7 @@ function renderTour(){
  if(!ids.length){$('#nowCard').innerHTML='';$('#stopList').innerHTML='';return}
  const p=byId[ids[st.i]],last=st.i===ids.length-1;
  const nx=last?null:byId[ids[st.i+1]];
- $('#nowCard').innerHTML=`<span class="n">Point ${st.i+1} ${tr('di','of')} ${ids.length}</span><h3>${esc(nm(p.id))}</h3><p style="white-space:pre-line">${esc(ds(p.id))}</p>
+ $('#nowCard').innerHTML=`<span class="n">Point ${st.i+1} ${tr('di','of')} ${ids.length}</span><h3>${esc(nm(p.id))}</h3>${OLDP[p.id]?`<figure class="oldph"><img src="${OLDP[p.id].src}" alt="${esc(tr('Foto storica: ','Historic photo: ')+nm(p.id))}" loading="lazy"><figcaption>${OLDP[p.id].y?`<span class="oldy">${OLDP[p.id].y}</span>`:''}${OLDP[p.id].y?tr('Com\'era nel '+OLDP[p.id].y,'How it looked in '+OLDP[p.id].y):tr('Com\'era una volta','How it used to be')}</figcaption></figure>`:''}<p style="white-space:pre-line">${esc(ds(p.id))}</p>
 <div class="acts"><button class="b1" id="talk">${tr('Ascolta','Listen')}</button>${OLD.has(p.id)?`<button class="b2" id="io">${tr('Ieri e oggi','Then and now')}</button>`:''}<button class="b3" id="next">${last?tr('Fine del giro','End of tour'):tr('Sono arrivato, avanti','I am here, next')}</button></div>
 <a class="gmb" href="${gm(p)}" target="_blank" rel="noopener">${PINSVG}${tr('Portami al point con Google Maps','Take me there with Google Maps')}</a>
 <span class="n" id="dst"></span>
@@ -464,6 +466,7 @@ function openIO(p){
  $('#ioT').textContent=tr('Ieri e oggi','Then and now')+' · '+nm(p.id);
  $('#ioHint').textContent=tr("Inquadra lo scorcio e scegli dalla galleria la foto d'epoca dello stesso punto. Nell'app finale le foto d'epoca saranno già dentro.","Frame the view and pick the old photo of the same spot from your gallery. In the final app the old photos will already be included.");
  ['imgNow','imgOld'].forEach(i=>{$('#'+i).hidden=true;$('#'+i).removeAttribute('src')});$('#cmpPh').hidden=false;$('#fade').value=50;fade();
+ if(OLDP[p.id]){const o=$('#imgOld');o.src=OLDP[p.id].src;o.hidden=false;$('#cmpPh').hidden=true;$('#ioHint').textContent=tr("Inquadra lo stesso scorcio e usa il cursore per passare dalla foto d'epoca a oggi.","Frame the same view and use the slider to move between the old photo and today.")}
  openDlg('dlgIO');startCam();
 }
 let stream=null;
