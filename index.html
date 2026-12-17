@@ -443,13 +443,24 @@ $('#gpsBtn').onclick=startGps;
 
 /* voce */
 let speaking=false;
+/* sceglie la voce migliore disponibile sul telefono (voci online/naturali prima) */
+function bestVoice(){const L=LANG==='en'?'en':'it';const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith(L));if(!vs.length)return null;
+ const sc=v=>{const n=v.name.toLowerCase();let k=0;if(/natural|neural|online|enhanced|premium|wavenet|studio/.test(n))k+=6;if(/google/.test(n))k+=4;if(!v.localService)k+=3;if(L==='it'&&/it-it/i.test(v.lang))k+=1;if(L==='en'&&/en-gb/i.test(v.lang))k+=1;if(/compact|espeak/.test(n))k-=5;return k};
+ return vs.sort((a,b)=>sc(b)-sc(a))[0]}
+try{speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
 function talk(txt){
  const b=$('#talk');
  if(!('speechSynthesis' in window)){b.textContent=tr('Audio non disponibile','Audio not available');return}
  if(speaking){stopTalk();return}
- try{const u=new SpeechSynthesisUtterance(txt);u.lang=tr('it-IT','en-GB');u.rate=.97;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith(LANG));if(v)u.voice=v;u.onend=u.onerror=()=>{speaking=false;if(b)b.textContent=tr('Ascolta','Listen')};speechSynthesis.speak(u);speaking=true;b.textContent='Stop'}catch(e){b.textContent=tr('Audio non disponibile','Audio not available')}
+ try{
+  /* frasi brevi una dopo l'altra: suono più naturale e niente tagli sui testi lunghi */
+  const parts=String(txt).replace(/\n+/g,' ').match(/[^.!?;:]+[.!?;:]*\s*/g)||[txt];const v=bestVoice();let i=0;
+  const fin=()=>{speaking=false;if(b)b.textContent=tr('Ascolta','Listen')};
+  const next=()=>{if(!speaking)return;if(i>=parts.length)return fin();const u=new SpeechSynthesisUtterance(parts[i++].trim());u.lang=v?v.lang:tr('it-IT','en-GB');if(v)u.voice=v;u.rate=.95;u.pitch=1;u.onend=next;u.onerror=fin;speechSynthesis.speak(u)};
+  speechSynthesis.cancel();speaking=true;b.textContent='Stop';next();
+ }catch(e){b.textContent=tr('Audio non disponibile','Audio not available')}
 }
-function stopTalk(){try{speechSynthesis.cancel()}catch(e){}speaking=false}
+function stopTalk(){speaking=false;try{speechSynthesis.cancel()}catch(e){}}
 
 /* generatore */
 const GD=()=>({time:[['60',tr('1 ora','1 hour')],['90',tr('1,5 ore','1.5 hours')],['120',tr('2 ore','2 hours')],['180',tr('3 ore','3 hours')]],int:[['chiese',tr('Chiese','Churches')],['storia',tr('Storia','History')],['foto',tr('Punti foto','Photo spots')],['mare',tr('Mare e mura','Sea and walls')],['cibo',tr('Sapori','Food')]],pace:[['lento',tr('Con calma','Relaxed')],['medio','Normale'.replace('Normale',tr('Normale','Normal'))],['veloce',tr('Svelto','Brisk')]],who:[['coppia',tr('In coppia','As a couple')],['famiglia',tr('Famiglia con bambini','Family with children')],['amici',tr('Con amici','With friends')],['solo',tr('Da solo','On my own')]]});
