@@ -36,6 +36,10 @@ header{background:rgba(0,0,0,.88);backdrop-filter:blur(8px);border-bottom:1px so
 header .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
 header h1 small{font-weight:500;color:var(--az);font-size:.8em}
 header h1{font-size:20px;letter-spacing:.02em;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.langm{position:absolute;top:calc(100% + 6px);right:12px;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;display:grid;min-width:170px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.langm[hidden]{display:none}.langm button{background:transparent;color:var(--ink);border:0;text-align:start;padding:10px 12px;border-radius:10px;font-size:15px;display:flex;gap:10px;align-items:center}
+.langm button b{color:var(--az);min-width:26px;font-size:13px}.langm button.on{background:var(--sea2)}
+[dir=rtl] .langm{right:auto;left:12px}
 #langBtn{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5);padding:0 12px;font-size:14px;letter-spacing:.04em}
 #back{background:rgba(255,255,255,.15);color:#fff;display:none}
 .pass{background:var(--sun);color:#00141a;font-size:14px}
@@ -44,7 +48,7 @@ header h1{font-size:20px;letter-spacing:.02em;font-weight:800;flex:1;white-space
 <header><div class="wrap">
 <button id="back" aria-label="Indietro" data-i="back">← Indietro</button>
 <h1 id="ttl">VICOLY <small>Gallipoli</small></h1>
-<button class="lng" id="langBtn" aria-label="Lingua / Language">EN</button>
+<button class="lng" id="langBtn" aria-label="Lingua / Language">IT</button><div id="langMenu" class="langm" hidden></div>
 <button class="pass" id="passBtn">Sblocca tutto</button>
 </div></header>
 
@@ -199,6 +203,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--sun)}
 </div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
+<script src="i18n/de.js"></script><script src="i18n/zh.js"></script><script src="i18n/ja.js"></script><script src="i18n/ar.js"></script>
 <script>
 {
 const P=[
@@ -305,12 +310,17 @@ diaz:['Riviera Armando Diaz',"The southern promenade: walls, rocks and an open v
 };
 const TEN={top:['Top 10','The ten most visited places, from the bridge to sunset.'],std:['Classic tour','The full tour of the island: history, churches and seafront.'],chiese:['Churches tour','From the Sacred Heart, near the station, to the brotherhood churches by the sea.'],palazzi:['Palaces, museums and bastions','From Corso Roma to the castle, then the noble palaces, the olive mills and the bastions by the sea.'],mare:['Around the walls',"The whole perimeter of the island along the sea."],gen:['Your tour','']};
 let LANG=null;try{LANG=localStorage.getItem('gt_lang')}catch(e){}
-if(LANG!=='it'&&LANG!=='en')LANG=(navigator.language||'it').toLowerCase().startsWith('it')?'it':'en';
-const tr=(i,e)=>LANG==='en'?e:i;
-const nm=id=>LANG==='en'&&EN[id]?EN[id][0]:byId[id].n;
-const ds=id=>LANG==='en'&&EN[id]?EN[id][1]:byId[id].d;
-const tn=t=>LANG==='en'&&TEN[t.id]?TEN[t.id][0]:t.n;
-const td=t=>LANG==='en'&&TEN[t.id]?TEN[t.id][1]:t.d;
+const LANGS=[['it','Italiano'],['en','English'],['de','Deutsch'],['zh','中文'],['ja','日本語'],['ar','العربية']];
+const I18=window.I18N||{};
+if(!LANGS.some(l=>l[0]===LANG)||(LANG!=='it'&&LANG!=='en'&&!I18[LANG])){const n=(navigator.language||'it').toLowerCase().slice(0,2);LANG=LANGS.some(l=>l[0]===n)&&(n==='it'||n==='en'||I18[n])?n:'en'}
+const X=()=>I18[LANG];
+const tr=(i,e)=>{if(LANG==='it')return i;if(LANG==='en'||!X())return e;const v=X().tr[e];return v===undefined?e:v};
+const nm=id=>{if(LANG==='it')return byId[id].n;const x=X();if(x&&x.p[id])return x.p[id][0];return EN[id]?EN[id][0]:byId[id].n};
+const ds=id=>{if(LANG==='it')return byId[id].d;const x=X();if(x&&x.p[id])return x.p[id][1];return EN[id]?EN[id][1]:byId[id].d};
+const tn=t=>{if(LANG==='it')return t.n;const x=X();if(x&&x.t[t.id])return x.t[t.id][0];return TEN[t.id]?TEN[t.id][0]:t.n};
+const td=t=>{if(LANG==='it')return t.d;const x=X();if(x&&x.t[t.id])return x.t[t.id][1];return TEN[t.id]?TEN[t.id][1]:t.d};
+const SPK=()=>({it:'it-IT',en:'en-GB'}[LANG]||(X()&&X().speech)||'en-GB');
+const DEC=()=>LANG==='it'||LANG==='de'?',':'.';
 const CATS={chiese:['Chiese','#1ea7e1','Churches'],monumenti:['Monumenti','#f28c28','Monuments'],foto:['Punti foto','#2bb24c','Photo spots'],commerciali:['Attività storiche','#8e44ad','Historic shops'],palazzi:['Palazzi','#f5c400','Palaces']};
 const CATOF={foto:['spiaggia','tramonto','sauro','diaz','corte','canneto2'],commerciali:['farmacia','mercato'],palazzi:['vallebona','tafuri','episcopio','capitolo']};
 const cat=id=>{if(byId[id]&&byId[id].c)return 'chiese';for(const k in CATOF)if(CATOF[k].includes(id))return k;return 'monumenti'};
@@ -383,8 +393,8 @@ function renderTours(){
  $('#tourList').innerHTML=T.map(t=>{const lock=!t.free&&!st.pass;return `<button class="tour" data-t="${t.id}"><span class="tag ${t.free?'free':''}">${t.free?tr('Gratis','Free'):lock?tr('Con il Pass','With the Pass'):tr('Sbloccato','Unlocked')}</span><b>${esc(tn(t))}</b><span>${esc(td(t))}</span><span class="m">${fmt(t.min)} · ${t.todo?tr('point da rilevare','points to be surveyed'):t.s.length+tr(' point · ',' points · ')+km(routeLen(t.s))}</span></button>`}).join('');
  const b=$('#passBtn');b.textContent=st.pass?tr('Pass attivo','Pass active'):tr('Sblocca tutto','Unlock all');b.classList.toggle('ok',st.pass);
 }
-const fmt=m=>m<60?m+' min':m%60===0?m/60+(m===60?tr(' ora',' hour'):tr(' ore',' hours')):m%30===0?(LANG==='en'?String(m/60):String(m/60).replace('.',','))+tr(' ore',' hours'):Math.floor(m/60)+' h '+m%60+' min';
-const km=m=>(LANG==='en'?(m/1000).toFixed(1):(m/1000).toFixed(1).replace('.',','))+' km';
+const fmt=m=>m<60?m+' '+tr('min','min'):m%60===0?m/60+(m===60?tr(' ora',' hour'):tr(' ore',' hours')):m%30===0?String(m/60).replace('.',DEC())+tr(' ore',' hours'):Math.floor(m/60)+' h '+m%60+' min';
+const km=m=>(m/1000).toFixed(1).replace('.',DEC())+' km';
 
 /* navigazione */
 let stack=['vHome'];
@@ -408,11 +418,11 @@ function renderTour(){
  if(!ids.length){$('#nowCard').innerHTML='';$('#stopList').innerHTML='';return}
  const p=byId[ids[st.i]],last=st.i===ids.length-1;
  const nx=last?null:byId[ids[st.i+1]];
- $('#nowCard').innerHTML=`<span class="n">Point ${st.i+1} ${tr('di','of')} ${ids.length}</span><h3>${esc(nm(p.id))}</h3>${OLDP[p.id]?`<figure class="oldph"><img src="${OLDP[p.id].src}" alt="${esc(tr('Foto storica: ','Historic photo: ')+nm(p.id))}" loading="lazy" data-zoom><span class="zm">${tr('🔍 Tocca per ingrandire','🔍 Tap to enlarge')}</span><figcaption>${OLDP[p.id].y?`<span class="oldy">${OLDP[p.id].y}</span>`:''}${OLDP[p.id].y?tr('Com\'era nel '+OLDP[p.id].y,'How it looked in '+OLDP[p.id].y):tr('Com\'era una volta','How it used to be')}</figcaption></figure>`:''}<p style="white-space:pre-line">${esc(ds(p.id))}</p>
+ $('#nowCard').innerHTML=`<span class="n">${tr('Point','Point')} ${st.i+1} ${tr('di','of')} ${ids.length}</span><h3>${esc(nm(p.id))}</h3>${OLDP[p.id]?`<figure class="oldph"><img src="${OLDP[p.id].src}" alt="${esc(tr('Foto storica: ','Historic photo: ')+nm(p.id))}" loading="lazy" data-zoom><span class="zm">${tr('🔍 Tocca per ingrandire','🔍 Tap to enlarge')}</span><figcaption>${OLDP[p.id].y?`<span class="oldy">${OLDP[p.id].y}</span>`:''}${OLDP[p.id].y?(LANG==='it'?'Com\'era nel {y}':tr('','How it looked in {y}')).replace('{y}',OLDP[p.id].y):tr('Com\'era una volta','How it used to be')}</figcaption></figure>`:''}<p style="white-space:pre-line">${esc(ds(p.id))}</p>
 <div class="acts"><button class="b1" id="talk">${tr('Ascolta','Listen')}</button>${OLD.has(p.id)?`<button class="b2" id="io">${tr('Ieri e oggi','Then and now')}</button>`:''}<button class="b3" id="next">${last?tr('Fine del giro','End of tour'):tr('Sono arrivato, avanti','I am here, next')}</button></div>
 <a class="gmb" href="${gm(p)}" target="_blank" rel="noopener">${PINSVG}${tr('Portami al point con Google Maps','Take me there with Google Maps')}</a>
 <span class="n" id="dst"></span>
-${nx?`<span class="n">${tr('Prossima','Next')}: ${esc(nm(nx.id))}, ${tr('circa','about')} ${Math.max(1,Math.round(dist(p,nx)*1.35/75))} min ${tr('a piedi','on foot')}</span>`:''}`;
+${nx?`<span class="n">${tr('Prossima','Next')}: ${esc(nm(nx.id))}, ${tr('circa','about')} ${Math.max(1,Math.round(dist(p,nx)*1.35/75))} ${tr('min','min')} ${tr('a piedi','on foot')}</span>`:''}`;
  $('#stopList').innerHTML=ids.map((id,k)=>`<li class="${k<st.i?'done':k===st.i?'cur':''}"><button data-k="${k}"><span class="dot" style="background:${k<st.i?'#9aa0a6':col(id)};color:${k>=st.i&&cat(id)==='palazzi'?'#3a2e00':'#fff'}">${k+1}</span>${esc(nm(id))}${OLD.has(id)?`<span class="old">${tr('ieri/oggi','then/now')}</span>`:''}</button><a class="gmi" href="${gm(byId[id])}" target="_blank" rel="noopener" aria-label="Google Maps: ${esc(nm(id))}">${PINSVG}</a></li>`).join('');
  $('#talk').onclick=()=>talk(nm(p.id)+'. '+ds(p.id));
  updDst();
@@ -444,8 +454,8 @@ $('#gpsBtn').onclick=startGps;
 /* voce */
 let speaking=false;
 /* sceglie la voce migliore disponibile sul telefono (voci online/naturali prima) */
-function bestVoice(){const L=LANG==='en'?'en':'it';const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith(L));if(!vs.length)return null;
- const sc=v=>{const n=v.name.toLowerCase();let k=0;if(/natural|neural|online|enhanced|premium|wavenet|studio/.test(n))k+=6;if(/google/.test(n))k+=4;if(!v.localService)k+=3;if(L==='it'&&/it-it/i.test(v.lang))k+=1;if(L==='en'&&/en-gb/i.test(v.lang))k+=1;if(/compact|espeak/.test(n))k-=5;return k};
+function bestVoice(){const L=LANG;const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith(L));if(!vs.length)return null;
+ const sc=v=>{const n=v.name.toLowerCase();let k=0;if(/natural|neural|online|enhanced|premium|wavenet|studio/.test(n))k+=6;if(/google/.test(n))k+=4;if(!v.localService)k+=3;if(v.lang.replace('_','-').toLowerCase()===SPK().toLowerCase())k+=1;if(L==='en'&&/en-gb/i.test(v.lang))k+=1;if(/compact|espeak/.test(n))k-=5;return k};
  return vs.sort((a,b)=>sc(b)-sc(a))[0]}
 try{speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
 let talkRun=0;
@@ -457,8 +467,8 @@ function talk(txt){
   /* frasi brevi una dopo l'altra: suono più naturale e niente tagli sui testi lunghi */
   const parts=String(txt).replace(/\n+/g,' ').match(/[^.!?;:]+[.!?;:]*\s*/g)||[txt];const v=bestVoice();let i=0;const run=++talkRun;
   const fin=()=>{if(run!==talkRun)return;speaking=false;if(b)b.textContent=tr('Ascolta','Listen')};
-  const next=()=>{if(run!==talkRun||!speaking)return;if(i>=parts.length)return fin();const u=new SpeechSynthesisUtterance(parts[i++].trim());u.lang=v?v.lang:tr('it-IT','en-GB');if(v)u.voice=v;u.rate=.95;u.pitch=1;u.onend=next;u.onerror=fin;speechSynthesis.speak(u)};
-  speechSynthesis.cancel();speaking=true;b.textContent='Stop';next();
+  const next=()=>{if(run!==talkRun||!speaking)return;if(i>=parts.length)return fin();const u=new SpeechSynthesisUtterance(parts[i++].trim());u.lang=v?v.lang:SPK();if(v)u.voice=v;u.rate=.95;u.pitch=1;u.onend=next;u.onerror=fin;speechSynthesis.speak(u)};
+  speechSynthesis.cancel();speaking=true;b.textContent=tr('Stop','Stop');next();
  }catch(e){b.textContent=tr('Audio non disponibile','Audio not available')}
 }
 function stopTalk(){talkRun++;speaking=false;try{speechSynthesis.cancel()}catch(e){}}
@@ -529,12 +539,15 @@ $('#doPass').onclick=()=>{st.pass=true;try{localStorage.setItem('gt_pass','1')}c
 $('#tourList').onclick=e=>{const b=e.target.closest('[data-t]');if(b)openTour(T.find(t=>t.id===b.dataset.t))};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.dlg.on').forEach(d=>d.classList.remove('on'))});
 const DI={"back": ["← Indietro", "← Back"], "h2": ["Perditi tra i vicoli, <span>scopri Gallipoli</span>", "Get lost in the alleys, <span>discover Gallipoli</span>"], "heroP": ["Scegli un percorso, segui i point sulla mappa e guarda com'era Gallipoli cento anni fa.", "Pick a tour, follow the points on the map and see what Gallipoli looked like a hundred years ago."], "demo": ["Versione di prova: posizioni da fonti pubbliche, alcune stimate. Da verificare sul posto.", "Test version: locations from public sources, some estimated. To be checked on site."], "ready": ["Percorsi pronti", "Ready-made tours"], "mk": ["Crea il tuo percorso", "Create your tour"], "mkP": ["Dicci quanto tempo hai e cosa ti interessa: scegliamo noi i point.", "Tell us how much time you have and what you like: we pick the points."], "goGen": ["Crea il tuo percorso", "Create your tour"], "q1": ["Quanto tempo hai?", "How much time do you have?"], "q2": ["Cosa ti interessa?", "What are you interested in?"], "q3": ["Che ritmo?", "What pace?"], "q4": ["Con chi sei?", "Who are you with?"], "doGen": ["Genera il percorso", "Generate the tour"], "gpsBtn": ["Attiva la mia posizione", "Turn on my location"], "ioT": ["Ieri e oggi", "Then and now"], "cmpPh": ["Inquadra lo scorcio e scegli la foto d'epoca", "Frame the view and choose the old photo"], "oggi": ["Oggi", "Today"], "ieri": ["Ieri", "Then"], "useP": ["Usa una foto", "Use a photo"], "oldP": ["Foto d'epoca", "Old photo"], "close": ["Chiudi", "Close"], "passP": ["Tutti i percorsi, il generatore su misura e i confronti Ieri/Oggi. Nell'app vera si acquista una volta sola.", "All tours, the custom tour generator and the Then/Now comparisons. In the real app it is a one-time purchase."], "passN": ["Prova: nessun pagamento, il pulsante sblocca tutto su questo telefono.", "Test: no payment, the button unlocks everything on this phone."], "doPass": ["Sblocca (prova gratuita)", "Unlock (free trial)"], "notNow": ["Non ora", "Not now"]};
-function applyLang(){document.documentElement.lang=LANG;document.querySelectorAll('[data-i]').forEach(e=>{const v=DI[e.dataset.i];if(v)e.innerHTML=v[LANG==='en'?1:0]});
- $('#langBtn').textContent=LANG==='en'?'IT':'EN';
+function applyLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';document.querySelectorAll('[data-i]').forEach(e=>{const v=DI[e.dataset.i];if(v)e.innerHTML=LANG==='it'?v[0]:LANG==='en'?v[1]:((X()&&X().ui[e.dataset.i])||v[1])});
+ $('#langBtn').textContent=LANG.toUpperCase();
  drawChips();renderTours();mount($('#heroMap'),[],-1);
  if($('#vTour').classList.contains('on')&&st.tour){$('#ttl').textContent=tn(st.tour);renderTour()}else if($('#vGen').classList.contains('on'))$('#ttl').textContent=tr('Il tuo percorso','Your tour');
  const g=$('#gpsTxt');if(g.textContent)g.textContent=me?tr('Posizione attiva','Location on'):'';}
-$('#langBtn').onclick=()=>{stopTalk();LANG=LANG==='en'?'it':'en';try{localStorage.setItem('gt_lang',LANG)}catch(e){}applyLang()};
+$('#langBtn').onclick=e=>{e.stopPropagation();const m=$('#langMenu');if(!m.hidden){m.hidden=true;return}
+ m.innerHTML=LANGS.filter(l=>l[0]==='it'||l[0]==='en'||I18[l[0]]).map(l=>`<button data-l="${l[0]}" class="${l[0]===LANG?'on':''}" lang="${l[0]}"><b>${l[0].toUpperCase()}</b> ${l[1]}</button>`).join('');m.hidden=false};
+$('#langMenu').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;$('#langMenu').hidden=true;stopTalk();LANG=b.dataset.l;try{localStorage.setItem('gt_lang',LANG)}catch(e){}applyLang()};
+document.addEventListener('click',e=>{const m=$('#langMenu');if(m&&!m.hidden&&!e.target.closest('#langMenu'))m.hidden=true});
 applyLang();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
