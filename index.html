@@ -135,7 +135,13 @@ header h1{font-size:20px;letter-spacing:.02em;font-weight:800;flex:1;white-space
 .pp .maplibregl-popup-close-button{color:var(--mut);font-size:20px;padding:2px 8px;right:2px;top:2px}
 .pp-c{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
 .pp-n{display:block;font-size:15px;line-height:1.3;margin:2px 22px 6px 0}
-.oldph{margin:10px 0 12px}.oldph img{display:block;width:100%;border-radius:12px;filter:sepia(.15)}.oldph figcaption{font-size:12px;color:var(--mut);margin-top:6px;display:flex;align-items:center;gap:8px}.oldy{background:var(--az);color:#001318;font-weight:700;font-size:12px;padding:2px 9px;border-radius:999px}
+.oldph{margin:10px 0 12px;position:relative}.oldph img{cursor:zoom-in}.oldph .zm{position:absolute;right:8px;top:8px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:600;pointer-events:none}
+.lb{position:fixed;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
+.lb[hidden]{display:none}
+.lb img{max-width:100%;max-height:100%;transform-origin:0 0;user-select:none;-webkit-user-drag:none;will-change:transform}
+.lbx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:20px}
+.lbcap{position:absolute;left:0;right:0;bottom:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.85));color:#eaf6fa;font-size:14px;pointer-events:none}
+.oldph{margin:10px 0 12px;position:relative}.oldph img{display:block;width:100%;border-radius:12px;filter:sepia(.15)}.oldph figcaption{font-size:12px;color:var(--mut);margin-top:6px;display:flex;align-items:center;gap:8px}.oldy{background:var(--az);color:#001318;font-weight:700;font-size:12px;padding:2px 9px;border-radius:999px}
 .pp-d{white-space:pre-line;margin:0 0 10px;font-size:13px;line-height:1.45;color:var(--mut);max-height:9.5em;overflow:auto}
 .pp-go{display:inline-block;background:var(--sea);color:#001318;font-weight:600;font-size:13px;padding:6px 12px;border-radius:999px;text-decoration:none}.maplibregl-ctrl-attrib{font-size:10px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mut);margin:10px 0 14px}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
@@ -183,6 +189,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--sun)}
 </div></div>
 
 <div class="toast" id="toast" role="status"></div>
+<div id="lb" class="lb" role="dialog" aria-modal="true" hidden><img id="lbImg" alt=""><div class="lbcap" id="lbCap"></div><button class="lbx" id="lbX" aria-label="Chiudi">✕</button></div>
 <div class="dlg" id="dlgPass" role="dialog" aria-modal="true" aria-labelledby="pT"><div class="box">
 <h3 id="pT">Gallipoli Pass</h3>
 <p style="margin:0" data-i="passP">Tutti i percorsi, il generatore su misura e i confronti Ieri/Oggi. Nell'app vera si acquista una volta sola.</p>
@@ -401,7 +408,7 @@ function renderTour(){
  if(!ids.length){$('#nowCard').innerHTML='';$('#stopList').innerHTML='';return}
  const p=byId[ids[st.i]],last=st.i===ids.length-1;
  const nx=last?null:byId[ids[st.i+1]];
- $('#nowCard').innerHTML=`<span class="n">Point ${st.i+1} ${tr('di','of')} ${ids.length}</span><h3>${esc(nm(p.id))}</h3>${OLDP[p.id]?`<figure class="oldph"><img src="${OLDP[p.id].src}" alt="${esc(tr('Foto storica: ','Historic photo: ')+nm(p.id))}" loading="lazy"><figcaption>${OLDP[p.id].y?`<span class="oldy">${OLDP[p.id].y}</span>`:''}${OLDP[p.id].y?tr('Com\'era nel '+OLDP[p.id].y,'How it looked in '+OLDP[p.id].y):tr('Com\'era una volta','How it used to be')}</figcaption></figure>`:''}<p style="white-space:pre-line">${esc(ds(p.id))}</p>
+ $('#nowCard').innerHTML=`<span class="n">Point ${st.i+1} ${tr('di','of')} ${ids.length}</span><h3>${esc(nm(p.id))}</h3>${OLDP[p.id]?`<figure class="oldph"><img src="${OLDP[p.id].src}" alt="${esc(tr('Foto storica: ','Historic photo: ')+nm(p.id))}" loading="lazy" data-zoom><span class="zm">${tr('🔍 Tocca per ingrandire','🔍 Tap to enlarge')}</span><figcaption>${OLDP[p.id].y?`<span class="oldy">${OLDP[p.id].y}</span>`:''}${OLDP[p.id].y?tr('Com\'era nel '+OLDP[p.id].y,'How it looked in '+OLDP[p.id].y):tr('Com\'era una volta','How it used to be')}</figcaption></figure>`:''}<p style="white-space:pre-line">${esc(ds(p.id))}</p>
 <div class="acts"><button class="b1" id="talk">${tr('Ascolta','Listen')}</button>${OLD.has(p.id)?`<button class="b2" id="io">${tr('Ieri e oggi','Then and now')}</button>`:''}<button class="b3" id="next">${last?tr('Fine del giro','End of tour'):tr('Sono arrivato, avanti','I am here, next')}</button></div>
 <a class="gmb" href="${gm(p)}" target="_blank" rel="noopener">${PINSVG}${tr('Portami al point con Google Maps','Take me there with Google Maps')}</a>
 <span class="n" id="dst"></span>
@@ -464,6 +471,29 @@ $('#doGen').onclick=()=>{
 };
 
 /* ieri/oggi */
+/* visore foto a schermo intero con zoom */
+const LB={s:1,x:0,y:0,pts:new Map(),st:null};
+function lbApply(){$('#lbImg').style.transform=`translate(${LB.x}px,${LB.y}px) scale(${LB.s})`}
+function openLB(src,cap){const lb=$('#lb'),im=$('#lbImg');im.src=src;im.alt=cap;$('#lbCap').textContent=cap+' · '+tr('Pizzica o tocca due volte per ingrandire','Pinch or double-tap to zoom');lb.hidden=false;LB.s=1;LB.x=0;LB.y=0;lbApply();try{history.pushState({lb:1},'')}catch(e){}}
+function closeLB(){if($('#lb').hidden)return;$('#lb').hidden=true;LB.pts.clear()}
+function lbZoomAt(cx,cy,ns){const im=$('#lbImg'),r=im.getBoundingClientRect();const ox=r.left-LB.x,oy=r.top-LB.y;const px=(cx-r.left)/LB.s,py=(cy-r.top)/LB.s;ns=Math.min(5,Math.max(1,ns));LB.x=cx-ox-px*ns;LB.y=cy-oy-py*ns;LB.s=ns;if(ns===1){LB.x=0;LB.y=0}lbApply()}
+{const lb=$('#lb');let lastTap=0;
+ lb.addEventListener('pointerdown',e=>{if(e.target.id==='lbX')return;LB.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(LB.pts.size===2){const[a,b]=[...LB.pts.values()];LB.st={d:Math.hypot(a.x-b.x,a.y-b.y),s:LB.s}}
+  else{if(e.pointerType==='touch'){const now=Date.now();if(now-lastTap<320){lbZoomAt(e.clientX,e.clientY,LB.s>1.2?1:2.5);lastTap=0}else lastTap=now}LB.st={x:e.clientX,y:e.clientY,ox:LB.x,oy:LB.y}}});
+ lb.addEventListener('pointermove',e=>{if(!LB.pts.has(e.pointerId))return;LB.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(LB.pts.size===2&&LB.st&&LB.st.d){const[a,b]=[...LB.pts.values()];lbZoomAt((a.x+b.x)/2,(a.y+b.y)/2,LB.st.s*Math.hypot(a.x-b.x,a.y-b.y)/LB.st.d)}
+  else if(LB.pts.size===1&&LB.st&&LB.st.ox!==undefined&&LB.s>1){LB.x=LB.st.ox+e.clientX-LB.st.x;LB.y=LB.st.oy+e.clientY-LB.st.y;lbApply()}});
+ const up=e=>{LB.pts.delete(e.pointerId);if(LB.pts.size===1){const[a]=[...LB.pts.values()];LB.st={x:a.x,y:a.y,ox:LB.x,oy:LB.y}}};
+ lb.addEventListener('pointerup',up);lb.addEventListener('pointercancel',up);lb.addEventListener('pointerleave',up);
+ lb.addEventListener('dblclick',e=>lbZoomAt(e.clientX,e.clientY,LB.s>1.2?1:2.5));
+ lb.addEventListener('click',e=>{if(e.target===lb&&LB.s===1)closeLB()});
+ lb.addEventListener('wheel',e=>{e.preventDefault();lbZoomAt(e.clientX,e.clientY,LB.s*(e.deltaY<0?1.2:1/1.2))},{passive:false});
+ $('#lbX').onclick=()=>{closeLB();try{if(history.state&&history.state.lb)history.back()}catch(e){}};
+ window.addEventListener('popstate',closeLB);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLB()});
+ document.addEventListener('click',e=>{const im=e.target.closest('img[data-zoom]');if(im)openLB(im.currentSrc||im.src,im.alt)});
+}
 function openIO(p){
  $('#ioT').textContent=tr('Ieri e oggi','Then and now')+' · '+nm(p.id);
  $('#ioHint').textContent=tr("Inquadra lo scorcio e scegli dalla galleria la foto d'epoca dello stesso punto. Nell'app finale le foto d'epoca saranno già dentro.","Frame the view and pick the old photo of the same spot from your gallery. In the final app the old photos will already be included.");
