@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Birra Condivisa</title>
-<meta name="description" content="Componi la tua birra: scegli malti, luppoli e lievito e scopri stile, colore, amaro e grado alcolico.">
+<meta name="description" content="La birra della community: ognuno fa una modifica al giorno e la ricetta nasce dalle idee di tutti.">
 <meta name="theme-color" content="#120d08">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -19,30 +19,34 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
+button:disabled{cursor:default}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
 header{padding:calc(14px + env(safe-area-inset-top)) 0 6px;text-align:center}
 header h1{margin:0;font-size:20px;letter-spacing:.06em;font-weight:800}
 header h1 span{color:var(--amb)}
 header p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);margin-top:6px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+.live.on i{background:var(--ok);box-shadow:0 0 0 3px rgba(143,214,148,.2)}
 
-/* pinta */
-.hero{display:flex;flex-direction:column;align-items:center;padding:8px 0 4px}
-#pint{width:min(58vw,240px);height:auto;display:block;filter:drop-shadow(0 18px 28px rgba(0,0,0,.55))}
+.hero{display:flex;flex-direction:column;align-items:center;padding:8px 0 4px;position:relative}
+#pint{width:min(56vw,230px);height:auto;display:block;filter:drop-shadow(0 18px 28px rgba(0,0,0,.55))}
+.badge{display:none;background:var(--amb);color:#2a1700;font-weight:800;font-size:12px;letter-spacing:.06em;padding:4px 10px;border-radius:999px;margin-bottom:6px}
+.preview .badge{display:inline-block}
 .style{margin:10px 0 2px;font-size:28px;font-weight:800;text-align:center;line-height:1.15}
 .style.none{color:var(--mut)}
 .sdesc{color:var(--mut);font-size:15px;text-align:center;max-width:520px;margin:4px auto 0;min-height:1.5em}
 .hint{color:var(--amb2);font-size:14px;text-align:center;margin-top:6px}
-
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 6px}
 .st{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center}
 .st b{display:block;font-size:22px;line-height:1.1}
 .st span{font-size:12px;color:var(--mut)}
 .st i{display:block;font-style:normal;font-size:12px;color:var(--mut);margin-top:2px}
+.st small{display:block;font-size:12px;font-weight:700;margin-top:2px}
+.up{color:var(--ok)}.dn{color:var(--bad)}
 .sw{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px;border:1px solid rgba(255,255,255,.25)}
-
-/* barre stile */
 .bars{display:grid;gap:10px;margin:14px 0 4px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
-.bar{display:grid;grid-template-columns:64px 1fr 52px;align-items:center;gap:10px;font-size:13px;color:var(--mut)}
+.bar{display:grid;grid-template-columns:64px 1fr 58px;align-items:center;gap:10px;font-size:13px;color:var(--mut)}
 .trk{position:relative;height:10px;border-radius:999px;background:#2c2118}
 .rng{position:absolute;top:0;bottom:0;border-radius:999px;background:rgba(242,169,59,.35)}
 .dot{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--ink);border:3px solid var(--bg);transition:left .25s}
@@ -50,42 +54,65 @@ header p{margin:2px 0 0;color:var(--mut);font-size:14px}
 .bar em{font-style:normal;text-align:right;color:var(--ink)}
 .bars small{color:var(--mut);font-size:12px}
 
-/* editor */
+.cta{width:100%;margin:18px 0 4px;border:0;border-radius:16px;padding:16px;font-weight:800;font-size:17px;background:var(--amb);color:#2a1700}
+.cta:disabled{background:var(--card2);color:var(--mut);border:1px solid var(--line)}
+.ctaN{text-align:center;color:var(--mut);font-size:13px;margin:0}
+
 h2{font-size:18px;margin:26px 0 10px;display:flex;align-items:center;gap:8px}
 h2 small{font-weight:400;color:var(--mut);font-size:13px}
-.row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px}
-.row.hop{grid-template-columns:1fr auto auto auto}
-select{width:100%;min-width:0;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 8px;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 14px) 52%,calc(100% - 9px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:26px}
-.num{display:flex;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.num button{width:34px;height:42px;border:0;background:transparent;font-size:20px;color:var(--amb)}
-.num input{width:52px;border:0;background:transparent;text-align:center;padding:0;-moz-appearance:textfield}
-.num input::-webkit-outer-spin-button,.num input::-webkit-inner-spin-button{-webkit-appearance:none}
-.num label{font-size:11px;color:var(--mut);padding-right:6px;white-space:nowrap}
-.del{width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:var(--mut);font-size:18px}
-.add{width:100%;border:1.5px dashed var(--line);background:transparent;color:var(--amb);border-radius:14px;padding:12px;font-weight:600}
-.yeast{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.yeast button{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px;text-align:left}
+
+/* editor della mossa */
+.ed{background:var(--card);border:1px solid var(--amb);border-radius:18px;padding:14px;margin-top:14px;display:grid;gap:12px}
+.ed[hidden]{display:none}
+.ed h3{margin:0;font-size:17px}
+.ed p{margin:0;color:var(--mut);font-size:14px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card2);padding:4px;border-radius:12px}
+.seg button{border:0;background:transparent;padding:10px 4px;border-radius:9px;font-weight:700;color:var(--mut)}
+.seg button.on{background:var(--amb);color:#2a1700}
+select,.txt{width:100%;min-width:0;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px 10px}
+select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 14px) 52%,calc(100% - 9px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:26px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{background:var(--card2);border:1.5px solid var(--line);border-radius:999px;padding:7px 12px;font-size:14px}
+.chips button.on{border-color:var(--amb);color:var(--amb2)}
+.delta{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:8px}
+.delta button{height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card2);font-size:24px;color:var(--amb)}
+.delta button:disabled{opacity:.35}
+.delta div{text-align:center}
+.delta b{display:block;font-size:24px}
+.delta span{font-size:13px;color:var(--mut)}
+.yeast{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.yeast button{background:var(--card2);border:1.5px solid var(--line);border-radius:14px;padding:10px;text-align:left}
 .yeast button b{display:block;font-size:15px}
 .yeast button span{font-size:12px;color:var(--mut)}
-.yeast button.on{border-color:var(--amb);background:var(--card2)}
-.vol{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
-.vol span{flex:1;color:var(--mut);font-size:14px}
-.presets{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
-.presets::-webkit-scrollbar{display:none}
-.presets button{flex:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:24px}
+.yeast button.on{border-color:var(--amb)}
+.yeast button.cur{opacity:.5}
+.warn{background:rgba(255,138,107,.12);border:1px solid rgba(255,138,107,.4);color:#ffc2b0;border-radius:12px;padding:10px 12px;font-size:14px}
+.warn[hidden]{display:none}
+.two{display:grid;grid-template-columns:1fr 2fr;gap:8px}
 .btn{border:0;border-radius:14px;padding:14px;font-weight:700}
 .btn.p{background:var(--amb);color:#2a1700}
-.btn.s{background:var(--card);border:1px solid var(--line)}
-.note{color:var(--mut);font-size:13px;margin-top:18px;line-height:1.5}
+.btn.p:disabled{opacity:.45}
+.btn.s{background:var(--card2);border:1px solid var(--line)}
 
-/* barra fissa quando la pinta esce dallo schermo */
+/* ricetta e cronologia */
+.list{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 14px}
+.li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.li:last-child{border-bottom:0}
+.li span{color:var(--mut);white-space:nowrap}
+.hist{display:grid;gap:8px}
+.h{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px}
+.h b{color:var(--amb2)}
+.h div{color:var(--mut);font-size:12px;margin-top:2px}
+.h.me{border-color:var(--amb)}
+.more{width:100%;margin-top:8px;border:1px solid var(--line);background:transparent;border-radius:12px;padding:10px;color:var(--mut)}
+.note{color:var(--mut);font-size:13px;margin-top:18px;line-height:1.5}
+.share{width:100%;margin-top:20px}
 .mini{position:fixed;left:0;right:0;top:0;z-index:20;background:rgba(18,13,8,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 16px 8px;display:flex;align-items:center;gap:12px;transform:translateY(-110%);transition:transform .25s}
 .mini.on{transform:none}
 .mini svg{width:28px;height:36px;flex:none}
 .mini b{flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini span{font-size:13px;color:var(--mut);white-space:nowrap}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,150%);background:var(--ink);color:#1a1108;padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;transition:transform .25s;z-index:30}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,150%);background:var(--ink);color:#1a1108;padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;transition:transform .25s;z-index:30;max-width:92vw;text-align:center}
 .toast.on{transform:translate(-50%,0)}
 @keyframes up{from{transform:translateY(0);opacity:0}15%{opacity:.8}to{transform:translateY(-190px);opacity:0}}
 .bub{animation:up linear infinite}
@@ -95,16 +122,15 @@ select{width:100%;min-width:0;background:var(--card2);border:1px solid var(--lin
 <body>
 <div class="mini" id="mini" aria-hidden="true"><svg viewBox="0 0 120 160"><path d="M14 18 H106 L96 150 H24 Z" fill="#fff" opacity=".12"/><path id="miniBeer" d="M17 40 H103 L95 147 H25 Z"/><path d="M15 22 H105 L103 42 H17 Z" fill="#fff8ea"/></svg><b id="miniStyle">—</b><span id="miniAbv"></span></div>
 
-<header class="wrap"><h1>BIRRA <span>CONDIVISA</span></h1><p>Componi la tua birra e scopri che stile ne esce</p></header>
+<header class="wrap"><h1>BIRRA <span>CONDIVISA</span></h1><div id="testB" hidden style="color:#ff8a6b;font-size:12px;font-weight:700">MODALITÀ DI PROVA</div><p>La birra della community: ognuno aggiunge la sua idea</p><div class="live" id="live"><i></i><span id="liveT">Mi collego…</span></div></header>
 
 <main class="wrap">
-<section class="hero" aria-live="polite">
+<section class="hero" id="hero" aria-live="polite">
+<span class="badge">ANTEPRIMA DELLA TUA MODIFICA</span>
 <svg id="pint" viewBox="0 0 240 320" role="img" aria-label="Pinta di birra">
  <defs>
   <clipPath id="glassClip"><path d="M36 30 H204 L186 300 Q185 306 179 306 H61 Q55 306 54 300 Z"/></clipPath>
-  <linearGradient id="beerG" x1="0" x2="1">
-   <stop offset="0" id="bg0"/><stop offset=".45" id="bg1"/><stop offset="1" id="bg2"/>
-  </linearGradient>
+  <linearGradient id="beerG" x1="0" x2="1"><stop offset="0" id="bg0"/><stop offset=".45" id="bg1"/><stop offset="1" id="bg2"/></linearGradient>
   <linearGradient id="shine" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".5" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
  </defs>
  <ellipse cx="120" cy="310" rx="78" ry="8" fill="#000" opacity=".45"/>
@@ -117,7 +143,6 @@ select{width:100%;min-width:0;background:var(--card2);border:1px solid var(--lin
   <rect x="58" y="40" width="16" height="250" fill="url(#shine)" opacity=".8"/>
  </g>
  <path d="M36 30 H204 L186 300 Q185 306 179 306 H61 Q55 306 54 300 Z" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3"/>
- <path d="M44 250 Q120 262 196 250" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>
 </svg>
 <div class="style" id="style">—</div>
 <div class="sdesc" id="sdesc"></div>
@@ -125,35 +150,39 @@ select{width:100%;min-width:0;background:var(--card2);border:1px solid var(--lin
 </section>
 
 <div class="stats">
- <div class="st"><b id="abv">–</b><span>Alcol</span></div>
- <div class="st"><b id="ebc">–</b><span>Colore EBC</span><i id="cname"></i></div>
- <div class="st"><b id="ibu">–</b><span>Amaro IBU</span></div>
+ <div class="st"><b id="abv">–</b><span>Alcol</span><small id="dAbv"></small></div>
+ <div class="st"><b id="ebc">–</b><span>Colore EBC</span><i id="cname"></i><small id="dEbc"></small></div>
+ <div class="st"><b id="ibu">–</b><span>Amaro IBU</span><small id="dIbu"></small></div>
  <div class="st"><b id="og">–</b><span>Densità</span><i id="fg"></i></div>
 </div>
 <div class="bars" id="bars" hidden></div>
 
-<h2>Parti da una ricetta</h2>
-<div class="presets" id="presets"></div>
+<button class="cta" id="cta" disabled>Fai la tua modifica</button>
+<p class="ctaN" id="ctaN">Una modifica al giorno a testa</p>
 
-<h2>Malti <small>kg</small></h2>
-<div id="malts"></div>
-<button class="add" id="addMalt">+ Aggiungi malto</button>
+<section class="ed" id="ed" hidden>
+ <h3>La tua modifica</h3>
+ <p>Puoi cambiare <b>una sola cosa</b>: un malto, un luppolo oppure il lievito. Guarda l'anteprima sulla pinta e poi conferma.</p>
+ <div class="seg" id="seg"><button data-t="malt" class="on">Malto</button><button data-t="hop">Luppolo</button><button data-t="yeast">Lievito</button></div>
+ <div id="edBody"></div>
+ <div class="warn" id="warn" hidden></div>
+ <input class="txt" id="nick" maxlength="24" placeholder="Il tuo nome (facoltativo)" autocomplete="nickname">
+ <div class="two"><button class="btn s" id="cancel">Annulla</button><button class="btn p" id="confirm" disabled>Conferma la mia modifica</button></div>
+</section>
 
-<h2>Luppoli <small>grammi · minuti di bollitura</small></h2>
-<div id="hops"></div>
-<button class="add" id="addHop">+ Aggiungi luppolo</button>
+<h2>La ricetta di oggi <small>23 litri</small></h2>
+<div class="list" id="recipe"></div>
 
-<h2>Lievito</h2>
-<div class="yeast" id="yeast"></div>
+<h2>Come è nata <small id="histN"></small></h2>
+<div class="hist" id="hist"></div>
+<button class="more" id="more" hidden>Mostra tutta la storia</button>
 
-<h2>Quantità</h2>
-<div class="vol"><span>Litri di birra finita</span><div class="num"><button data-v="-1" aria-label="Meno litri">−</button><input id="vol" type="number" inputmode="decimal" min="5" max="200" step="1" aria-label="Litri"><button data-v="1" aria-label="Più litri">+</button></div></div>
-
-<div class="acts"><button class="btn s" id="reset">Ricomincia</button><button class="btn p" id="share">Condividi ricetta</button></div>
-<p class="note">I valori sono stime da homebrewing (resa dell'impianto 72%). Gli stili seguono a grandi linee le linee guida BJCP: stile, colore, amaro e alcol devono rientrare tutti nei range, e anche il tipo di lievito deve essere quello giusto. Un luppolo a 0 minuti conta come aroma o dry hop e non aggiunge amaro.</p>
+<button class="btn p share" id="share">Invita gli amici a modificarla</button>
+<p class="note">Ogni persona può fare una modifica ogni 24 ore. Per evitare che qualcuno stravolga la birra, ogni mossa ha dei limiti (massimo ±0,5 kg di malto o ±30 g di luppolo) e vengono scartate le modifiche che la renderebbero imbevibile: oltre il 12% di alcol, oltre 110 IBU, malti tostati oltre 1 kg e simili. Le modifiche sono salvate su Nostr, una rete aperta: non servono account. I valori sono stime da homebrewing (resa 72%) e gli stili seguono a grandi linee le linee guida BJCP.</p>
 </main>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="nostr.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -207,41 +236,7 @@ const STYLES=[
  ['Belgian Strong Dark',[1.075,1.110],[20,35],[12,22],[8,12],['belga'],'Quadrupel: scura, ricca, prugna e uvetta.'],
  ['Saison',[1.048,1.065],[20,35],[5,14],[5.0,7.0],['saison'],'Birra di fattoria belga, secca, pepata e frizzante.']
 ];
-/* ===== ricette di partenza ===== */
-const PRESETS={
- 'Pils':{v:23,m:[['pils',4.6]],h:[['magnum',20,60],['saaz',40,15],['saaz',30,0]],y:'lager'},
- 'Weizen':{v:23,m:[['frumento',2.8],['pils',2.2]],h:[['hallertau',20,60]],y:'weizen'},
- 'APA':{v:23,m:[['pale',4.6],['crystal40',0.3]],h:[['magnum',20,60],['cascade',30,10],['cascade',50,0]],y:'us'},
- 'IPA':{v:23,m:[['pale',5.8],['crystal40',0.3]],h:[['magnum',35,60],['citra',30,10],['mosaic',50,0]],y:'us'},
- 'Stout':{v:23,m:[['pale',3.75],['avena',0.4],['roast',0.45]],h:[['ekg',55,60]],y:'en'},
- 'Tripel':{v:23,m:[['pils',6],['crystal40',0.2],['candi',1]],h:[['styrian',45,60],['saaz',25,15]],y:'belga'},
- 'Saison':{v:23,m:[['pils',3.9],['monaco',0.9],['frumento',0.5]],h:[['ekg',35,60],['saaz',25,10]],y:'saison'}
-};
-let R;
-function setRecipe(p){R=JSON.parse(JSON.stringify(p))}
 
-/* ===== calcoli ===== */
-const EFF=.72;
-function calc(){
- const gal=R.v/3.785;let pts=0,mcu=0;
- R.m.forEach(([k,kg])=>{const m=MALTS[k];if(!m||!(kg>0))return;const lb=kg*2.20462;pts+=lb*m[2]*(m[3]?1:EFF);mcu+=lb*m[1]});
- const og=1+pts/gal/1000;
- const y=YEAST[R.y];const fg=1+(og-1)*(1-y[1]);
- const abv=(og-fg)*131.25;
- let ibu=0;R.h.forEach(([k,g,t])=>{const h=HOPS[k];if(!h||!(g>0)||!(t>0))return;
-  const u=1.65*Math.pow(0.000125,og-1)*(1-Math.exp(-0.04*t))/4.15;ibu+=u*(h[1]/100*g*1000/R.v)});
- mcu/=gal;const srm=mcu>0?1.4922*Math.pow(mcu,0.6859):0;
- return {og,fg,abv,ibu,srm,ebc:srm*1.97,y:y[2]};
-}
-function matchStyle(c){
- const keys=[['og',1],['ibu',2],['srm',3],['abv',4]];let best=null,near=null;
- STYLES.forEach(s=>{let ok=s[5].includes(R.y),dist=0,bad=[];
-  keys.forEach(([k,i])=>{const [a,b]=s[i],v=c[k],w=(b-a)||1;const mid=(a+b)/2;dist+=Math.abs(v-mid)/w;if(v<a||v>b){ok=false;bad.push([k,v<a?'low':'high'])}});
-  if(!s[5].includes(R.y))bad.push(['y']);
-  if(ok&&(!best||dist<best.d))best={s,d:dist};
-  if(!near||bad.length<near.bad.length||(bad.length===near.bad.length&&dist<near.d))near={s,d:dist,bad}});
- return {best:best&&best.s,near};
-}
 /* colore da SRM */
 const SRMHEX=['#FFE699','#FFE699','#FFD878','#FFCA5A','#FFBF42','#FBB123','#F8A600','#F39C00','#EA8F00','#E58500','#DE7C00','#D77200','#CF6900','#CB6200','#C35900','#BB5100','#B54C00','#B04500','#A63E00','#A13700','#9B3200','#952D00','#8E2900','#882300','#821E00','#7B1A00','#771900','#701400','#6A0E00','#660D00','#5E0B00','#5A0A02','#600903','#520907','#4C0505','#470606','#440607','#3F0708','#3B0607','#3A070B','#36080A'];
 function srmHex(s){const i=Math.max(1,Math.min(40,Math.round(s)));if(s<=22)return SRMHEX[i];
@@ -250,39 +245,124 @@ function srmHex(s){const i=Math.max(1,Math.min(40,Math.round(s)));if(s<=22)retur
 function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.round(Math.min(255,r*f));g=Math.round(Math.min(255,g*f));b=Math.round(Math.min(255,b*f));return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
 function colorName(s){return s<3?'paglierino':s<5?'dorato':s<8?'oro intenso':s<12?'ambrato chiaro':s<17?'ambrato':s<22?'ramato':s<30?'marrone':s<38?'ebano':'nero'}
 
+
+/* ===== community ===== */
+const RELAYS=['wss://relay.damus.io','wss://nos.lol','wss://relay.primal.net','wss://relay.nostr.band'];
+const TEST=new URLSearchParams(location.search).has('test');
+const KIND=8477,TAG=TEST?'birracondivisa-test':'birracondivisa-v1',SP=TEST?'bct_':'bc_';
+const COOLDOWN=20*3600;            // secondi tra due mosse della stessa persona (lato app 24h, regola 20h per tolleranza)
+const UI_COOLDOWN=24*3600;
+const BASE={v:23,m:[['pale',4]],h:[['cascade',25,60]],y:'us'};
+const MAXKG=.5,MAXG=30,TIMES=[60,30,15,10,5,0];
+const DARK=['choc','roast','black'],SUGAR=['candi','candiDark','miele'];
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* ===== calcoli ===== */
+const EFF=.72;
+function calc(R){
+ const gal=R.v/3.785;let pts=0,mcu=0;
+ R.m.forEach(([k,kg])=>{const m=MALTS[k];if(!m||!(kg>0))return;const lb=kg*2.20462;pts+=lb*m[2]*(m[3]?1:EFF);mcu+=lb*m[1]});
+ const og=1+pts/gal/1000;
+ const y=YEAST[R.y];const fg=1+(og-1)*(1-y[1]);
+ const abv=(og-fg)*131.25;
+ let ibu=0;R.h.forEach(([k,g,t])=>{const h=HOPS[k];if(!h||!(g>0)||!(t>0))return;
+  const u=1.65*Math.pow(0.000125,og-1)*(1-Math.exp(-0.04*t))/4.15;ibu+=u*(h[1]/100*g*1000/R.v)});
+ mcu/=gal;const srm=mcu>0?1.4922*Math.pow(mcu,0.6859):0;
+ return {og,fg,abv,ibu,srm,ebc:srm*1.97};
+}
+function matchStyle(c,R){
+ const keys=[['og',1],['ibu',2],['srm',3],['abv',4]];let best=null,near=null;
+ STYLES.forEach(s=>{let ok=s[5].includes(R.y),dist=0,bad=[];
+  keys.forEach(([k,i])=>{const [a,b]=s[i],v=c[k],w=(b-a)||1;dist+=Math.abs(v-(a+b)/2)/w;if(v<a||v>b){ok=false;bad.push([k,v<a?'low':'high'])}});
+  if(!s[5].includes(R.y))bad.push(['y']);
+  if(ok&&(!best||dist<best.d))best={s,d:dist};
+  if(!near||bad.length<near.bad.length||(bad.length===near.bad.length&&dist<near.d))near={s,d:dist,bad}});
+ return {best:best&&best.s,near};
+}
+const r2=n=>Math.round(n*100)/100;
+
+/* ===== le mosse =====
+   {o:'m',k,d}  malto k, variazione d kg
+   {o:'h',k,t,d} luppolo k a t minuti, variazione d grammi
+   {o:'y',k}    lievito k                                   */
+function apply(R,op){
+ const N=clone(R);
+ if(op.o==='m'){if(!MALTS[op.k]||typeof op.d!=='number'||!op.d||Math.abs(op.d)>MAXKG+1e-9)return null;
+  const i=N.m.findIndex(x=>x[0]===op.k),cur=i<0?0:N.m[i][1],nv=r2(cur+op.d);if(nv<-1e-9)return null;
+  if(i<0){if(nv<=0)return null;N.m.push([op.k,nv])}else if(nv<=0)N.m.splice(i,1);else N.m[i][1]=nv}
+ else if(op.o==='h'){if(!HOPS[op.k]||!TIMES.includes(op.t)||typeof op.d!=='number'||!op.d||Math.abs(op.d)>MAXG||op.d%5)return null;
+  const i=N.h.findIndex(x=>x[0]===op.k&&x[2]===op.t),cur=i<0?0:N.h[i][1],nv=cur+op.d;if(nv<0)return null;
+  if(i<0){if(nv<=0)return null;N.h.push([op.k,nv,op.t])}else if(nv<=0)N.h.splice(i,1);else N.h[i][1]=nv}
+ else if(op.o==='y'){if(!YEAST[op.k]||op.k===N.y)return null;N.y=op.k}
+ else return null;
+ return N;
+}
+/* anti-sballo: la birra deve restare una birra */
+function guard(R){
+ const c=calc(R),kg=k=>R.m.filter(x=>k.includes(x[0])).reduce((s,x)=>s+x[1],0),tot=R.m.reduce((s,x)=>s+x[1],0);
+ if(!R.m.length||tot<2.5)return 'Senza abbastanza malto non resta una birra.';
+ if(c.abv>12)return 'Troppo forte: supererebbe il 12% di alcol.';
+ if(c.og>1.110)return 'Troppo densa: il lievito non ce la farebbe.';
+ if(c.ibu>110)return 'Troppo amara: supererebbe i 110 IBU.';
+ if(kg(DARK)>1.0)return 'Troppi malti tostati: oltre 1 kg diventa bruciata.';
+ if(kg(SUGAR)>1.5)return 'Troppi zuccheri: oltre 1,5 kg la birra diventa vuota.';
+ if(R.m.length>10||R.h.length>10)return 'Troppi ingredienti diversi: massimo 10 malti e 10 luppoli.';
+ if(R.h.reduce((s,x)=>s+x[1],0)>400)return 'Troppo luppolo in totale: massimo 400 g.';
+ return null;
+}
+function describe(op){
+ const f=n=>String(Math.abs(n)).replace('.',',');
+ if(op.o==='m')return `${op.d>0?'ha aggiunto':'ha tolto'} ${f(op.d)} kg di ${MALTS[op.k][0]}`;
+ if(op.o==='h')return `${op.d>0?'ha aggiunto':'ha tolto'} ${f(op.d)} g di ${HOPS[op.k][0]} ${op.t?'a '+op.t+' min':'in dry hop'}`;
+ return `ha cambiato il lievito in ${YEAST[op.k][0]}`;
+}
+/* ricostruisce la birra dalle mosse di tutti */
+let EVENTS=new Map(),STATE={R:clone(BASE),hist:[],people:0};
+function replay(){
+ const evs=[...EVENTS.values()].sort((a,b)=>a.created_at-b.created_at||(a.id<b.id?-1:1));
+ let R=clone(BASE);const last={},hist=[],people=new Set();
+ for(const e of evs){let p;try{p=JSON.parse(e.content)}catch(x){continue}
+  if(!p||typeof p!=='object'||!p.op)continue;
+  if(last[e.pubkey]&&e.created_at-last[e.pubkey]<COOLDOWN)continue; // una al giorno
+  if(e.created_at>Date.now()/1000+600)continue;
+  const N=apply(R,p.op);if(!N||guard(N))continue;
+  R=N;last[e.pubkey]=e.created_at;people.add(e.pubkey);
+  const st=matchStyle(calc(R),R).best;
+  hist.push({e,op:p.op,name:String(p.n||'').slice(0,24).trim()||'Anonimo',style:st?st[0]:'Nessuno stile'});
+ }
+ STATE={R,hist,people:people.size};
+}
+
+/* ===== chiave dell'utente ===== */
+let SK=null;try{SK=localStorage.getItem('bc_sk')}catch(e){}
+if(!SK||!/^[0-9a-f]{64}$/.test(SK)){SK=NOS.newKey();try{localStorage.setItem('bc_sk',SK)}catch(e){}}
+const PK=NOS.pubFromSec(SK);
+if(TEST)$('#testB').hidden=false;
+try{$('#nick').value=localStorage.getItem('bc_nick')||''}catch(e){}
+function myLast(){const mine=STATE.hist.filter(h=>h.e.pubkey===PK).map(h=>h.e.created_at);let l=mine.length?Math.max(...mine):0;try{l=Math.max(l,+localStorage.getItem(SP+'last')||0)}catch(e){}return l}
+
 /* ===== pinta ===== */
 const bub=$('#bubbles');
 for(let i=0;i<14;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',70+Math.random()*100);c.setAttribute('cy',300-Math.random()*20);c.setAttribute('r',1.2+Math.random()*2);c.setAttribute('fill','#fff');c.setAttribute('opacity','.5');c.setAttribute('class','bub');c.style.animationDuration=(2.5+Math.random()*3)+'s';c.style.animationDelay=(-Math.random()*5)+'s';bub.appendChild(c)}
-function drawPint(c){
+function drawPint(c,R){
  const hex=srmHex(c.srm||1);
  $('#bg0').setAttribute('stop-color',shade(hex,.78));$('#bg1').setAttribute('stop-color',shade(hex,1.12));$('#bg2').setAttribute('stop-color',shade(hex,.7));
  $('#miniBeer').setAttribute('fill',hex);
- // schiuma: più alta con frumento/avena/carapils, più alcol = un filo meno
  let prot=0,tot=0;R.m.forEach(([k,kg])=>{tot+=kg;if(['frumento','avena','carapils'].includes(k))prot+=kg});
- const fh=Math.max(14,Math.min(46,20+(tot?prot/tot*60:0)+(c.y==='weizen'?12:0)-Math.max(0,c.abv-7)*2));
+ const fh=Math.max(14,Math.min(46,20+(tot?prot/tot*60:0)+(R.y==='weizen'?12:0)-Math.max(0,c.abv-7)*2));
  const top=30+fh;$('#beer').setAttribute('y',top-4);$('#haze').setAttribute('y',top-4);
- $('#haze').setAttribute('opacity',(c.y==='weizen'||(tot&&prot/tot>.3))?.16:0);
+ $('#haze').setAttribute('opacity',(R.y==='weizen'||(tot&&prot/tot>.3))?.16:0);
  const y0=22,y1=top+4;let d=`M20 ${y1} `;for(let x=20;x<=220;x+=20){d+=`Q${x+10} ${y1+(x%40?5:-3)} ${x+20} ${y1} `}
  d+=`L220 ${y0+6} `;for(let x=220;x>=20;x-=25){d+=`Q${x-12} ${y0-8+(x%50?4:0)} ${x-25} ${y0+6} `}d+='Z';
  $('#foam').setAttribute('d',d);
- const foamC=c.srm>25?'#f1dcc0':c.srm>12?'#fbecd6':'#fff8ec';$('#foam').setAttribute('fill',foamC);
+ $('#foam').setAttribute('fill',c.srm>25?'#f1dcc0':c.srm>12?'#fbecd6':'#fff8ec');
 }
-
-/* ===== interfaccia ===== */
-const opt=(o,sel)=>Object.entries(o).map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${v[0]}${v.length>1&&o===HOPS?' ('+String(v[1]).replace('.',',')+'%)':''}</option>`).join('');
-function num(val,step,lab,act,i,j){return `<div class="num"><button data-a="${act}" data-i="${i}" data-j="${j}" data-d="-${step}" aria-label="Meno">−</button><input type="number" inputmode="decimal" step="${step}" min="0" value="${val}" data-a="${act}" data-i="${i}" data-j="${j}"><label>${lab}</label><button data-a="${act}" data-i="${i}" data-j="${j}" data-d="${step}" aria-label="Più">+</button></div>`}
-function renderEditor(){
- $('#malts').innerHTML=R.m.map(([k,kg],i)=>`<div class="row"><select data-a="mk" data-i="${i}" aria-label="Malto">${opt(MALTS,k)}</select>${num(fmtN(kg),0.1,'kg','mq',i,1)}<button class="del" data-a="md" data-i="${i}" aria-label="Togli malto">✕</button></div>`).join('');
- $('#hops').innerHTML=R.h.map(([k,g,t],i)=>`<div class="row hop"><select data-a="hk" data-i="${i}" aria-label="Luppolo">${opt(HOPS,k)}</select>${num(g,5,'g','hq',i,1)}${num(t,5,'min','hq',i,2)}<button class="del" data-a="hd" data-i="${i}" aria-label="Togli luppolo">✕</button></div>`).join('');
- $('#yeast').innerHTML=Object.entries(YEAST).map(([k,y])=>`<button data-y="${k}" class="${k===R.y?'on':''}"><b>${y[0]}</b><span>${y[3]}</span></button>`).join('');
- $('#vol').value=R.v;
-}
-const fmtN=n=>Math.round(n*100)/100;
 const it=(n,d)=>n.toFixed(d).replace('.',',');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LBL={og:'Densità',ibu:'Amaro',srm:'Colore',abv:'Alcol'};
-function update(){
- const c=calc();drawPint(c);
- const {best,near}=matchStyle(c);
+function diff(el,v,base,d,suf){if(base==null||Math.abs(v-base)<Math.pow(10,-d)/2){el.textContent='';return}const x=v-base;el.className=x>0?'up':'dn';el.textContent=(x>0?'+':'−')+it(Math.abs(x),d)+suf}
+function show(R,baseC){
+ const c=calc(R);drawPint(c,R);const {best,near}=matchStyle(c,R);
  const sEl=$('#style');
  if(best){sEl.textContent=best[0];sEl.classList.remove('none');$('#sdesc').textContent=best[6];$('#hint').textContent=''}
  else{sEl.textContent='Nessuno stile';sEl.classList.add('none');$('#sdesc').textContent='Questa combinazione non rientra in nessuno stile classico.';
@@ -290,68 +370,117 @@ function update(){
   $('#hint').textContent=`Più vicina: ${n[0]} — ${why.join(', ')}`}
  $('#abv').textContent=it(c.abv,1)+'%';
  $('#ebc').innerHTML=`<span class="sw" style="background:${srmHex(c.srm)}"></span>${Math.round(c.ebc)}`;
- $('#cname').textContent=colorName(c.srm);
- $('#ibu').textContent=Math.round(c.ibu);
+ $('#cname').textContent=colorName(c.srm);$('#ibu').textContent=Math.round(c.ibu);
  $('#og').textContent=it(c.og,3);$('#fg').textContent='finale '+it(c.fg,3);
- $('#miniStyle').textContent=best?best[0]:'Nessuno stile';$('#miniAbv').textContent=it(c.abv,1)+'% · '+Math.round(c.ibu)+' IBU';
- // barre rispetto allo stile (trovato o più vicino)
+ diff($('#dAbv'),c.abv,baseC&&baseC.abv,1,'%');diff($('#dEbc'),c.ebc,baseC&&baseC.ebc,0,'');diff($('#dIbu'),c.ibu,baseC&&baseC.ibu,0,'');
+ $('#miniStyle').textContent=(baseC?'Anteprima: ':'')+(best?best[0]:'Nessuno stile');$('#miniAbv').textContent=it(c.abv,1)+'% · '+Math.round(c.ibu)+' IBU';
  const s=best||near.s,b=$('#bars');b.hidden=false;
  const spans={og:[1.030,1.120],ibu:[0,120],srm:[0,45],abv:[2,13]};
- b.innerHTML=`<small>${best?'Range dello stile '+s[0]:'Confronto con '+s[0]}</small>`+[['og',1,3],['ibu',2,0],['srm',3,0],['abv',4,1]].map(([k,i,d])=>{const [lo,hi]=spans[k],p=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));const [a,z]=s[i],v=c[k],out=v<a||v>z;
+ b.innerHTML=`<small>${best?'Range dello stile '+s[0]:'Confronto con '+s[0]}</small>`+[['og',1],['ibu',2],['srm',3],['abv',4]].map(([k,i])=>{const [lo,hi]=spans[k],p=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));const [a,z]=s[i],v=c[k],out=v<a||v>z;
   const shown=k==='srm'?Math.round(v*1.97)+' EBC':k==='abv'?it(v,1)+'%':k==='og'?it(v,3):Math.round(v);
   return `<div class="bar"><span>${LBL[k]}</span><div class="trk"><div class="rng" style="left:${p(a)}%;width:${p(z)-p(a)}%"></div><div class="dot${out?' out':''}" style="left:${p(v)}%"></div></div><em>${shown}</em></div>`}).join('');
- save();
 }
-function save(){try{localStorage.setItem('bc_recipe',JSON.stringify(R))}catch(e){}}
+function renderRecipe(R){
+ const f=n=>String(n).replace('.',',');
+ $('#recipe').innerHTML=R.m.slice().sort((a,b)=>b[1]-a[1]).map(([k,kg])=>`<div class="li">${esc(MALTS[k][0])}<span>${f(kg)} kg</span></div>`).join('')+
+  R.h.slice().sort((a,b)=>b[2]-a[2]).map(([k,g,t])=>`<div class="li">${esc(HOPS[k][0])}<span>${g} g · ${t?t+' min':'dry hop'}</span></div>`).join('')+
+  `<div class="li">Lievito ${esc(YEAST[R.y][0])}<span>${esc(YEAST[R.y][3])}</span></div>`;
+}
+let showAll=false;
+function when(ts){const d=new Date(ts*1000),now=new Date();const t=d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+ if(d.toDateString()===now.toDateString())return 'oggi alle '+t;const y=new Date(now-864e5);if(d.toDateString()===y.toDateString())return 'ieri alle '+t;
+ return d.toLocaleDateString('it-IT',{day:'numeric',month:'short'})+' alle '+t}
+function renderHist(){
+ const H=STATE.hist.slice().reverse();$('#histN').textContent=STATE.hist.length?`${STATE.hist.length} ${STATE.hist.length===1?'modifica':'modifiche'} · ${STATE.people} ${STATE.people===1?'persona':'persone'}`:'';
+ const list=showAll?H:H.slice(0,15);
+ $('#hist').innerHTML=(list.length?list.map(h=>`<div class="h${h.e.pubkey===PK?' me':''}"><b>${esc(h.name)}</b> ${esc(describe(h.op))} → <b>${esc(h.style)}</b><div>${when(h.e.created_at)}${h.e.pubkey===PK?' · la tua':''}</div></div>`).join(''):'')+
+  `<div class="h"><b>Si parte</b> da una Pale Ale semplice: 4 kg di malto Pale Ale, 25 g di Cascade, lievito americano.</div>`;
+ $('#more').hidden=showAll||H.length<=15;
+}
+function renderCta(){
+ const left=myLast()+UI_COOLDOWN-Date.now()/1000,b=$('#cta');
+ if(!ready){b.disabled=true;b.textContent='Carico la birra…';$('#ctaN').textContent='';return}
+ if(left>0){b.disabled=true;const tm=Math.ceil(left/60),h=Math.floor(tm/60),m=tm%60;b.textContent='Hai già fatto la tua modifica';$('#ctaN').textContent=`Potrai farne un'altra tra ${h?h+' h':''}${h&&m?' e ':''}${m?m+' min':''}`}
+ else{b.disabled=!$('#ed').hidden;b.textContent='Fai la tua modifica';$('#ctaN').textContent='Una modifica al giorno a testa'}
+}
+function renderAll(){if(!editing)show(STATE.R);renderRecipe(STATE.R);renderHist();renderCta();if(editing)preview()}
 
-document.addEventListener('click',e=>{
- const t=e.target.closest('button');if(!t)return;
- if(t.dataset.y){R.y=t.dataset.y;renderEditor();update();return}
- const a=t.dataset.a,i=+t.dataset.i,j=+t.dataset.j;
- if(a==='md'){R.m.splice(i,1);renderEditor();update()}
- else if(a==='hd'){R.h.splice(i,1);renderEditor();update()}
- else if((a==='mq'||a==='hq')&&t.dataset.d){const arr=a==='mq'?R.m:R.h;arr[i][j]=Math.max(0,fmtN((+arr[i][j]||0)+(+t.dataset.d)));renderEditor();update()}
- else if(t.dataset.v){R.v=Math.max(5,Math.min(200,(+R.v||23)+(+t.dataset.v)));$('#vol').value=R.v;update()}
-});
-document.addEventListener('change',e=>{
- const t=e.target,a=t.dataset.a,i=+t.dataset.i,j=+t.dataset.j;
- if(a==='mk'){R.m[i][0]=t.value;update()}
- else if(a==='hk'){R.h[i][0]=t.value;update()}
-});
-document.addEventListener('input',e=>{
- const t=e.target,a=t.dataset.a,i=+t.dataset.i,j=+t.dataset.j;
- if(a==='mq'||a==='hq'){const arr=a==='mq'?R.m:R.h;arr[i][j]=Math.max(0,+String(t.value).replace(',','.')||0);update()}
- else if(t.id==='vol'){const v=+t.value;if(v>=5&&v<=200){R.v=v;update()}}
-});
-$('#addMalt').onclick=()=>{R.m.push(['pale',0.5]);renderEditor();update()};
-$('#addHop').onclick=()=>{R.h.push(['cascade',20,10]);renderEditor();update()};
-$('#presets').innerHTML=Object.keys(PRESETS).map(k=>`<button data-p="${k}">${k}</button>`).join('');
-$('#presets').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;setRecipe(PRESETS[b.dataset.p]);renderEditor();update();toast('Ricetta '+b.dataset.p+' caricata')};
-$('#reset').onclick=()=>{setRecipe({v:23,m:[['pale',4]],h:[['cascade',25,60]],y:'us'});renderEditor();update()};
-
-/* condivisione: la ricetta viaggia dentro il link */
-function encode(){return btoa(unescape(encodeURIComponent(JSON.stringify(R)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-function decode(s){return JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))))}
-$('#share').onclick=async()=>{
- const url=location.origin+location.pathname+'#r='+encode();const st=$('#style').textContent;
- const text=`La mia birra: ${st} · ${$('#abv').textContent} · ${$('#ibu').textContent} IBU. Aprila e modificala:`;
- try{if(navigator.share){await navigator.share({title:'Birra Condivisa',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
- try{await navigator.clipboard.writeText(text+' '+url);toast('Link copiato')}catch(e){prompt('Copia il link',url)}
+/* ===== editor della mossa ===== */
+let editing=false,ed={t:'malt',k:'crystal40',d:0,ht:'cascade',tm:10,hd:0,y:null};
+function curKg(k){const x=STATE.R.m.find(m=>m[0]===k);return x?x[1]:0}
+function curG(k,t){const x=STATE.R.h.find(h=>h[0]===k&&h[2]===t);return x?x[1]:0}
+function opNow(){
+ if(ed.t==='malt')return ed.d?{o:'m',k:ed.k,d:r2(ed.d)}:null;
+ if(ed.t==='hop')return ed.hd?{o:'h',k:ed.ht,t:ed.tm,d:ed.hd}:null;
+ return ed.y&&ed.y!==STATE.R.y?{o:'y',k:ed.y}:null;
+}
+function renderEd(){
+ document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.t===ed.t));
+ const f=n=>String(r2(n)).replace('.',',');
+ let h='';
+ if(ed.t==='malt'){const cur=curKg(ed.k),min=-Math.min(cur,MAXKG);
+  h=`<select id="mk" aria-label="Malto">${Object.entries(MALTS).map(([k,m])=>`<option value="${k}"${k===ed.k?' selected':''}>${m[0]}${curKg(k)?' — ora '+f(curKg(k))+' kg':''}</option>`).join('')}</select>
+  <div class="delta"><button data-dd="-0.05" ${ed.d<=min+1e-9?'disabled':''} aria-label="Meno">−</button><div><b>${ed.d>0?'+':ed.d<0?'−':''}${f(Math.abs(ed.d))} kg</b><span>totale ${f(cur+ed.d)} kg${cur?' (ora '+f(cur)+')':''}</span></div><button data-dd="0.05" ${ed.d>=MAXKG-1e-9?'disabled':''} aria-label="Più">+</button></div>`}
+ else if(ed.t==='hop'){const cur=curG(ed.ht,ed.tm),min=-Math.min(cur,MAXG);
+  h=`<select id="hk" aria-label="Luppolo">${Object.entries(HOPS).map(([k,x])=>`<option value="${k}"${k===ed.ht?' selected':''}>${x[0]} (${String(x[1]).replace('.',',')}% alfa)</option>`).join('')}</select>
+  <div class="chips" id="tm">${TIMES.map(t=>`<button data-tm="${t}" class="${t===ed.tm?'on':''}">${t?t+' min':'dry hop'}${curG(ed.ht,t)?' · '+curG(ed.ht,t)+' g':''}</button>`).join('')}</div>
+  <div class="delta"><button data-hd="-5" ${ed.hd<=min?'disabled':''} aria-label="Meno">−</button><div><b>${ed.hd>0?'+':ed.hd<0?'−':''}${Math.abs(ed.hd)} g</b><span>totale ${cur+ed.hd} g${cur?' (ora '+cur+')':''}</span></div><button data-hd="5" ${ed.hd>=MAXG?'disabled':''} aria-label="Più">+</button></div>
+  <p>Più minuti di bollitura = più amaro. A 0 minuti (dry hop) dà solo profumo.</p>`}
+ else{h=`<div class="yeast">${Object.entries(YEAST).map(([k,y])=>`<button data-y="${k}" class="${k===ed.y?'on':''}${k===STATE.R.y?' cur':''}" ${k===STATE.R.y?'disabled':''}><b>${y[0]}</b><span>${k===STATE.R.y?'quello attuale':y[3]}</span></button>`).join('')}</div>`}
+ $('#edBody').innerHTML=h;preview();
+}
+function preview(){
+ const op=opNow(),w=$('#warn');let N=null,msg='';
+ if(op){N=apply(STATE.R,op);msg=N?guard(N):'Questa modifica non è valida.'}
+ w.hidden=!msg;w.textContent=msg||'';
+ $('#confirm').disabled=!op||!N||!!msg;
+ $('#hero').classList.toggle('preview',!!(op&&N&&!msg));
+ show(op&&N&&!msg?N:STATE.R,op&&N&&!msg?calc(STATE.R):null);
+}
+function openEd(){editing=true;ed.d=0;ed.hd=0;ed.y=null;$('#ed').hidden=false;renderEd();renderCta();$('#ed').scrollIntoView({behavior:'smooth',block:'start'})}
+function closeEd(){editing=false;$('#ed').hidden=true;$('#hero').classList.remove('preview');show(STATE.R);renderCta()}
+$('#cta').onclick=openEd;$('#cancel').onclick=closeEd;
+$('#seg').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;ed.t=b.dataset.t;ed.d=0;ed.hd=0;ed.y=null;renderEd()};
+$('#ed').addEventListener('change',e=>{if(e.target.id==='mk'){ed.k=e.target.value;ed.d=0;renderEd()}if(e.target.id==='hk'){ed.ht=e.target.value;ed.hd=0;renderEd()}});
+$('#ed').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.dd){ed.d=r2(ed.d+(+b.dataset.dd));renderEd()}
+ else if(b.dataset.hd){ed.hd+=+b.dataset.hd;renderEd()}
+ else if(b.dataset.tm){ed.tm=+b.dataset.tm;ed.hd=0;renderEd()}
+ else if(b.dataset.y){ed.y=b.dataset.y;renderEd()}});
+$('#confirm').onclick=async()=>{
+ const op=opNow();if(!op)return;const N=apply(STATE.R,op);if(!N||guard(N))return;
+ if(myLast()+UI_COOLDOWN>Date.now()/1000){toast('Hai già fatto la modifica di oggi');return}
+ const nick=$('#nick').value.trim().slice(0,24);try{localStorage.setItem('bc_nick',nick)}catch(e){}
+ const b=$('#confirm');b.disabled=true;b.textContent='Invio…';
+ try{
+  const ev=await NOS.finish({kind:KIND,created_at:Math.floor(Date.now()/1000),tags:[['t',TAG]],content:JSON.stringify({op,n:nick})},SK);
+  const r=await NOS.publish(RELAYS,ev);
+  if(r.ok>0){EVENTS.set(ev.id,ev);try{localStorage.setItem(SP+'last',String(ev.created_at))}catch(e){}cacheSave();replay();closeEd();renderAll();toast('Fatto! La tua idea ora è nella birra 🍺');window.scrollTo({top:0,behavior:'smooth'})}
+  else toast('Non riesco a inviarla: controlla la connessione e riprova');
+ }catch(e){toast('Errore durante l\'invio, riprova')}
+ b.textContent='Conferma la mia modifica';preview();
 };
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)}
-
-/* barra in alto quando la pinta esce dallo schermo */
+$('#more').onclick=()=>{showAll=true;renderHist()};
+$('#share').onclick=async()=>{const url=location.origin+location.pathname+(TEST?'?test':'');const c=calc(STATE.R),st=matchStyle(c,STATE.R).best;
+ const text=`Stiamo facendo una birra tutti insieme: oggi è ${st?st[0]:'senza stile'}, ${it(c.abv,1)}%. Aggiungi la tua idea:`;
+ try{if(navigator.share){await navigator.share({title:'Birra Condivisa',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text+' '+url);toast('Link copiato')}catch(e){prompt('Copia il link',url)}};
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2600)}
 try{new IntersectionObserver(([en])=>$('#mini').classList.toggle('on',!en.isIntersecting),{threshold:0}).observe($('#pint'))}catch(e){}
 
-/* avvio */
-let start=null;
-const h=location.hash.match(/r=([\w-]+)/);
-if(h){try{start=decode(h[1]);history.replaceState(null,'',location.pathname)}catch(e){}}
-if(!start){try{start=JSON.parse(localStorage.getItem('bc_recipe'))}catch(e){}}
-const valid=r=>r&&Array.isArray(r.m)&&Array.isArray(r.h)&&YEAST[r.y]&&r.v>0;
-setRecipe(valid(start)?start:PRESETS['APA']);
-renderEditor();update();
-if(h&&valid(start))setTimeout(()=>toast('Ricetta ricevuta'),400);
+/* ===== caricamento ===== */
+function cacheSave(){try{localStorage.setItem(SP+'ev',JSON.stringify([...EVENTS.values()].slice(-3000)))}catch(e){}}
+try{(JSON.parse(localStorage.getItem(SP+'ev'))||[]).forEach(e=>e&&e.id&&EVENTS.set(e.id,e))}catch(e){}
+let ready=false;replay();renderAll();
+const okEv=e=>e&&e.kind===KIND&&typeof e.content==='string'&&Array.isArray(e.tags)&&e.tags.some(t=>t[0]==='t'&&t[1]===TAG);
+let pend=null;const later=()=>{clearTimeout(pend);pend=setTimeout(()=>{replay();renderAll();cacheSave()},250)};
+let openRelays=0;
+NOS.query(RELAYS,{kinds:[KIND],'#t':[TAG],limit:5000},{
+ onEvent:e=>{if(!okEv(e)||EVENTS.has(e.id))return;EVENTS.set(e.id,e);if(ready)later()},
+ onDone:()=>{ready=true;replay();renderAll();cacheSave();const l=$('#live');l.classList.add('on');$('#liveT').textContent='Birra in diretta'}
+});
+setInterval(renderCta,60000);
+window.addEventListener('online',()=>location.reload());
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
