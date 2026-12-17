@@ -76,6 +76,23 @@ function conv(d,f,t,pad){let a=0,b=0;const o=[],m=(1<<t)-1;for(const v of d){a=a
 function npubEncode(h){const d=conv(unhex(h),8,5,true),hr='npub';const c=polymod([...hrpX(hr),...d,0,0,0,0,0,0])^1;const cs=[0,1,2,3,4,5].map(i=>c>>5*(5-i)&31);return hr+'1'+[...d,...cs].map(x=>B32[x]).join('')}
 function npubDecode(s){s=String(s).trim().toLowerCase();if(/^[0-9a-f]{64}$/.test(s))return s;const i=s.lastIndexOf('1');if(s.slice(0,i)!=='npub')return null;
  const d=[...s.slice(i+1)].map(c=>B32.indexOf(c));if(d.some(x=>x<0)||polymod([...hrpX('npub'),...d])!==1)return null;const b=conv(d.slice(0,-6),5,8,false);return b&&b.length===32?hex(b):null}
+function bechEncode(hr,h){const d=conv(unhex(h),8,5,true);const c=polymod([...hrpX(hr),...d,0,0,0,0,0,0])^1;const cs=[0,1,2,3,4,5].map(i=>c>>5*(5-i)&31);return hr+'1'+[...d,...cs].map(x=>B32[x]).join('')}
+function bechDecode(s,hr){s=String(s).trim().toLowerCase();const i=s.lastIndexOf('1');if(s.slice(0,i)!==hr)return null;
+ const d=[...s.slice(i+1)].map(c=>B32.indexOf(c));if(d.some(x=>x<0)||polymod([...hrpX(hr),...d])!==1)return null;const b=conv(d.slice(0,-6),5,8,false);return b&&b.length===32?hex(b):null}
+const nsecEncode=h=>bechEncode('nsec',h),nsecDecode=s=>bechDecode(s,'nsec');
+/* NIP-06: frase di recupero (BIP39) -> chiave Nostr, percorso m/44'/1237'/0'/0/0 */
+async function hmac512(key,data){const k=await crypto.subtle.importKey('raw',key,{name:'HMAC',hash:'SHA-512'},false,['sign']);return new Uint8Array(await crypto.subtle.sign('HMAC',k,data))}
+async function seedToSec(words,pass=''){
+ const m=enc.encode(String(words).normalize('NFKD').trim().toLowerCase().split(/\s+/).join(' '));
+ const k=await crypto.subtle.importKey('raw',m,'PBKDF2',false,['deriveBits']);
+ const seed=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-512',salt:enc.encode('mnemonic'+String(pass).normalize('NFKD')),iterations:2048},k,512));
+ let I=await hmac512(enc.encode('Bitcoin seed'),seed),key=big(I.slice(0,32)),cc=I.slice(32);
+ for(const [i,hard] of [[44,1],[1237,1],[0,1],[0,0],[0,0]]){
+  const idx=(hard?0x80000000:0)+i,ib=new Uint8Array([idx>>>24&255,idx>>>16&255,idx>>>8&255,idx&255]);
+  let data;if(hard)data=cat(new Uint8Array([0]),b32(key),ib);else{const [x,y]=aff(mul(key));data=cat(new Uint8Array([y&1n?3:2]),b32(x),ib)}
+  I=await hmac512(cc,data);key=mod(big(I.slice(0,32))+key,N);cc=I.slice(32)}
+ return hex(b32(key));
+}
 async function eventId(ev){return hex(await sha(enc.encode(JSON.stringify([0,ev.pubkey,ev.created_at,ev.kind,ev.tags,ev.content]))))}
-G.NOS={npubEncode,npubDecode,eventId,newKey,pubFromSec,sign,finish,query,publish,hex,unhex};
+G.NOS={nsecEncode,nsecDecode,seedToSec,npubEncode,npubDecode,eventId,newKey,pubFromSec,sign,finish,query,publish,hex,unhex};
 })(typeof window!=='undefined'?window:globalThis);

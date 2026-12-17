@@ -121,6 +121,9 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 .dlg[hidden]{display:none}
 .dlg .box{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:18px;width:100%;max-width:480px;display:grid;gap:10px;margin-bottom:env(safe-area-inset-bottom)}
 .dlg h3{margin:0;font-size:20px}.dlg p{margin:0;color:var(--mut);font-size:14px}.dlg .small{font-size:12px}
+.dlg textarea,.dlg input{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;color:inherit;resize:vertical}
+.key{word-break:break-all;background:var(--card2);border:1px dashed var(--amb);border-radius:12px;padding:12px;font:13px/1.4 ui-monospace,monospace;color:var(--amb2)}
+.tabs2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .nos{color:#b79cff;font-size:12px;font-weight:700;margin-left:4px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,150%);background:var(--ink);color:#1a1108;padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;transition:transform .25s;z-index:30;max-width:92vw;text-align:center}
 .toast.on{transform:translate(-50%,0)}
@@ -134,14 +137,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 
 <header class="wrap"><h1>E-<span>BEER</span></h1><div id="testB" hidden style="color:#ff8a6b;font-size:12px;font-weight:700">MODALITÀ DI PROVA</div><p>La birra della community: ognuno aggiunge la sua idea</p><div class="live" id="live"><i></i><span id="liveT">Mi collego…</span></div>
 <div class="acc" id="acc"></div></header>
-<div class="dlg" id="dlgLogin" hidden><div class="box">
- <h3>Accedi con Nostr</h3>
- <p>Con il tuo account Nostr le modifiche portano il tuo nome e la tua foto, e la regola "una al giorno" vale per il tuo account su qualsiasi telefono.</p>
- <button class="btn p" id="lgExt" hidden>Usa l'estensione Nostr</button>
- <button class="btn p" id="lgAmber">Accedi con Amber (Android)</button>
- <p class="small">Amber è l'app gratuita per Android che custodisce la tua chiave Nostr: E-BEER non vede mai la tua chiave privata.</p>
- <button class="btn s" data-x>Continua senza account</button>
-</div></div>
+<div class="dlg" id="dlgLogin" hidden><div class="box" id="lgBox"></div></div>
 
 <main class="wrap">
 <section class="hero" id="hero" aria-live="polite">
@@ -268,7 +264,7 @@ function colorName(s){return s<3?'paglierino':s<5?'dorato':s<8?'oro intenso':s<1
 /* ===== community ===== */
 const RELAYS=['wss://relay.damus.io','wss://nos.lol','wss://relay.primal.net','wss://relay.nostr.band'];
 const QS=new URLSearchParams(location.search);
-const TEST=QS.has('test')||QS.has('ambertestpk')||QS.has('ambertestsign');
+const TEST=QS.has('test');
 const KIND=8477,TAG=TEST?'birracondivisa-test':'birracondivisa-v1',SP=TEST?'bct_':'bc_';
 const COOLDOWN=20*3600;            // secondi tra due mosse della stessa persona (lato app 24h, regola 20h per tolleranza)
 const UI_COOLDOWN=24*3600;
@@ -357,24 +353,47 @@ function replay(){
 let SK=null;try{SK=localStorage.getItem('bc_sk')}catch(e){}
 if(!SK||!/^[0-9a-f]{64}$/.test(SK)){SK=NOS.newKey();try{localStorage.setItem('bc_sk',SK)}catch(e){}}
 const PK=NOS.pubFromSec(SK);
-/* accesso Nostr: estensione (NIP-07) o Amber (NIP-55) */
+/* accesso Nostr: account creato qui, chiave nsec / seed phrase (NIP-06) o estensione (NIP-07) */
 let AUTH=null;try{AUTH=JSON.parse(localStorage.getItem('bc_auth'))}catch(e){}
 const ME=()=>AUTH&&AUTH.pk||PK;
 const PROF={};try{Object.assign(PROF,JSON.parse(localStorage.getItem('bc_prof'))||{})}catch(e){}
-const AMB=TEST?'ambertest':'amber';
-const cbUrl=k=>location.origin+location.pathname+'?'+AMB+k+'=';
-function setAuth(a){AUTH=a;try{a?localStorage.setItem('bc_auth',JSON.stringify(a)):localStorage.removeItem('bc_auth')}catch(e){}renderAcc();if(a)loadProfiles([a.pk]);if(typeof renderAll==='function'&&STATE)renderAll()}
+function setAuth(a,sk){AUTH=a;try{if(a)localStorage.setItem('bc_auth',JSON.stringify(a));else{localStorage.removeItem('bc_auth');localStorage.removeItem('bc_nsec')}if(sk)localStorage.setItem('bc_nsec',sk)}catch(e){}renderAcc();if(a)loadProfiles([a.pk]);if(typeof renderAll==='function'&&STATE)renderAll()}
+const mySec=()=>{try{return localStorage.getItem('bc_nsec')}catch(e){return null}};
 function profName(pk){const p=PROF[pk];return p&&(p.display_name||p.name)||''}
 function renderAcc(){const el=$('#acc');
  if(!AUTH){el.innerHTML='<button class="lg" id="accBtn">🔑 Accedi con Nostr</button>';$('#nick').hidden=false}
  else{const p=PROF[AUTH.pk]||{},nm=profName(AUTH.pk)||NOS.npubEncode(AUTH.pk).slice(0,14)+'…';
   const av=p.picture&&/^https:\/\//.test(p.picture)?`<img src="${esc(p.picture)}" alt="" referrerpolicy="no-referrer">`:`<span class="av">${esc((nm[0]||'?').toUpperCase())}</span>`;
-  el.innerHTML=`<button id="accBtn">${av}<span>${esc(nm)}</span><small>· esci</small></button>`;$('#nick').hidden=true}
- $('#accBtn').onclick=()=>{if(AUTH){if(confirm('Vuoi uscire dal tuo account Nostr?'))setAuth(null)}else{$('#lgExt').hidden=!window.nostr;$('#dlgLogin').hidden=false}}}
-$('#dlgLogin').addEventListener('click',e=>{if(e.target.id==='dlgLogin'||e.target.closest('[data-x]'))$('#dlgLogin').hidden=true});
-$('#lgExt').onclick=async()=>{try{const pk=await window.nostr.getPublicKey();if(!/^[0-9a-f]{64}$/.test(pk))throw 0;$('#dlgLogin').hidden=true;setAuth({m:'ext',pk});toast('Accesso fatto ✓')}catch(e){toast('L\'estensione non ha dato l\'accesso')}};
-$('#lgAmber').onclick=()=>{if(!/android/i.test(navigator.userAgent)&&!confirm('Amber funziona solo su Android. Provo comunque?'))return;
- location.href='nostrsigner:?compressionType=none&returnType=signature&type=get_public_key&callbackUrl='+cbUrl('pk')};
+  el.innerHTML=`<button id="accBtn">${av}<span>${esc(nm)}</span><small>· account</small></button>`;$('#nick').hidden=true}
+ $('#accBtn').onclick=()=>AUTH?dlg('me'):dlg('start')}
+function dlg(v,extra){const B=$('#lgBox');$('#dlgLogin').hidden=false;
+ if(v==='start')B.innerHTML=`<h3>Accedi con Nostr</h3><p>Con un account Nostr le tue modifiche portano il tuo nome, e la regola "una al giorno" vale per il tuo account su qualsiasi telefono.</p>
+  <button class="btn p" data-go="new">Crea un account nuovo</button><button class="btn s" data-go="have">Ho già un account Nostr</button>${window.nostr?'<button class="btn s" data-go="ext">Usa l\'estensione Nostr</button>':''}<button class="btn s" data-x>Continua senza account</button>`;
+ else if(v==='new')B.innerHTML=`<h3>Crea il tuo account</h3><p>Scegli il nome che vedranno gli altri.</p><input id="newName" maxlength="40" placeholder="Il tuo nome" autocomplete="nickname"><button class="btn p" data-go="create">Crea account</button><button class="btn s" data-go="start">Indietro</button>`;
+ else if(v==='saved')B.innerHTML=`<h3>Account creato ✓</h3><p><b>Salva questa chiave</b> in un posto sicuro (per esempio nelle note o nel gestore password): è la tua password Nostr. Ti serve per entrare da un altro telefono o in altre app Nostr. Se la perdi, l'account non si recupera.</p><div class="key">${esc(extra)}</div><button class="btn p" data-go="copy">Copia la chiave</button><button class="btn s" data-x>Fatto</button>`;
+ else if(v==='have')B.innerHTML=`<h3>Entra con il tuo account</h3><p>Incolla la tua chiave privata <b>nsec</b> oppure la tua <b>seed phrase</b> Nostr (12 o 24 parole).</p><textarea id="secIn" rows="3" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="nsec1… oppure parola1 parola2 …"></textarea><p class="small">La chiave resta solo su questo telefono e serve a firmare le tue modifiche: E-BEER non la invia da nessuna parte.</p><button class="btn p" data-go="login">Entra</button><button class="btn s" data-go="start">Indietro</button>`;
+ else if(v==='me'){const nm=profName(AUTH.pk)||'Il tuo account';B.innerHTML=`<h3>${esc(nm)}</h3><div class="key">${NOS.npubEncode(AUTH.pk)}</div><p class="small">Questo è il tuo indirizzo pubblico Nostr (npub): puoi condividerlo.</p>${mySec()?'<button class="btn s" data-go="show">Mostra la mia chiave privata</button>':''}<button class="btn s" data-go="logout">Esci</button><button class="btn s" data-x>Chiudi</button>`}
+}
+$('#dlgLogin').addEventListener('click',async e=>{
+ if(e.target.id==='dlgLogin'||e.target.closest('[data-x]')){$('#dlgLogin').hidden=true;return}
+ const g=e.target.closest('[data-go]');if(!g)return;const go=g.dataset.go;
+ if(['start','new','have'].includes(go))return dlg(go);
+ if(go==='ext'){try{const pk=await window.nostr.getPublicKey();if(!/^[0-9a-f]{64}$/.test(pk))throw 0;$('#dlgLogin').hidden=true;setAuth({m:'ext',pk});toast('Accesso fatto ✓')}catch(x){toast('L\'estensione non ha dato l\'accesso')}}
+ if(go==='create'){const name=$('#newName').value.trim().slice(0,40);if(!name){toast('Scrivi un nome');return}
+  g.disabled=true;const sk=NOS.newKey(),pk=NOS.pubFromSec(sk);
+  try{const ev=await NOS.finish({kind:0,created_at:Math.floor(Date.now()/1000),tags:[],content:JSON.stringify({name,display_name:name,about:'Ho fatto la mia parte nella birra della community su E-BEER 🍺'})},sk);NOS.publish(RELAYS,ev)}catch(x){}
+  PROF[pk]={name,display_name:name,picture:''};try{localStorage.setItem('bc_prof',JSON.stringify(PROF))}catch(x){}
+  setAuth({m:'key',pk},sk);dlg('saved',NOS.nsecEncode(sk))}
+ if(go==='copy'){const k=$('#lgBox .key').textContent;try{await navigator.clipboard.writeText(k);toast('Chiave copiata')}catch(x){prompt('Copia la chiave',k)}}
+ if(go==='login'){const v=$('#secIn').value.trim();let sk=null;
+  if(/^nsec1/i.test(v))sk=NOS.nsecDecode(v);
+  else if(/^[0-9a-f]{64}$/i.test(v))sk=v.toLowerCase();
+  else{const w=v.toLowerCase().split(/\s+/).filter(Boolean);if([12,15,18,21,24].includes(w.length)&&w.every(x=>/^[a-z]+$/.test(x))){g.disabled=true;g.textContent='Controllo…';sk=await NOS.seedToSec(w.join(' '))}}
+  if(!sk){toast('Chiave non valida: incolla una nsec o 12/24 parole');g.disabled=false;g.textContent='Entra';return}
+  const pk=NOS.pubFromSec(sk);$('#dlgLogin').hidden=true;setAuth({m:'key',pk},sk);toast('Accesso fatto ✓')}
+ if(go==='show'){dlg('saved',NOS.nsecEncode(mySec()));$('#lgBox h3').textContent='La tua chiave privata'}
+ if(go==='logout'){if(mySec()&&!confirm('Hai salvato la tua chiave privata? Senza, non potrai più rientrare in questo account.'))return;$('#dlgLogin').hidden=true;setAuth(null);toast('Sei uscito')}
+});
 /* profili Nostr (nome e foto) */
 function loadProfiles(pks){pks=[...new Set(pks)].filter(k=>/^[0-9a-f]{64}$/.test(k));if(!pks.length)return;
  const best={};NOS.query(RELAYS,{kinds:[0],authors:pks.slice(0,300)},{live:false,timeout:5000,
@@ -499,8 +518,7 @@ $('#confirm').onclick=async()=>{
   const base={kind:KIND,created_at:Math.floor(Date.now()/1000),tags:[['t',TAG]],content:JSON.stringify({op,n:AUTH?(profName(AUTH.pk)||nick):nick})};
   let ev;
   if(AUTH&&AUTH.m==='ext'){ev=await window.nostr.signEvent(base);if(!ev||ev.pubkey!==AUTH.pk)throw new Error('firma')}
-  else if(AUTH&&AUTH.m==='amber'){base.pubkey=AUTH.pk;base.id=await NOS.eventId(base);try{localStorage.setItem('bc_pending',JSON.stringify(base))}catch(e){}
-   location.href='nostrsigner:'+encodeURIComponent(JSON.stringify(base))+'?compressionType=none&returnType=signature&type=sign_event&callbackUrl='+cbUrl('sign');return}
+  else if(AUTH&&AUTH.m==='key'&&mySec())ev=await NOS.finish(base,mySec());
   else ev=await NOS.finish(base,SK);
   await sendEvent(ev);
  }catch(e){toast('Errore durante l\'invio, riprova')}
@@ -523,15 +541,6 @@ try{new IntersectionObserver(([en])=>$('#mini').classList.toggle('on',!en.isInte
 function cacheSave(){try{localStorage.setItem(SP+'ev',JSON.stringify([...EVENTS.values()].slice(-3000)))}catch(e){}}
 if(!new URLSearchParams(location.search).has('nocache'))try{(JSON.parse(localStorage.getItem(SP+'ev'))||[]).forEach(e=>e&&e.id&&EVENTS.set(e.id,e))}catch(e){}
 let ready=false;replay();renderAcc();renderAll();
-(async()=>{const pkv=QS.get(AMB+'pk'),sg=QS.get(AMB+'sign');if(pkv==null&&sg==null)return;
- history.replaceState(null,'',location.pathname+(TEST?'?test':''));
- if(pkv!=null){const pk=NOS.npubDecode(decodeURIComponent(pkv));if(pk){setAuth({m:'amber',pk});toast('Accesso con Amber fatto ✓')}else toast('Amber non ha restituito la chiave')}
- if(sg!=null){let pend=null;try{pend=JSON.parse(localStorage.getItem('bc_pending'))}catch(e){}localStorage.removeItem('bc_pending');
-  let v=decodeURIComponent(sg).trim(),ev=null;
-  if(/^[0-9a-f]{128}$/.test(v)&&pend){ev=Object.assign({},pend,{sig:v})}
-  else{try{const o=JSON.parse(v);if(o&&o.sig&&o.id)ev=o}catch(e){}}
-  if(ev){toast('Invio la tua modifica…');await sendEvent(ev)}else toast('Firma non ricevuta da Amber')}
-})();
 loadProfiles([...new Set(STATE.hist.map(h=>h.e.pubkey))].concat(AUTH?[AUTH.pk]:[]));
 const okEv=e=>e&&e.kind===KIND&&typeof e.content==='string'&&Array.isArray(e.tags)&&e.tags.some(t=>t[0]==='t'&&t[1]===TAG);
 let pend=null;const later=()=>{clearTimeout(pend);pend=setTimeout(()=>{replay();renderAll();cacheSave()},250)};
