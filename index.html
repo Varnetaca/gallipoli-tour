@@ -418,18 +418,20 @@ $('#stopList').onclick=e=>{const b=e.target.closest('button[data-k]');if(b){st.i
 let me=null,watch=null,near=new Set();
 function drawMe(){LM.forEach(m=>{if(!m.me){const e=document.createElement('div');e.className='me';m.me=new maplibregl.Marker({element:e}).setLngLat([me.lo,me.la]).addTo(m.mp)}else m.me.setLngLat([me.lo,me.la])})}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),5000)}
-function updDst(){const e=$('#dst');if(!e||!me||!st.tour||!st.tour.s.length)return;const d=Math.round(dist(me,byId[st.tour.s[st.i]]));e.textContent=d<30?tr('Sei arrivato','You have arrived'):tr('Sei a ','You are ')+(d>999?(d/1000).toFixed(1)+' km':d+' m')+tr(' da questo point',' from this point')}
+function updDst(){const e=$('#dst');if(!e||!me||!st.tour||!st.tour.s.length)return;const d=Math.round(dist(me,byId[st.tour.s[st.i]]));e.textContent=d<=ARR()?tr('Sei arrivato','You have arrived'):tr('Sei a ','You are ')+(d>999?(d/1000).toFixed(1)+' km':d+' m')+tr(' da questo point',' from this point')}
 function startGps(){
  if(!('geolocation' in navigator)){$('#gpsTxt').textContent=tr('Posizione non disponibile su questo telefono.','Location not available on this phone.');return}
  if(watch!==null)return;
  $('#gpsTxt').textContent=tr('Cerco la tua posizione…','Finding your location…');
  watch=navigator.geolocation.watchPosition(pos=>{
-  me={la:pos.coords.latitude,lo:pos.coords.longitude};$('#gpsTxt').textContent=tr('Posizione attiva','Location on');$('#gpsBtn').style.display='none';
+  me={la:pos.coords.latitude,lo:pos.coords.longitude,acc:pos.coords.accuracy||0};$('#gpsTxt').textContent=tr('Posizione attiva','Location on');$('#gpsBtn').style.display='none';
   if(window.maplibregl)drawMe();updDst();
-  if(st.tour&&st.tour.s.length){const ids=st.tour.s;for(let k=st.i;k<ids.length;k++){const id=ids[k];if(dist(me,byId[id])<30&&!near.has(id)){near.add(id);try{navigator.vibrate&&navigator.vibrate([200,80,200])}catch(e){}if(k!==st.i){st.i=k;renderTour()}toast(tr('Sei arrivato: ','You have arrived: ')+nm(id));if(auto)talk(nm(id)+'. '+ds(id));break}}}
+  if(st.tour&&st.tour.s.length){const ids=st.tour.s;for(let k=st.i;k<ids.length;k++){const id=ids[k];if(dist(me,byId[id])<=ARR()&&!near.has(id)){near.add(id);try{navigator.vibrate&&navigator.vibrate([200,80,200])}catch(e){}if(k!==st.i){st.i=k;renderTour()}toast(tr('Sei arrivato: ','You have arrived: ')+nm(id));if(auto){stopTalk();talk(nm(id)+'. '+ds(id))}break}}}
  },err=>{watch=null;$('#gpsTxt').textContent=err.code===1?tr('Hai negato il permesso: attivalo dalle impostazioni del browser.','Permission denied: turn it on in your browser settings.'):tr('Non riesco a trovare la posizione, riprova all\'aperto.','Cannot find your location, try again outdoors.')},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
 }
 let auto=true;
+/* raggio di arrivo: 10 m; se il GPS è poco preciso si allarga fino a 20 m per non saltare il point */
+const ARR=()=>Math.min(20,Math.max(10,me&&me.acc?me.acc:10));
 $('#gpsBtn').onclick=startGps;
 
 /* voce */
