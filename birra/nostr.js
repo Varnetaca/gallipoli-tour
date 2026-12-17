@@ -65,7 +65,7 @@ function publish(relays,ev,timeout=7000){
   const fin=()=>{if(!doneF){doneF=true;res({ok,out})}};setTimeout(fin,timeout);
   relays.forEach(u=>{let ws;try{ws=new WebSocket(u)}catch(e){if(--left===0)fin();return}
    ws.onopen=()=>ws.send(JSON.stringify(['EVENT',ev]));
-   ws.onmessage=m=>{let d;try{d=JSON.parse(m.data)}catch(e){return}if(d[0]==='OK'&&d[1]===ev.id){if(d[2])ok++;out.push([u,d[2],d[3]]);try{ws.close()}catch(e){}if(--left===0)fin()}};
+   ws.onmessage=m=>{let d;try{d=JSON.parse(m.data)}catch(e){return}if(d[0]==='OK'&&d[1]===ev.id){if(d[2]){ok++;setTimeout(fin,800)}out.push([u,d[2],d[3]]);try{ws.close()}catch(e){}if(--left===0)fin()}};
    ws.onerror=()=>{out.push([u,false,'errore']);if(--left===0)fin()}})});
 }
 G.NOS={newKey,pubFromSec,sign,finish,query,publish,hex,unhex};

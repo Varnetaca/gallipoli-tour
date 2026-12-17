@@ -470,7 +470,7 @@ try{new IntersectionObserver(([en])=>$('#mini').classList.toggle('on',!en.isInte
 
 /* ===== caricamento ===== */
 function cacheSave(){try{localStorage.setItem(SP+'ev',JSON.stringify([...EVENTS.values()].slice(-3000)))}catch(e){}}
-try{(JSON.parse(localStorage.getItem(SP+'ev'))||[]).forEach(e=>e&&e.id&&EVENTS.set(e.id,e))}catch(e){}
+if(!new URLSearchParams(location.search).has('nocache'))try{(JSON.parse(localStorage.getItem(SP+'ev'))||[]).forEach(e=>e&&e.id&&EVENTS.set(e.id,e))}catch(e){}
 let ready=false;replay();renderAll();
 const okEv=e=>e&&e.kind===KIND&&typeof e.content==='string'&&Array.isArray(e.tags)&&e.tags.some(t=>t[0]==='t'&&t[1]===TAG);
 let pend=null;const later=()=>{clearTimeout(pend);pend=setTimeout(()=>{replay();renderAll();cacheSave()},250)};
