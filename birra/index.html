@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Birra Condivisa</title>
+<meta name="description" content="Componi la tua birra: scegli malti, luppoli e lievito e scopri stile, colore, amaro e grado alcolico.">
+<meta name="theme-color" content="#120d08">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Birra Condivisa">
+<style>
+:root{color-scheme:dark;--bg:#120d08;--card:#1c1510;--card2:#251b13;--line:#33261a;--ink:#f6ece0;--mut:#b09a84;--amb:#f2a93b;--amb2:#ffcf7a;--bad:#ff8a6b;--ok:#8fd694}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+header{padding:calc(14px + env(safe-area-inset-top)) 0 6px;text-align:center}
+header h1{margin:0;font-size:20px;letter-spacing:.06em;font-weight:800}
+header h1 span{color:var(--amb)}
+header p{margin:2px 0 0;color:var(--mut);font-size:14px}
+
+/* pinta */
+.hero{display:flex;flex-direction:column;align-items:center;padding:8px 0 4px}
+#pint{width:min(58vw,240px);height:auto;display:block;filter:drop-shadow(0 18px 28px rgba(0,0,0,.55))}
+.style{margin:10px 0 2px;font-size:28px;font-weight:800;text-align:center;line-height:1.15}
+.style.none{color:var(--mut)}
+.sdesc{color:var(--mut);font-size:15px;text-align:center;max-width:520px;margin:4px auto 0;min-height:1.5em}
+.hint{color:var(--amb2);font-size:14px;text-align:center;margin-top:6px}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 6px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center}
+.st b{display:block;font-size:22px;line-height:1.1}
+.st span{font-size:12px;color:var(--mut)}
+.st i{display:block;font-style:normal;font-size:12px;color:var(--mut);margin-top:2px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px;border:1px solid rgba(255,255,255,.25)}
+
+/* barre stile */
+.bars{display:grid;gap:10px;margin:14px 0 4px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.bar{display:grid;grid-template-columns:64px 1fr 52px;align-items:center;gap:10px;font-size:13px;color:var(--mut)}
+.trk{position:relative;height:10px;border-radius:999px;background:#2c2118}
+.rng{position:absolute;top:0;bottom:0;border-radius:999px;background:rgba(242,169,59,.35)}
+.dot{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--ink);border:3px solid var(--bg);transition:left .25s}
+.dot.out{background:var(--bad)}
+.bar em{font-style:normal;text-align:right;color:var(--ink)}
+.bars small{color:var(--mut);font-size:12px}
+
+/* editor */
+h2{font-size:18px;margin:26px 0 10px;display:flex;align-items:center;gap:8px}
+h2 small{font-weight:400;color:var(--mut);font-size:13px}
+.row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px}
+.row.hop{grid-template-columns:1fr auto auto auto}
+select{width:100%;min-width:0;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 8px;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 14px) 52%,calc(100% - 9px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:26px}
+.num{display:flex;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.num button{width:34px;height:42px;border:0;background:transparent;font-size:20px;color:var(--amb)}
+.num input{width:52px;border:0;background:transparent;text-align:center;padding:0;-moz-appearance:textfield}
+.num input::-webkit-outer-spin-button,.num input::-webkit-inner-spin-button{-webkit-appearance:none}
+.num label{font-size:11px;color:var(--mut);padding-right:6px;white-space:nowrap}
+.del{width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:var(--mut);font-size:18px}
+.add{width:100%;border:1.5px dashed var(--line);background:transparent;color:var(--amb);border-radius:14px;padding:12px;font-weight:600}
+.yeast{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.yeast button{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px;text-align:left}
+.yeast button b{display:block;font-size:15px}
+.yeast button span{font-size:12px;color:var(--mut)}
+.yeast button.on{border-color:var(--amb);background:var(--card2)}
+.vol{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.vol span{flex:1;color:var(--mut);font-size:14px}
+.presets{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.presets::-webkit-scrollbar{display:none}
+.presets button{flex:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:24px}
+.btn{border:0;border-radius:14px;padding:14px;font-weight:700}
+.btn.p{background:var(--amb);color:#2a1700}
+.btn.s{background:var(--card);border:1px solid var(--line)}
+.note{color:var(--mut);font-size:13px;margin-top:18px;line-height:1.5}
+
+/* barra fissa quando la pinta esce dallo schermo */
+.mini{position:fixed;left:0;right:0;top:0;z-index:20;background:rgba(18,13,8,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 16px 8px;display:flex;align-items:center;gap:12px;transform:translateY(-110%);transition:transform .25s}
+.mini.on{transform:none}
+.mini svg{width:28px;height:36px;flex:none}
+.mini b{flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini span{font-size:13px;color:var(--mut);white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,150%);background:var(--ink);color:#1a1108;padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;transition:transform .25s;z-index:30}
+.toast.on{transform:translate(-50%,0)}
+@keyframes up{from{transform:translateY(0);opacity:0}15%{opacity:.8}to{transform:translateY(-190px);opacity:0}}
+.bub{animation:up linear infinite}
+@media (prefers-reduced-motion:reduce){.bub{animation:none;opacity:0}}
+</style>
+</head>
+<body>
+<div class="mini" id="mini" aria-hidden="true"><svg viewBox="0 0 120 160"><path d="M14 18 H106 L96 150 H24 Z" fill="#fff" opacity=".12"/><path id="miniBeer" d="M17 40 H103 L95 147 H25 Z"/><path d="M15 22 H105 L103 42 H17 Z" fill="#fff8ea"/></svg><b id="miniStyle">—</b><span id="miniAbv"></span></div>
+
+<header class="wrap"><h1>BIRRA <span>CONDIVISA</span></h1><p>Componi la tua birra e scopri che stile ne esce</p></header>
+
+<main class="wrap">
+<section class="hero" aria-live="polite">
+<svg id="pint" viewBox="0 0 240 320" role="img" aria-label="Pinta di birra">
+ <defs>
+  <clipPath id="glassClip"><path d="M36 30 H204 L186 300 Q185 306 179 306 H61 Q55 306 54 300 Z"/></clipPath>
+  <linearGradient id="beerG" x1="0" x2="1">
+   <stop offset="0" id="bg0"/><stop offset=".45" id="bg1"/><stop offset="1" id="bg2"/>
+  </linearGradient>
+  <linearGradient id="shine" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".5" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ </defs>
+ <ellipse cx="120" cy="310" rx="78" ry="8" fill="#000" opacity=".45"/>
+ <g clip-path="url(#glassClip)">
+  <rect x="0" y="0" width="240" height="320" fill="#fff" opacity=".06"/>
+  <rect id="beer" x="0" y="74" width="240" height="320" fill="url(#beerG)"/>
+  <rect id="haze" x="0" y="74" width="240" height="320" fill="#fff" opacity="0"/>
+  <g id="bubbles"></g>
+  <path id="foam" fill="#fff6e6"/>
+  <rect x="58" y="40" width="16" height="250" fill="url(#shine)" opacity=".8"/>
+ </g>
+ <path d="M36 30 H204 L186 300 Q185 306 179 306 H61 Q55 306 54 300 Z" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3"/>
+ <path d="M44 250 Q120 262 196 250" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>
+</svg>
+<div class="style" id="style">—</div>
+<div class="sdesc" id="sdesc"></div>
+<div class="hint" id="hint"></div>
+</section>
+
+<div class="stats">
+ <div class="st"><b id="abv">–</b><span>Alcol</span></div>
+ <div class="st"><b id="ebc">–</b><span>Colore EBC</span><i id="cname"></i></div>
+ <div class="st"><b id="ibu">–</b><span>Amaro IBU</span></div>
+ <div class="st"><b id="og">–</b><span>Densità</span><i id="fg"></i></div>
+</div>
+<div class="bars" id="bars" hidden></div>
+
+<h2>Parti da una ricetta</h2>
+<div class="presets" id="presets"></div>
+
+<h2>Malti <small>kg</small></h2>
+<div id="malts"></div>
+<button class="add" id="addMalt">+ Aggiungi malto</button>
+
+<h2>Luppoli <small>grammi · minuti di bollitura</small></h2>
+<div id="hops"></div>
+<button class="add" id="addHop">+ Aggiungi luppolo</button>
+
+<h2>Lievito</h2>
+<div class="yeast" id="yeast"></div>
+
+<h2>Quantità</h2>
+<div class="vol"><span>Litri di birra finita</span><div class="num"><button data-v="-1" aria-label="Meno litri">−</button><input id="vol" type="number" inputmode="decimal" min="5" max="200" step="1" aria-label="Litri"><button data-v="1" aria-label="Più litri">+</button></div></div>
+
+<div class="acts"><button class="btn s" id="reset">Ricomincia</button><button class="btn p" id="share">Condividi ricetta</button></div>
+<p class="note">I valori sono stime da homebrewing (resa dell'impianto 72%). Gli stili seguono a grandi linee le linee guida BJCP: stile, colore, amaro e alcol devono rientrare tutti nei range, e anche il tipo di lievito deve essere quello giusto. Un luppolo a 0 minuti conta come aroma o dry hop e non aggiunge amaro.</p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+/* ===== ingredienti ===== */
+// malti: nome, colore °Lovibond, PPG (punti di densità per libbra per gallone), sugar=resa piena
+const MALTS={
+ pils:['Pils',1.8,37],pale:['Pale Ale',3,37],vienna:['Vienna',3.5,35],monaco:['Monaco',9,35],frumento:['Frumento',2,38],
+ avena:['Fiocchi d\'avena',1,33],carapils:['Carapils',1.5,33],crystal40:['Crystal 40',40,34],crystal120:['Crystal 120',120,33],
+ biscuit:['Biscuit',25,35],choc:['Cioccolato',350,28],roast:['Orzo tostato',500,25],black:['Black Patent',525,25],
+ candi:['Zucchero candito',1,46,1],candiDark:['Candito scuro',80,32,1],miele:['Miele',2,35,1]
+};
+// luppoli: nome, alfa acidi %
+const HOPS={saaz:['Saaz',3.5],hallertau:['Hallertau',4],tettnang:['Tettnang',4.5],ekg:['East Kent Goldings',5],fuggle:['Fuggle',4.5],
+ styrian:['Styrian Goldings',5],cascade:['Cascade',6],amarillo:['Amarillo',9],centennial:['Centennial',10],citra:['Citra',12.5],
+ mosaic:['Mosaic',12],simcoe:['Simcoe',13],magnum:['Magnum',13],nelson:['Nelson Sauvin',12]};
+// lieviti: nome, attenuazione, famiglia, descrizione
+const YEAST={
+ us:['Ale americano',.77,'ale','pulito, fa risaltare il luppolo'],
+ en:['Ale inglese',.72,'ale','fruttato, lascia corpo'],
+ lager:['Lager',.80,'lager','fermenta a freddo, molto pulito'],
+ weizen:['Weizen',.75,'weizen','banana e chiodi di garofano'],
+ belga:['Belga',.80,'belga','speziato e fruttato'],
+ saison:['Saison',.88,'saison','secco e pepato']
+};
+/* ===== stili (range BJCP semplificati) ===== */
+// og, ibu, srm, abv, lieviti ammessi, descrizione
+const STYLES=[
+ ['Pils tedesca',[1.044,1.050],[22,40],[2,5],[4.4,5.2],['lager'],'Chiara, secca e luppolata: la lager amara per eccellenza.'],
+ ['Helles',[1.044,1.050],[16,22],[3,5],[4.7,5.4],['lager'],'Lager bavarese dorata, maltata e morbida.'],
+ ['Lager chiara',[1.040,1.050],[8,18],[2,4],[4.2,5.3],['lager'],'Leggera, limpida e dissetante.'],
+ ['Märzen',[1.054,1.060],[18,24],[8,17],[5.6,6.3],['lager'],'Lager ambrata dell\'Oktoberfest, tostata e piena.'],
+ ['Dunkel',[1.048,1.056],[18,28],[14,28],[4.5,5.6],['lager'],'Lager scura di Monaco, pane tostato e cacao leggero.'],
+ ['Weissbier',[1.044,1.053],[8,15],[2,6],[4.3,5.6],['weizen'],'Birra di frumento bavarese: banana, chiodi di garofano, tanta schiuma.'],
+ ['Dunkles Weissbier',[1.044,1.057],[10,18],[14,23],[4.3,5.6],['weizen'],'Weizen scura, con note di caramello e pane.'],
+ ['Blanche',[1.044,1.052],[8,20],[2,4],[4.5,5.5],['belga','weizen'],'Birra di frumento belga, chiara e velata.'],
+ ['Blonde Ale',[1.038,1.054],[15,28],[3,6],[3.8,5.5],['us','en'],'Ale chiara e beverina, poco amara.'],
+ ['American Pale Ale',[1.045,1.060],[30,50],[5,10],[4.5,6.2],['us'],'Luppolo americano agrumato su base maltata leggera.'],
+ ['Bitter inglese',[1.040,1.048],[25,40],[8,16],[3.8,4.6],['en'],'Ambrata, amara e leggera: la birra da pub.'],
+ ['American Amber',[1.045,1.060],[25,40],[10,17],[4.5,6.2],['us'],'Ambrata, caramellata e luppolata.'],
+ ['English IPA',[1.050,1.070],[40,60],[6,14],[5.0,7.5],['en'],'IPA all\'inglese: amara, terrosa, più maltata.'],
+ ['American IPA',[1.056,1.070],[40,70],[6,14],[5.5,7.5],['us'],'Tanto luppolo: agrumi, resina, amaro deciso.'],
+ ['Double IPA',[1.065,1.085],[60,120],[6,14],[7.5,10],['us'],'IPA potenziata: più alcol, più luppolo.'],
+ ['Brown Ale',[1.045,1.060],[20,30],[18,35],[4.3,6.2],['us','en'],'Scura ma non nera: nocciola, caramello, cacao.'],
+ ['Porter',[1.040,1.052],[18,35],[20,30],[4.0,5.4],['us','en'],'Scura e morbida, cioccolato e tostato.'],
+ ['Stout irlandese',[1.036,1.044],[25,45],[25,40],[4.0,4.5],['us','en'],'Nera, secca e tostata, con schiuma cremosa.'],
+ ['Imperial Stout',[1.075,1.115],[50,90],[30,40],[8,12],['us','en'],'Nera e potente: caffè, cioccolato, frutta scura.'],
+ ['Barley Wine',[1.080,1.120],[35,70],[8,22],[8,12],['us','en'],'Fortissima e maltata, da meditazione.'],
+ ['Belgian Blonde',[1.062,1.075],[15,30],[4,6],[6.0,7.5],['belga'],'Dorata e morbida, con il carattere speziato del lievito belga.'],
+ ['Dubbel',[1.062,1.075],[15,25],[10,17],[6.0,7.6],['belga'],'Ambrata scura d\'abbazia, frutta secca e caramello.'],
+ ['Tripel',[1.075,1.085],[20,40],[4.5,7],[7.5,9.5],['belga'],'Chiara ma forte, secca e speziata.'],
+ ['Belgian Strong Dark',[1.075,1.110],[20,35],[12,22],[8,12],['belga'],'Quadrupel: scura, ricca, prugna e uvetta.'],
+ ['Saison',[1.048,1.065],[20,35],[5,14],[5.0,7.0],['saison'],'Birra di fattoria belga, secca, pepata e frizzante.']
+];
+/* ===== ricette di partenza ===== */
+const PRESETS={
+ 'Pils':{v:23,m:[['pils',4.6]],h:[['magnum',20,60],['saaz',40,15],['saaz',30,0]],y:'lager'},
+ 'Weizen':{v:23,m:[['frumento',2.8],['pils',2.2]],h:[['hallertau',20,60]],y:'weizen'},
+ 'APA':{v:23,m:[['pale',4.6],['crystal40',0.3]],h:[['magnum',20,60],['cascade',30,10],['cascade',50,0]],y:'us'},
+ 'IPA':{v:23,m:[['pale',5.8],['crystal40',0.3]],h:[['magnum',35,60],['citra',30,10],['mosaic',50,0]],y:'us'},
+ 'Stout':{v:23,m:[['pale',3.75],['avena',0.4],['roast',0.45]],h:[['ekg',55,60]],y:'en'},
+ 'Tripel':{v:23,m:[['pils',6],['crystal40',0.2],['candi',1]],h:[['styrian',45,60],['saaz',25,15]],y:'belga'},
+ 'Saison':{v:23,m:[['pils',3.9],['monaco',0.9],['frumento',0.5]],h:[['ekg',35,60],['saaz',25,10]],y:'saison'}
+};
+let R;
+function setRecipe(p){R=JSON.parse(JSON.stringify(p))}
+
+/* ===== calcoli ===== */
+const EFF=.72;
+function calc(){
+ const gal=R.v/3.785;let pts=0,mcu=0;
+ R.m.forEach(([k,kg])=>{const m=MALTS[k];if(!m||!(kg>0))return;const lb=kg*2.20462;pts+=lb*m[2]*(m[3]?1:EFF);mcu+=lb*m[1]});
+ const og=1+pts/gal/1000;
+ const y=YEAST[R.y];const fg=1+(og-1)*(1-y[1]);
+ const abv=(og-fg)*131.25;
+ let ibu=0;R.h.forEach(([k,g,t])=>{const h=HOPS[k];if(!h||!(g>0)||!(t>0))return;
+  const u=1.65*Math.pow(0.000125,og-1)*(1-Math.exp(-0.04*t))/4.15;ibu+=u*(h[1]/100*g*1000/R.v)});
+ mcu/=gal;const srm=mcu>0?1.4922*Math.pow(mcu,0.6859):0;
+ return {og,fg,abv,ibu,srm,ebc:srm*1.97,y:y[2]};
+}
+function matchStyle(c){
+ const keys=[['og',1],['ibu',2],['srm',3],['abv',4]];let best=null,near=null;
+ STYLES.forEach(s=>{let ok=s[5].includes(R.y),dist=0,bad=[];
+  keys.forEach(([k,i])=>{const [a,b]=s[i],v=c[k],w=(b-a)||1;const mid=(a+b)/2;dist+=Math.abs(v-mid)/w;if(v<a||v>b){ok=false;bad.push([k,v<a?'low':'high'])}});
+  if(!s[5].includes(R.y))bad.push(['y']);
+  if(ok&&(!best||dist<best.d))best={s,d:dist};
+  if(!near||bad.length<near.bad.length||(bad.length===near.bad.length&&dist<near.d))near={s,d:dist,bad}});
+ return {best:best&&best.s,near};
+}
+/* colore da SRM */
+const SRMHEX=['#FFE699','#FFE699','#FFD878','#FFCA5A','#FFBF42','#FBB123','#F8A600','#F39C00','#EA8F00','#E58500','#DE7C00','#D77200','#CF6900','#CB6200','#C35900','#BB5100','#B54C00','#B04500','#A63E00','#A13700','#9B3200','#952D00','#8E2900','#882300','#821E00','#7B1A00','#771900','#701400','#6A0E00','#660D00','#5E0B00','#5A0A02','#600903','#520907','#4C0505','#470606','#440607','#3F0708','#3B0607','#3A070B','#36080A'];
+function srmHex(s){const i=Math.max(1,Math.min(40,Math.round(s)));if(s<=22)return SRMHEX[i];
+ /* oltre 22 SRM il colore va verso il marrone scuro e il nero */
+ const t=Math.min(1,(s-22)/18),A=[0x6a,0x2a,0x08],B=[0x14,0x08,0x05];return '#'+A.map((v,k)=>Math.round(v+(B[k]-v)*t).toString(16).padStart(2,'0')).join('')}
+function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.round(Math.min(255,r*f));g=Math.round(Math.min(255,g*f));b=Math.round(Math.min(255,b*f));return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
+function colorName(s){return s<3?'paglierino':s<5?'dorato':s<8?'oro intenso':s<12?'ambrato chiaro':s<17?'ambrato':s<22?'ramato':s<30?'marrone':s<38?'ebano':'nero'}
+
+/* ===== pinta ===== */
+const bub=$('#bubbles');
+for(let i=0;i<14;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',70+Math.random()*100);c.setAttribute('cy',300-Math.random()*20);c.setAttribute('r',1.2+Math.random()*2);c.setAttribute('fill','#fff');c.setAttribute('opacity','.5');c.setAttribute('class','bub');c.style.animationDuration=(2.5+Math.random()*3)+'s';c.style.animationDelay=(-Math.random()*5)+'s';bub.appendChild(c)}
+function drawPint(c){
+ const hex=srmHex(c.srm||1);
+ $('#bg0').setAttribute('stop-color',shade(hex,.78));$('#bg1').setAttribute('stop-color',shade(hex,1.12));$('#bg2').setAttribute('stop-color',shade(hex,.7));
+ $('#miniBeer').setAttribute('fill',hex);
+ // schiuma: più alta con frumento/avena/carapils, più alcol = un filo meno
+ let prot=0,tot=0;R.m.forEach(([k,kg])=>{tot+=kg;if(['frumento','avena','carapils'].includes(k))prot+=kg});
+ const fh=Math.max(14,Math.min(46,20+(tot?prot/tot*60:0)+(c.y==='weizen'?12:0)-Math.max(0,c.abv-7)*2));
+ const top=30+fh;$('#beer').setAttribute('y',top-4);$('#haze').setAttribute('y',top-4);
+ $('#haze').setAttribute('opacity',(c.y==='weizen'||(tot&&prot/tot>.3))?.16:0);
+ const y0=22,y1=top+4;let d=`M20 ${y1} `;for(let x=20;x<=220;x+=20){d+=`Q${x+10} ${y1+(x%40?5:-3)} ${x+20} ${y1} `}
+ d+=`L220 ${y0+6} `;for(let x=220;x>=20;x-=25){d+=`Q${x-12} ${y0-8+(x%50?4:0)} ${x-25} ${y0+6} `}d+='Z';
+ $('#foam').setAttribute('d',d);
+ const foamC=c.srm>25?'#f1dcc0':c.srm>12?'#fbecd6':'#fff8ec';$('#foam').setAttribute('fill',foamC);
+}
+
+/* ===== interfaccia ===== */
+const opt=(o,sel)=>Object.entries(o).map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${v[0]}${v.length>1&&o===HOPS?' ('+String(v[1]).replace('.',',')+'%)':''}</option>`).join('');
+function num(val,step,lab,act,i,j){return `<div class="num"><button data-a="${act}" data-i="${i}" data-j="${j}" data-d="-${step}" aria-label="Meno">−</button><input type="number" inputmode="decimal" step="${step}" min="0" value="${val}" data-a="${act}" data-i="${i}" data-j="${j}"><label>${lab}</label><button data-a="${act}" data-i="${i}" data-j="${j}" data-d="${step}" aria-label="Più">+</button></div>`}
+function renderEditor(){
+ $('#malts').innerHTML=R.m.map(([k,kg],i)=>`<div class="row"><select data-a="mk" data-i="${i}" aria-label="Malto">${opt(MALTS,k)}</select>${num(fmtN(kg),0.1,'kg','mq',i,1)}<button class="del" data-a="md" data-i="${i}" aria-label="Togli malto">✕</button></div>`).join('');
+ $('#hops').innerHTML=R.h.map(([k,g,t],i)=>`<div class="row hop"><select data-a="hk" data-i="${i}" aria-label="Luppolo">${opt(HOPS,k)}</select>${num(g,5,'g','hq',i,1)}${num(t,5,'min','hq',i,2)}<button class="del" data-a="hd" data-i="${i}" aria-label="Togli luppolo">✕</button></div>`).join('');
+ $('#yeast').innerHTML=Object.entries(YEAST).map(([k,y])=>`<button data-y="${k}" class="${k===R.y?'on':''}"><b>${y[0]}</b><span>${y[3]}</span></button>`).join('');
+ $('#vol').value=R.v;
+}
+const fmtN=n=>Math.round(n*100)/100;
+const it=(n,d)=>n.toFixed(d).replace('.',',');
+const LBL={og:'Densità',ibu:'Amaro',srm:'Colore',abv:'Alcol'};
+function update(){
+ const c=calc();drawPint(c);
+ const {best,near}=matchStyle(c);
+ const sEl=$('#style');
+ if(best){sEl.textContent=best[0];sEl.classList.remove('none');$('#sdesc').textContent=best[6];$('#hint').textContent=''}
+ else{sEl.textContent='Nessuno stile';sEl.classList.add('none');$('#sdesc').textContent='Questa combinazione non rientra in nessuno stile classico.';
+  const n=near.s,why=near.bad.map(([k,d])=>k==='y'?'serve un lievito '+n[5].map(k=>YEAST[k][0]).join(' o '):({og:{low:'più corpo',high:'meno corpo'},ibu:{low:'più amaro',high:'meno amaro'},srm:{low:'più scura',high:'più chiara'},abv:{low:'più alcol',high:'meno alcol'}}[k][d])).slice(0,3);
+  $('#hint').textContent=`Più vicina: ${n[0]} — ${why.join(', ')}`}
+ $('#abv').textContent=it(c.abv,1)+'%';
+ $('#ebc').innerHTML=`<span class="sw" style="background:${srmHex(c.srm)}"></span>${Math.round(c.ebc)}`;
+ $('#cname').textContent=colorName(c.srm);
+ $('#ibu').textContent=Math.round(c.ibu);
+ $('#og').textContent=it(c.og,3);$('#fg').textContent='finale '+it(c.fg,3);
+ $('#miniStyle').textContent=best?best[0]:'Nessuno stile';$('#miniAbv').textContent=it(c.abv,1)+'% · '+Math.round(c.ibu)+' IBU';
+ // barre rispetto allo stile (trovato o più vicino)
+ const s=best||near.s,b=$('#bars');b.hidden=false;
+ const spans={og:[1.030,1.120],ibu:[0,120],srm:[0,45],abv:[2,13]};
+ b.innerHTML=`<small>${best?'Range dello stile '+s[0]:'Confronto con '+s[0]}</small>`+[['og',1,3],['ibu',2,0],['srm',3,0],['abv',4,1]].map(([k,i,d])=>{const [lo,hi]=spans[k],p=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));const [a,z]=s[i],v=c[k],out=v<a||v>z;
+  const shown=k==='srm'?Math.round(v*1.97)+' EBC':k==='abv'?it(v,1)+'%':k==='og'?it(v,3):Math.round(v);
+  return `<div class="bar"><span>${LBL[k]}</span><div class="trk"><div class="rng" style="left:${p(a)}%;width:${p(z)-p(a)}%"></div><div class="dot${out?' out':''}" style="left:${p(v)}%"></div></div><em>${shown}</em></div>`}).join('');
+ save();
+}
+function save(){try{localStorage.setItem('bc_recipe',JSON.stringify(R))}catch(e){}}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.y){R.y=t.dataset.y;renderEditor();update();return}
+ const a=t.dataset.a,i=+t.dataset.i,j=+t.dataset.j;
+ if(a==='md'){R.m.splice(i,1);renderEditor();update()}
+ else if(a==='hd'){R.h.splice(i,1);renderEditor();update()}
+ else if((a==='mq'||a==='hq')&&t.dataset.d){const arr=a==='mq'?R.m:R.h;arr[i][j]=Math.max(0,fmtN((+arr[i][j]||0)+(+t.dataset.d)));renderEditor();update()}
+ else if(t.dataset.v){R.v=Math.max(5,Math.min(200,(+R.v||23)+(+t.dataset.v)));$('#vol').value=R.v;update()}
+});
+document.addEventListener('change',e=>{
+ const t=e.target,a=t.dataset.a,i=+t.dataset.i,j=+t.dataset.j;
+ if(a==='mk'){R.m[i][0]=t.value;update()}
+ else if(a==='hk'){R.h[i][0]=t.value;update()}
+});
+document.addEventListener('input',e=>{
+ const t=e.target,a=t.dataset.a,i=+t.dataset.i,j=+t.dataset.j;
+ if(a==='mq'||a==='hq'){const arr=a==='mq'?R.m:R.h;arr[i][j]=Math.max(0,+String(t.value).replace(',','.')||0);update()}
+ else if(t.id==='vol'){const v=+t.value;if(v>=5&&v<=200){R.v=v;update()}}
+});
+$('#addMalt').onclick=()=>{R.m.push(['pale',0.5]);renderEditor();update()};
+$('#addHop').onclick=()=>{R.h.push(['cascade',20,10]);renderEditor();update()};
+$('#presets').innerHTML=Object.keys(PRESETS).map(k=>`<button data-p="${k}">${k}</button>`).join('');
+$('#presets').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;setRecipe(PRESETS[b.dataset.p]);renderEditor();update();toast('Ricetta '+b.dataset.p+' caricata')};
+$('#reset').onclick=()=>{setRecipe({v:23,m:[['pale',4]],h:[['cascade',25,60]],y:'us'});renderEditor();update()};
+
+/* condivisione: la ricetta viaggia dentro il link */
+function encode(){return btoa(unescape(encodeURIComponent(JSON.stringify(R)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function decode(s){return JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))))}
+$('#share').onclick=async()=>{
+ const url=location.origin+location.pathname+'#r='+encode();const st=$('#style').textContent;
+ const text=`La mia birra: ${st} · ${$('#abv').textContent} · ${$('#ibu').textContent} IBU. Aprila e modificala:`;
+ try{if(navigator.share){await navigator.share({title:'Birra Condivisa',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text+' '+url);toast('Link copiato')}catch(e){prompt('Copia il link',url)}
+};
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)}
+
+/* barra in alto quando la pinta esce dallo schermo */
+try{new IntersectionObserver(([en])=>$('#mini').classList.toggle('on',!en.isIntersecting),{threshold:0}).observe($('#pint'))}catch(e){}
+
+/* avvio */
+let start=null;
+const h=location.hash.match(/r=([\w-]+)/);
+if(h){try{start=decode(h[1]);history.replaceState(null,'',location.pathname)}catch(e){}}
+if(!start){try{start=JSON.parse(localStorage.getItem('bc_recipe'))}catch(e){}}
+const valid=r=>r&&Array.isArray(r.m)&&Array.isArray(r.h)&&YEAST[r.y]&&r.v>0;
+setRecipe(valid(start)?start:PRESETS['APA']);
+renderEditor();update();
+if(h&&valid(start))setTimeout(()=>toast('Ricetta ricevuta'),400);
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
