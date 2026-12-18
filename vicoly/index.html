@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VICOLY Gallipoli</title>
 <meta name="description" content="VICOLY Gallipoli: app per tour a piedi autoguidati nel centro storico di Gallipoli. Si sceglie un percorso pronto o se ne crea uno su misura, si seguono le tappe numerate su una mappa disegnata dell'isola, si ascolta la descrizione di ogni tappa e si confronta una foto d'epoca con lo scorcio di oggi con una barra di sfumatura. Audioguida, city tour, itinerario turistico.">
-<meta name="theme-color" content="#E4EAF3">
+<meta name="theme-color" content="#0E1116">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#E4EAF3;--ink:#22304A;--mut:#53617A;--sea:#8FB1DC;--sea2:#D3DEEE;--sun:#8FB1DC;--coral:#EFD27A;--deep:#1A2A45;--card:#F4F7FB;--line:#C3D1E6;--land:#DCE4F0;--az:#3F679E;--on:#16284A;--peach:#EFD27A;--tcard:#C9D8EE}
+:root{color-scheme:dark;--bg:#0E1116;--ink:#E9EEF6;--mut:#9AA6B8;--sea:#8FB1DC;--sea2:#222B38;--sun:#8FB1DC;--coral:#EFD27A;--deep:#1A2A45;--card:#1A1F27;--line:#2A3240;--land:#1C2330;--az:#9DBDE6;--on:#16284A;--peach:#EFD27A;--tcard:#C9D8EE}
 
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
@@ -32,11 +32,11 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid va
 <body>
 
 <style>
-header{background:rgba(214,225,240,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);color:var(--ink);position:sticky;top:0;z-index:5}
+header{background:rgba(14,17,22,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);color:var(--ink);position:sticky;top:0;z-index:5}
 header .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
 header h1 small{font-weight:500;color:var(--az);font-size:.8em}
 header h1{font-size:20px;letter-spacing:.02em;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.langm{position:absolute;top:calc(100% + 6px);right:12px;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;display:grid;min-width:170px;box-shadow:0 10px 30px rgba(34,48,74,.15)}
+.langm{position:absolute;top:calc(100% + 6px);right:12px;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;display:grid;min-width:170px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .langm[hidden]{display:none}.langm button{background:transparent;color:var(--ink);border:0;text-align:start;padding:10px 12px;border-radius:10px;font-size:15px;display:flex;gap:10px;align-items:center}
 .langm button b{color:var(--az);min-width:26px;font-size:13px}.langm button.on{background:var(--sea2)}
 [dir=rtl] .langm{right:auto;left:12px}
@@ -74,10 +74,11 @@ header h1{font-size:20px;letter-spacing:.02em;font-weight:800;flex:1;white-space
 .sec{padding:28px 0 8px}
 .sec h3{font-size:26px;margin-bottom:14px}
 .tours{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
-.tour{background:var(--tcard);box-shadow:0 2px 10px rgba(34,48,74,.10);border-radius:18px;padding:16px;text-align:left;color:var(--ink);display:grid;gap:6px;font-weight:400;min-height:0;border:1px solid var(--line)}
+.tour{background:var(--tcard);color:#16284A;border-color:#B3C6E3;box-shadow:0 2px 10px rgba(34,48,74,.10);border-radius:18px;padding:16px;text-align:left;display:grid;gap:6px;font-weight:400;min-height:0;border:1px solid var(--line)}
 .tour b{font-family:Archivo,sans-serif;font-size:19px}
-.tour .m{color:var(--mut);font-size:14px}
+.tour .m{color:#435574;font-size:14px}
 .tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;border:1px solid var(--az);color:var(--az);justify-self:start}
+.tour .tag:not(.free){color:#2E4F80;border-color:#2E4F80}
 .tag.lock{background:var(--sun);color:var(--on)}
 .tag.free{background:var(--peach);color:#4D3A07;border-color:var(--peach)}
 .tag.on{background:transparent}
@@ -133,7 +134,7 @@ header h1{font-size:20px;letter-spacing:.02em;font-weight:800;flex:1;white-space
 .me{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 9px rgba(26,115,232,.22),0 1px 4px rgba(0,0,0,.4)}
 .mk{cursor:pointer;line-height:0}.mk svg{filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 .maplibregl-map{font:inherit}
-.pp .maplibregl-popup-content{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px;box-shadow:0 8px 24px rgba(34,48,74,.15)}
+.pp .maplibregl-popup-content{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 .pp.maplibregl-popup-anchor-bottom .maplibregl-popup-tip{border-top-color:var(--card)}
 .pp.maplibregl-popup-anchor-top .maplibregl-popup-tip{border-bottom-color:var(--card)}
 .pp .maplibregl-popup-close-button{color:var(--mut);font-size:20px;padding:2px 8px;right:2px;top:2px}
@@ -167,7 +168,7 @@ header h1{font-size:20px;letter-spacing:.02em;font-weight:800;flex:1;white-space
 </div></section>
 
 <style>
-.dlg{position:fixed;inset:0;background:rgba(34,48,74,.45);display:none;align-items:flex-end;justify-content:center;z-index:9;padding:12px}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center;z-index:9;padding:12px}
 .dlg.on{display:flex}
 .box{background:var(--bg);color:var(--ink);border-radius:22px;padding:18px;width:100%;max-width:560px;max-height:94vh;overflow:auto;display:grid;gap:12px}
 .box h3{font-size:24px}
