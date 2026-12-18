@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VICOLY Gallipoli</title>
-<meta name="description" content="VICOLY Gallipoli: app per tour a piedi autoguidati nel centro storico di Gallipoli. Si sceglie un percorso pronto o se ne crea uno su misura, si seguono le tappe numerate su una mappa disegnata dell'isola, si ascolta la descrizione di ogni tappa e si confronta una foto d'epoca con lo scorcio di oggi con una barra di sfumatura. Audioguida, city tour, itinerario turistico.">
+<title>Vicoly Gallipoli</title>
+<meta name="description" content="Vicoly Gallipoli: app per tour a piedi autoguidati nel centro storico di Gallipoli. Si sceglie un percorso pronto o se ne crea uno su misura, si seguono le tappe numerate su una mappa disegnata dell'isola, si ascolta la descrizione di ogni tappa e si confronta una foto d'epoca con lo scorcio di oggi con una barra di sfumatura. Audioguida, city tour, itinerario turistico.">
 <meta name="theme-color" content="#2B2F36">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="VICOLY Gallipoli">
-<meta name="application-name" content="VICOLY Gallipoli">
+<meta name="apple-mobile-web-app-title" content="Vicoly Gallipoli">
+<meta name="application-name" content="Vicoly Gallipoli">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,7 +47,7 @@ header h1{font-size:20px;letter-spacing:.02em;font-weight:800;flex:1;white-space
 </style>
 <header><div class="wrap">
 <button id="back" aria-label="Indietro" data-i="back">← Indietro</button>
-<h1 id="ttl">VICOLY <small>Gallipoli</small></h1>
+<h1 id="ttl">Vicoly <small>Gallipoli</small></h1>
 <button class="lng" id="langBtn" aria-label="Lingua / Language">IT</button><div id="langMenu" class="langm" hidden></div>
 <button class="pass" id="passBtn">Sblocca tutto</button>
 </div></header>
@@ -409,7 +409,7 @@ const km=m=>(m/1000).toFixed(1).replace('.',DEC())+' km';
 
 /* navigazione */
 let stack=['vHome'];
-function show(v,title){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));if(title)$('#ttl').textContent=title;else $('#ttl').innerHTML='VICOLY <small>Gallipoli</small>';$('#back').style.display=v==='vHome'?'none':'block';window.scrollTo(0,0);stopTalk()}
+function show(v,title){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));if(title)$('#ttl').textContent=title;else $('#ttl').innerHTML='Vicoly <small>Gallipoli</small>';$('#back').style.display=v==='vHome'?'none':'block';window.scrollTo(0,0);stopTalk()}
 function go(v,t){stack.push([v,t]);show(v,t)}
 $('#back').onclick=()=>{stack.pop();const l=stack[stack.length-1];Array.isArray(l)?show(l[0],l[1]):show('vHome')};
 

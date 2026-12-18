@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VICOLY Gallipoli</title><meta name="theme-color" content="#000000">
+<title>Vicoly Gallipoli</title><meta name="theme-color" content="#000000">
 <script>
-/* VICOLY si è spostata in /vicoly/: tolgo il vecchio service worker che copriva anche le altre app */
+/* Vicoly si è spostata in /vicoly/: tolgo il vecchio service worker che copriva anche le altre app */
 (async()=>{try{if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs){if(new URL(r.scope).pathname===location.pathname.replace(/index\.html$/,''))await r.unregister()}}}catch(e){}
 location.replace('vicoly/'+location.search+location.hash)})();
 </script>
 <style>body{background:#000;color:#eaf6fa;font:16px system-ui;display:grid;place-items:center;height:100vh;margin:0}a{color:#4fd8f2}</style>
-</head><body><p>Apro VICOLY… <a href="vicoly/">tocca qui</a> se non si apre.</p></body></html>
+</head><body><p>Apro Vicoly… <a href="vicoly/">tocca qui</a> se non si apre.</p></body></html>
