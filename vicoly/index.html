@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VICOLY Gallipoli</title>
 <meta name="description" content="VICOLY Gallipoli: app per tour a piedi autoguidati nel centro storico di Gallipoli. Si sceglie un percorso pronto o se ne crea uno su misura, si seguono le tappe numerate su una mappa disegnata dell'isola, si ascolta la descrizione di ogni tappa e si confronta una foto d'epoca con lo scorcio di oggi con una barra di sfumatura. Audioguida, city tour, itinerario turistico.">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#F7F1E8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#050708;--ink:#eaf6fa;--mut:#8ba5af;--sea:#00b4d8;--sea2:#071114;--sun:#1ec8ea;--coral:#0090c0;--deep:#000;--card:#0d1316;--line:#1b2930;--land:#151b1e;--az:#4fd8f2}
+:root{color-scheme:light;--bg:#F7F1E8;--ink:#33454E;--mut:#6E7F86;--sea:#9CC6D6;--sea2:#E4EFF2;--sun:#9CC6D6;--coral:#F2C9A9;--deep:#1F3A45;--card:#FFFFFF;--line:#E7DFD3;--land:#EFE6D8;--az:#4F8AA0;--on:#1F3A45;--peach:#F2C9A9}
 
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
@@ -32,18 +32,18 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid va
 <body>
 
 <style>
-header{background:rgba(0,0,0,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);color:#fff;position:sticky;top:0;z-index:5}
+header{background:rgba(247,241,232,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);color:var(--ink);position:sticky;top:0;z-index:5}
 header .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
 header h1 small{font-weight:500;color:var(--az);font-size:.8em}
 header h1{font-size:20px;letter-spacing:.02em;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.langm{position:absolute;top:calc(100% + 6px);right:12px;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;display:grid;min-width:170px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.langm{position:absolute;top:calc(100% + 6px);right:12px;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;display:grid;min-width:170px;box-shadow:0 10px 30px rgba(51,69,78,.15)}
 .langm[hidden]{display:none}.langm button{background:transparent;color:var(--ink);border:0;text-align:start;padding:10px 12px;border-radius:10px;font-size:15px;display:flex;gap:10px;align-items:center}
 .langm button b{color:var(--az);min-width:26px;font-size:13px}.langm button.on{background:var(--sea2)}
 [dir=rtl] .langm{right:auto;left:12px}
-#langBtn{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5);padding:0 12px;font-size:14px;letter-spacing:.04em}
-#back{background:rgba(255,255,255,.15);color:#fff;display:none}
-.pass{background:var(--sun);color:#00141a;font-size:14px}
-.pass.ok{background:rgba(255,255,255,.18);color:#fff}
+#langBtn{background:transparent;color:var(--ink);border:1.5px solid var(--sea);padding:0 12px;font-size:14px;letter-spacing:.04em}
+#back{background:var(--sea2);color:var(--ink);display:none}
+.pass{background:var(--sun);color:var(--on);font-size:14px}
+.pass.ok{background:var(--sea2);color:var(--ink)}
 </style>
 <header><div class="wrap">
 <button id="back" aria-label="Indietro" data-i="back">← Indietro</button>
@@ -53,7 +53,7 @@ header h1{font-size:20px;letter-spacing:.02em;font-weight:800;flex:1;white-space
 </div></header>
 
 <style>
-.hero{background:#000;color:#fff;padding:4px 0 26px;border-bottom:1px solid var(--line)}
+.hero{background:var(--bg);color:var(--ink);padding:4px 0 26px;border-bottom:1px solid var(--line)}
 .hero .wrap{display:grid;gap:14px}
 .hero h2{font-size:clamp(32px,8vw,52px);font-weight:800}
 .hero h2 span{color:var(--az)}
@@ -74,14 +74,14 @@ header h1{font-size:20px;letter-spacing:.02em;font-weight:800;flex:1;white-space
 .sec{padding:28px 0 8px}
 .sec h3{font-size:26px;margin-bottom:14px}
 .tours{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
-.tour{background:var(--card);border-radius:18px;padding:16px;text-align:left;color:var(--ink);display:grid;gap:6px;font-weight:400;min-height:0;border:1px solid var(--line)}
+.tour{background:var(--card);box-shadow:0 2px 10px rgba(51,69,78,.06);border-radius:18px;padding:16px;text-align:left;color:var(--ink);display:grid;gap:6px;font-weight:400;min-height:0;border:1px solid var(--line)}
 .tour b{font-family:Archivo,sans-serif;font-size:19px}
 .tour .m{color:var(--mut);font-size:14px}
 .tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;border:1px solid var(--az);color:var(--az);justify-self:start}
-.tag.lock{background:var(--sun);color:#00141a}
-.tag.free{background:var(--az);color:#00141a}
+.tag.lock{background:var(--sun);color:var(--on)}
+.tag.free{background:var(--peach);color:#6A3A1E;border-color:var(--peach)}
 .tag.on{background:transparent}
-.cta{background:var(--sun);color:#00141a;width:100%;font-size:18px;min-height:56px;margin-top:6px}
+.cta{background:var(--sun);color:var(--on);width:100%;font-size:18px;min-height:56px;margin-top:6px}
 </style>
 <div class="sec"><div class="wrap">
 <h3 data-i="ready">Percorsi pronti</h3>
@@ -100,7 +100,7 @@ header h1{font-size:20px;letter-spacing:.02em;font-weight:800;flex:1;white-space
 .gen legend{font-family:Archivo,sans-serif;font-weight:700;font-size:19px;margin-bottom:10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500}
-.chip[aria-pressed=true]{background:var(--sea);color:#00141a;border-color:var(--sea)}
+.chip[aria-pressed=true]{background:var(--sea);color:var(--on);border-color:var(--sea)}
 </style>
 <section class="view" id="vGen"><div class="wrap gen">
 <fieldset><legend data-i="q1">Quanto tempo hai?</legend><div class="chips" data-k="time"></div></fieldset>
@@ -121,19 +121,19 @@ header h1{font-size:20px;letter-spacing:.02em;font-weight:800;flex:1;white-space
 .now h3{font-size:26px}
 .now p{margin:0}
 .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
-.b1{background:transparent;color:var(--az);border:1.5px solid var(--az)}.b2{background:var(--sun);color:#00141a}.b3{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.b1{background:transparent;color:var(--az);border:1.5px solid var(--az)}.b2{background:var(--sun);color:var(--on)}.b3{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .stops{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:6px}
 .stops li button{width:100%;display:flex;gap:12px;align-items:center;background:transparent;color:var(--ink);font-weight:500;text-align:left;border-bottom:1px solid var(--line);border-radius:0;padding:6px 0}
-.dot{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--sea);color:#00141a;font-size:14px;font-weight:700}
+.dot{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--sea);color:var(--on);font-size:14px;font-weight:700}
 .done .dot{background:var(--line);color:var(--mut)}
-.cur .dot{outline:3px solid #fff;outline-offset:1px}
+.cur .dot{outline:3px solid var(--az);outline-offset:1px}
 .old{font-size:12px;color:var(--mut);margin-left:auto}
-.gm{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.gm a,.go2{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:14px;background:var(--sun);color:#00141a;font-weight:600;text-decoration:none}.go2{background:transparent;color:var(--az);border:1.5px solid var(--az)}
+.gm{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.gm a,.go2{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:14px;background:var(--sun);color:var(--on);font-weight:600;text-decoration:none}.go2{background:transparent;color:var(--az);border:1.5px solid var(--az)}
 .mapbox.lf{height:min(52vh,460px)}.mapbox.lf.hero{height:min(44vh,380px)}
 .me{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 9px rgba(26,115,232,.22),0 1px 4px rgba(0,0,0,.4)}
 .mk{cursor:pointer;line-height:0}.mk svg{filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 .maplibregl-map{font:inherit}
-.pp .maplibregl-popup-content{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.pp .maplibregl-popup-content{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px;box-shadow:0 8px 24px rgba(51,69,78,.15)}
 .pp.maplibregl-popup-anchor-bottom .maplibregl-popup-tip{border-top-color:var(--card)}
 .pp.maplibregl-popup-anchor-top .maplibregl-popup-tip{border-bottom-color:var(--card)}
 .pp .maplibregl-popup-close-button{color:var(--mut);font-size:20px;padding:2px 8px;right:2px;top:2px}
@@ -145,17 +145,17 @@ header h1{font-size:20px;letter-spacing:.02em;font-weight:800;flex:1;white-space
 .lb img{max-width:100%;max-height:100%;transform-origin:0 0;user-select:none;-webkit-user-drag:none;will-change:transform}
 .lbx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:20px}
 .lbcap{position:absolute;left:0;right:0;bottom:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.85));color:#eaf6fa;font-size:14px;pointer-events:none}
-.oldph{margin:10px 0 12px;position:relative}.oldph img{display:block;width:100%;border-radius:12px;filter:sepia(.15)}.oldph figcaption{font-size:12px;color:var(--mut);margin-top:6px;display:flex;align-items:center;gap:8px}.oldy{background:var(--az);color:#001318;font-weight:700;font-size:12px;padding:2px 9px;border-radius:999px}
+.oldph{margin:10px 0 12px;position:relative}.oldph img{display:block;width:100%;border-radius:12px;filter:sepia(.15)}.oldph figcaption{font-size:12px;color:var(--mut);margin-top:6px;display:flex;align-items:center;gap:8px}.oldy{background:var(--peach);color:#6A3A1E;font-weight:700;font-size:12px;padding:2px 9px;border-radius:999px}
 .pp-d{white-space:pre-line;margin:0 0 10px;font-size:13px;line-height:1.45;color:var(--mut);max-height:9.5em;overflow:auto}
-.pp-go{display:inline-block;background:var(--sea);color:#001318;font-weight:600;font-size:13px;padding:6px 12px;border-radius:999px;text-decoration:none}.maplibregl-ctrl-attrib{font-size:10px}
+.pp-go{display:inline-block;background:var(--sea);color:var(--on);font-weight:600;font-size:13px;padding:6px 12px;border-radius:999px;text-decoration:none}.maplibregl-ctrl-attrib{font-size:10px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mut);margin:10px 0 14px}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
-.toast{position:fixed;left:12px;right:12px;bottom:16px;z-index:20;background:#00b4d8;color:#00141a;border-radius:16px;padding:14px 16px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.6);display:none}.toast.on{display:block}
+.toast{position:fixed;left:12px;right:12px;bottom:16px;z-index:20;background:var(--sea);color:var(--on);border-radius:16px;padding:14px 16px;font-weight:600;box-shadow:0 8px 30px rgba(51,69,78,.2);display:none}.toast.on{display:block}
 .gpsbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-4px 0 12px;color:var(--mut);font-size:14px}
 .cmp video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.gmb{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;background:#fff;color:#00141a;font-weight:600;text-decoration:none}
+.gmb{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;background:var(--peach);color:#5A2E14;font-weight:600;text-decoration:none}
 .stops li{display:flex;align-items:center;gap:8px}.stops li button{flex:1}
 .gmi{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--az);color:var(--az)}
-.note{background:light-dark(#0b2730,#3a2c06);border-radius:14px;padding:12px 14px;font-size:15px}
+.note{background:#FBE7D7;color:#5A2E14;border-radius:14px;padding:12px 14px;font-size:15px}
 </style>
 <section class="view" id="vTour"><div class="wrap tv">
 <div class="mapbox" id="tourMap"></div><div class="legend"></div>
@@ -167,7 +167,7 @@ header h1{font-size:20px;letter-spacing:.02em;font-weight:800;flex:1;white-space
 </div></section>
 
 <style>
-.dlg{position:fixed;inset:0;background:rgba(3,20,28,.72);display:none;align-items:flex-end;justify-content:center;z-index:9;padding:12px}
+.dlg{position:fixed;inset:0;background:rgba(51,69,78,.45);display:none;align-items:flex-end;justify-content:center;z-index:9;padding:12px}
 .dlg.on{display:flex}
 .box{background:var(--bg);color:var(--ink);border-radius:22px;padding:18px;width:100%;max-width:560px;max-height:94vh;overflow:auto;display:grid;gap:12px}
 .box h3{font-size:24px}
@@ -321,7 +321,7 @@ const tn=t=>{if(LANG==='it')return t.n;const x=X();if(x&&x.t[t.id])return x.t[t.
 const td=t=>{if(LANG==='it')return t.d;const x=X();if(x&&x.t[t.id])return x.t[t.id][1];return TEN[t.id]?TEN[t.id][1]:t.d};
 const SPK=()=>({it:'it-IT',en:'en-GB'}[LANG]||(X()&&X().speech)||'en-GB');
 const DEC=()=>LANG==='it'||LANG==='de'?',':'.';
-const CATS={chiese:['Chiese','#1ea7e1','Churches'],monumenti:['Monumenti','#f28c28','Monuments'],foto:['Punti foto','#2bb24c','Photo spots'],commerciali:['Attività storiche','#8e44ad','Historic shops'],palazzi:['Palazzi','#f5c400','Palaces']};
+const CATS={chiese:['Chiese','#7FB3C8','Churches'],monumenti:['Monumenti','#E8A97F','Monuments'],foto:['Punti foto','#97C4A2','Photo spots'],commerciali:['Attività storiche','#B9A3D0','Historic shops'],palazzi:['Palazzi','#E6C77F','Palaces']};
 const CATOF={foto:['spiaggia','tramonto','sauro','diaz','corte','canneto2'],commerciali:['farmacia','mercato'],palazzi:['vallebona','tafuri','episcopio','capitolo']};
 const cat=id=>{if(byId[id]&&byId[id].c)return 'chiese';for(const k in CATOF)if(CATOF[k].includes(id))return k;return 'monumenti'};
 const col=id=>CATS[cat(id)][1];
@@ -349,20 +349,20 @@ const islPath='M'+isl.map(([la,lo])=>px({la,lo}).map(v=>v.toFixed(1)).join(' '))
 const pB=px({la:40.0558,lo:17.9796}),pE=px({la:40.0559,lo:17.9806}),pC=px({la:40.05556,lo:17.98806});
 function map(ids,cur){
  const pts=ids.map(id=>px(byId[id]));
- const line=pts.length>1?`<polyline points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#4fd8f2" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 10"/>`:'';
- const dots=(ids.length?ids:P.map(p=>p.id)).map((id,k)=>{const [x,y]=px(byId[id]);const c=ids.length&&k<cur?'#9aa0a6':col(id);const tc='#00141a';return ids.length?`<g><circle cx="${x}" cy="${y}" r="13" fill="${c}" stroke="#000" stroke-width="2.5"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="13" font-weight="700" fill="${tc}" font-family="Inter,sans-serif">${k+1}</text></g>`:`<circle cx="${x}" cy="${y}" r="6" fill="${c}" stroke="#000" stroke-width="2"/>`}).join('');
+ const line=pts.length>1?`<polyline points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#4F8AA0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 10"/>`:'';
+ const dots=(ids.length?ids:P.map(p=>p.id)).map((id,k)=>{const [x,y]=px(byId[id]);const c=ids.length&&k<cur?'#C9C2B8':col(id);const tc='#1F3A45';return ids.length?`<g><circle cx="${x}" cy="${y}" r="13" fill="${c}" stroke="#fff" stroke-width="2.5"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="13" font-weight="700" fill="${tc}" font-family="Inter,sans-serif">${k+1}</text></g>`:`<circle cx="${x}" cy="${y}" r="6" fill="${c}" stroke="#fff" stroke-width="2"/>`}).join('');
  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mappa del centro storico di Gallipoli${ids.length?' con i point del percorso':''}">
-<defs><pattern id="wv" width="40" height="18" patternUnits="userSpaceOnUse"><path d="M0 9c5-5 10-5 15 0s10 5 15 0" fill="none" stroke="#00b4d8" stroke-opacity=".18" stroke-width="1.5"/></pattern></defs><rect width="${W}" height="${H}" style="fill:var(--sea2)"/><rect width="${W}" height="${H}" fill="url(#wv)"/>
-<path d="M${W} 0 L${pE[0]+4} 0 L${pE[0]-2} ${pE[1]-14} L${pE[0]} ${pE[1]+10} L${pE[0]+10} ${H} L${W} ${H}Z" style="fill:var(--land)"/><line x1="${pE[0]}" y1="${pE[1]}" x2="${pC[0]}" y2="${pC[1]}" stroke="#2c4650" stroke-width="7" stroke-linecap="round"/><text x="${(pE[0]+pC[0])/2}" y="${pE[1]+22}" text-anchor="middle" font-size="12" style="fill:var(--mut)" font-family="Inter,sans-serif">Corso Roma</text>
-<line x1="${pB[0]}" y1="${pB[1]}" x2="${pE[0]}" y2="${pE[1]}" stroke="#2c4650" stroke-width="9"/>
-<path d="${islPath}" style="fill:var(--land)" stroke="#00b4d8" stroke-width="4"/>
+<defs><pattern id="wv" width="40" height="18" patternUnits="userSpaceOnUse"><path d="M0 9c5-5 10-5 15 0s10 5 15 0" fill="none" stroke="#9CC6D6" stroke-opacity=".35" stroke-width="1.5"/></pattern></defs><rect width="${W}" height="${H}" style="fill:var(--sea2)"/><rect width="${W}" height="${H}" fill="url(#wv)"/>
+<path d="M${W} 0 L${pE[0]+4} 0 L${pE[0]-2} ${pE[1]-14} L${pE[0]} ${pE[1]+10} L${pE[0]+10} ${H} L${W} ${H}Z" style="fill:var(--land)"/><line x1="${pE[0]}" y1="${pE[1]}" x2="${pC[0]}" y2="${pC[1]}" stroke="#D9CDBB" stroke-width="7" stroke-linecap="round"/><text x="${(pE[0]+pC[0])/2}" y="${pE[1]+22}" text-anchor="middle" font-size="12" style="fill:var(--mut)" font-family="Inter,sans-serif">Corso Roma</text>
+<line x1="${pB[0]}" y1="${pB[1]}" x2="${pE[0]}" y2="${pE[1]}" stroke="#D9CDBB" stroke-width="9"/>
+<path d="${islPath}" style="fill:var(--land)" stroke="#9CC6D6" stroke-width="4"/>
 <text x="${W-14}" y="${H-14}" text-anchor="end" font-size="14" style="fill:var(--mut)" font-family="Inter,sans-serif">Borgo</text>
 <text x="18" y="28" font-size="14" style="fill:var(--mut)" font-family="Inter,sans-serif">Mar Ionio</text>
 ${line}${dots}</svg>`;
 }
 const LM=new Map();
-const pinEl=(n,c,cur,done,small)=>{const e=document.createElement('div');e.className='mk';const w=small?18:cur?36:28,h=Math.round(w*1.36),fill=done?'#9aa0a6':c;
- e.innerHTML=`<svg width="${w}" height="${h}" viewBox="0 0 28 38"><path d="M14 1C6.8 1 1 6.7 1 13.8 1 23.4 14 37 14 37s13-13.6 13-23.2C27 6.7 21.2 1 14 1z" fill="${fill}" stroke="${cur?'#fff':'rgba(0,0,0,.35)'}" stroke-width="${cur?2.5:1.2}"/>${small?'':`<text x="14" y="18.5" text-anchor="middle" font-family="Roboto,Inter,Arial,sans-serif" font-weight="700" font-size="12" fill="${fill==='#f5c400'?'#3a2e00':'#fff'}">${n}</text>`}</svg>`;return e};
+const pinEl=(n,c,cur,done,small)=>{const e=document.createElement('div');e.className='mk';const w=small?18:cur?36:28,h=Math.round(w*1.36),fill=done?'#C9C2B8':c;
+ e.innerHTML=`<svg width="${w}" height="${h}" viewBox="0 0 28 38"><path d="M14 1C6.8 1 1 6.7 1 13.8 1 23.4 14 37 14 37s13-13.6 13-23.2C27 6.7 21.2 1 14 1z" fill="${fill}" stroke="${cur?'#1F3A45':'#fff'}" stroke-width="${cur?2.5:1.2}"/>${small?'':`<text x="14" y="18.5" text-anchor="middle" font-family="Roboto,Inter,Arial,sans-serif" font-weight="700" font-size="12" fill="#1F3A45">${n}</text>`}</svg>`;return e};
 function legendHTML(ids){const used=new Set((ids.length?ids:P.map(p=>p.id)).map(cat));return Object.keys(CATS).filter(k=>used.has(k)).map(k=>`<span><i style="background:${CATS[k][1]}"></i>${tr(CATS[k][0],CATS[k][2])}</span>`).join('')}
 function mount(el,ids,cur){
  const lg=el.nextElementSibling&&el.nextElementSibling.classList.contains('legend')?el.nextElementSibling:null;if(lg)lg.innerHTML=legendHTML(ids);
@@ -381,7 +381,7 @@ function mount(el,ids,cur){
   m.mk.push(new maplibregl.Marker({element:e,anchor:'bottom'}).setLngLat(pts[k]).addTo(m.mp))});
  if(ids.length&&cur>=0)m.mk[cur].getElement().style.zIndex=5;
  const gj={type:'Feature',geometry:{type:'LineString',coordinates:ids.length>1?pts:[]}};
- m.ready.then(()=>{const src=m.mp.getSource('route');if(src)src.setData(gj);else{m.mp.addSource('route',{type:'geojson',data:gj});m.mp.addLayer({id:'route',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#1a73e8','line-width':5,'line-dasharray':[0.1,2]}})}});
+ m.ready.then(()=>{const src=m.mp.getSource('route');if(src)src.setData(gj);else{m.mp.addSource('route',{type:'geojson',data:gj});m.mp.addLayer({id:'route',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#4F8AA0','line-width':5,'line-dasharray':[0.1,2]}})}});
  setTimeout(()=>{m.mp.resize();const key=ids.join();if(ids.length&&cur>=0&&m.fitted===key)m.mp.easeTo({center:pts[cur],duration:500});else{const bb=pts.reduce((b,p)=>b.extend(p),new maplibregl.LngLatBounds(pts[0],pts[0]));m.mp.fitBounds(bb,{padding:45,maxZoom:17,duration:0});m.fitted=key}},60);
  if(me)drawMe();
 }
@@ -423,7 +423,7 @@ function renderTour(){
 <a class="gmb" href="${gm(p)}" target="_blank" rel="noopener">${PINSVG}${tr('Portami al point con Google Maps','Take me there with Google Maps')}</a>
 <span class="n" id="dst"></span>
 ${nx?`<span class="n">${tr('Prossima','Next')}: ${esc(nm(nx.id))}, ${tr('circa','about')} ${Math.max(1,Math.round(dist(p,nx)*1.35/75))} ${tr('min','min')} ${tr('a piedi','on foot')}</span>`:''}`;
- $('#stopList').innerHTML=ids.map((id,k)=>`<li class="${k<st.i?'done':k===st.i?'cur':''}"><button data-k="${k}"><span class="dot" style="background:${k<st.i?'#9aa0a6':col(id)};color:${k>=st.i&&cat(id)==='palazzi'?'#3a2e00':'#fff'}">${k+1}</span>${esc(nm(id))}${OLD.has(id)?`<span class="old">${tr('ieri/oggi','then/now')}</span>`:''}</button><a class="gmi" href="${gm(byId[id])}" target="_blank" rel="noopener" aria-label="Google Maps: ${esc(nm(id))}">${PINSVG}</a></li>`).join('');
+ $('#stopList').innerHTML=ids.map((id,k)=>`<li class="${k<st.i?'done':k===st.i?'cur':''}"><button data-k="${k}"><span class="dot" style="background:${k<st.i?'#C9C2B8':col(id)};color:#1F3A45">${k+1}</span>${esc(nm(id))}${OLD.has(id)?`<span class="old">${tr('ieri/oggi','then/now')}</span>`:''}</button><a class="gmi" href="${gm(byId[id])}" target="_blank" rel="noopener" aria-label="Google Maps: ${esc(nm(id))}">${PINSVG}</a></li>`).join('');
  $('#talk').onclick=()=>talk(nm(p.id)+'. '+ds(p.id));
  updDst();
  if($('#io'))$('#io').onclick=()=>openIO(p);
