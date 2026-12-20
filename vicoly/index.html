@@ -85,6 +85,11 @@ header h1{font-size:20px;letter-spacing:.02em;font-weight:800;flex:1;white-space
 .cta{background:var(--sun);color:var(--on);width:100%;font-size:18px;min-height:56px;margin-top:6px}
 </style>
 <div class="sec"><div class="wrap">
+<div class="exhome"><span class="exic" aria-hidden="true"><i></i></span><div><h3 data-i="exH">Modalità Esplora</h3>
+<p data-i="exP">Nessun percorso: cammina libero tra i vicoli. Quando arrivi a un point, la sua scheda si apre da sola.</p></div></div>
+<button class="cta" id="goExp" data-i="goExp">Inizia a esplorare</button>
+</div></div>
+<div class="sec"><div class="wrap">
 <h3 data-i="ready">Percorsi pronti</h3>
 <div class="tours" id="tourList"></div>
 </div></div>
@@ -166,6 +171,35 @@ header h1{font-size:20px;letter-spacing:.02em;font-weight:800;flex:1;white-space
 <div class="now" id="nowCard"></div>
 <ul class="stops" id="stopList"></ul>
 </div></section>
+
+<style>
+.exhome{display:flex;gap:14px;align-items:center;margin-bottom:8px}.exhome h3{margin-bottom:4px!important}.exhome p{margin:0;color:var(--mut)}
+.exic{flex:none;width:54px;height:54px;border-radius:50%;background:var(--sea2);display:grid;place-items:center;position:relative}
+.exic i{width:16px;height:16px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 8px rgba(26,115,232,.25)}
+.exv{padding:12px 0 0}
+.mapbox.lf.ex{height:calc(100svh - 270px);min-height:320px}
+.exbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;color:var(--mut);font-size:14px;margin:0 0 10px}
+.exbar b{color:var(--ink)}
+.exbar .go2{min-height:40px}
+.exnear{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.exnear button{width:100%;display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:500;text-align:start;border-radius:14px;padding:8px 12px}
+.exnear .dd{margin-inline-start:auto;color:var(--mut);font-size:14px;white-space:nowrap}
+.exnear i{flex:none;width:12px;height:12px;border-radius:50%}
+.exhint{color:var(--mut);font-size:13px;margin:10px 0 0}
+.mew{width:46px;height:46px;position:relative;display:grid;place-items:center;pointer-events:none}
+.mew .hd{position:absolute;inset:0;transition:transform .3s}.mew .hd[hidden]{display:none}
+.mew .me{position:relative}
+.ptc{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.ptd{white-space:pre-line;margin:0}
+.ptok{display:inline-flex;gap:8px;align-items:center;background:var(--peach);color:#4D3A07;font-weight:700;font-size:13px;padding:4px 12px;border-radius:99px;justify-self:start}
+</style>
+<section class="view" id="vExp"><div class="wrap exv">
+<div class="mapbox ex" id="expMap"></div><div class="legend"></div>
+<div class="exbar"><span id="expTxt"></span><button class="go2" id="expFollow" hidden data-i="expFollow">Centra su di me</button></div>
+<ul class="exnear" id="expNear"></ul>
+<p class="exhint" data-i="exHint">Tieni l'app aperta mentre cammini. Tocca un point sulla mappa per leggerlo anche da lontano.</p>
+</div></section>
+<div class="dlg" id="dlgPt" role="dialog" aria-modal="true" aria-labelledby="ptN"><div class="box" id="ptBox"></div></div>
 
 <style>
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center;z-index:9;padding:12px}
@@ -402,7 +436,7 @@ function mount(el,ids,cur){
  m.mk.forEach(x=>x.remove());m.mk=[];
  const list=ids.length?ids:homeIds(),pts=list.map(id=>[byId[id].lo,byId[id].la]);
  list.forEach((id,k)=>{const e=pinEl(k+1,col(id),ids.length&&k===cur,ids.length&&k<cur,!ids.length);e.title=nm(id);
-  e.addEventListener('click',ev=>{ev.stopPropagation();if(ids.length){st.i=k;stopTalk();renderTour()}else{new maplibregl.Popup({offset:20,closeButton:true,maxWidth:'280px',className:'pp'}).setLngLat(pts[k]).setHTML(popHTML(id)).addTo(m.mp)}});
+  e.addEventListener('click',ev=>{ev.stopPropagation();if(ids.length){st.i=k;stopTalk();renderTour()}else if(el.id==='expMap'){openPt(id,false)}else{new maplibregl.Popup({offset:20,closeButton:true,maxWidth:'280px',className:'pp'}).setLngLat(pts[k]).setHTML(popHTML(id)).addTo(m.mp)}});
   m.mk.push(new maplibregl.Marker({element:e,anchor:'bottom'}).setLngLat(pts[k]).addTo(m.mp))});
  if(ids.length&&cur>=0)m.mk[cur].getElement().style.zIndex=5;
  const gj={type:'Feature',geometry:{type:'LineString',coordinates:ids.length>1?pts:[]}};
@@ -423,7 +457,7 @@ const km=m=>(m/1000).toFixed(1).replace('.',DEC())+' km';
 
 /* navigazione */
 let stack=['vHome'];
-function show(v,title){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));if(title)$('#ttl').textContent=title;else $('#ttl').innerHTML='Vicoly <small>Gallipoli</small>';$('#back').style.display=v==='vHome'?'none':'block';window.scrollTo(0,0);stopTalk()}
+function show(v,title){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));if(title)$('#ttl').textContent=title;else $('#ttl').innerHTML='Vicoly <small>Gallipoli</small>';$('#back').style.display=v==='vHome'?'none':'block';window.scrollTo(0,0);stopTalk();if(v!=='vExp'){wake(false);$('#dlgPt').classList.remove('on');exOpen=null}}
 function go(v,t){stack.push([v,t]);show(v,t)}
 $('#back').onclick=()=>{stack.pop();const l=stack[stack.length-1];Array.isArray(l)?show(l[0],l[1]):show('vHome')};
 
@@ -454,28 +488,91 @@ ${nx?`<span class="n">${tr('Prossima','Next')}: ${esc(nm(nx.id))}, ${tr('circa',
  if($('#io'))$('#io').onclick=()=>openIO(p);
  $('#next').onclick=()=>{stopTalk();if(last){stack.pop();show('vHome');return}st.i++;renderTour();};
 }
-document.addEventListener('click',e=>{const b=e.target.closest('.legend .lf');if(!b)return;const k=b.dataset.cat;OFF.has(k)?OFF.delete(k):OFF.add(k);try{localStorage.setItem('gt_off',JSON.stringify([...OFF]))}catch(x){}mount($('#heroMap'),[],-1)});
+document.addEventListener('click',e=>{const b=e.target.closest('.legend .lf');if(!b)return;const k=b.dataset.cat;OFF.has(k)?OFF.delete(k):OFF.add(k);try{localStorage.setItem('gt_off',JSON.stringify([...OFF]))}catch(x){}mount($('#heroMap'),[],-1);if($('#vExp').classList.contains('on')){mount($('#expMap'),[],-1);expNear()}});
 $('#stopList').onclick=e=>{const b=e.target.closest('button[data-k]');if(b){st.i=+b.dataset.k;stopTalk();renderTour()}};
 
 /* posizione */
 let me=null,watch=null,near=new Set();
-function drawMe(){LM.forEach(m=>{if(!m.me){const e=document.createElement('div');e.className='me';m.me=new maplibregl.Marker({element:e}).setLngLat([me.lo,me.la]).addTo(m.mp)}else m.me.setLngLat([me.lo,me.la])})}
+const brg=(a,b)=>{const y=Math.sin(rad(b.lo-a.lo))*Math.cos(rad(b.la)),x=Math.cos(rad(a.la))*Math.sin(rad(b.la))-Math.sin(rad(a.la))*Math.cos(rad(b.la))*Math.cos(rad(b.lo-a.lo));return (Math.atan2(y,x)*180/Math.PI+360)%360};
+function drawMe(){LM.forEach(m=>{if(!m.me){const e=document.createElement('div');e.className='mew';e.innerHTML='<div class="hd" hidden><svg viewBox="0 0 46 46" width="46" height="46"><defs><linearGradient id="hdg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1a73e8" stop-opacity=".7"/><stop offset="1" stop-color="#1a73e8" stop-opacity="0"/></linearGradient></defs><path d="M23 23 L12 1 A23 23 0 0 1 34 1 Z" fill="url(#hdg)"/></svg></div><div class="me"></div>';m.me=new maplibregl.Marker({element:e}).setLngLat([me.lo,me.la]).addTo(m.mp)}else m.me.setLngLat([me.lo,me.la]);
+ const h=m.me.getElement().querySelector('.hd');if(me.hd==null)h.hidden=true;else{h.hidden=false;h.style.transform='rotate('+me.hd+'deg)'}})}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),5000)}
 function updDst(){const e=$('#dst');if(!e||!me||!st.tour||!st.tour.s.length)return;const d=Math.round(dist(me,byId[st.tour.s[st.i]]));e.textContent=d<=ARR()?tr('Sei arrivato','You have arrived'):tr('Sei a ','You are ')+(d>999?(d/1000).toFixed(1)+' km':d+' m')+tr(' da questo point',' from this point')}
+const gtxt=t=>{$('#gpsTxt').textContent=t;const x=$('#expTxt');if(x&&!me)x.textContent=t};
 function startGps(){
- if(!('geolocation' in navigator)){$('#gpsTxt').textContent=tr('Posizione non disponibile su questo telefono.','Location not available on this phone.');return}
+ if(!('geolocation' in navigator)){gtxt(tr('Posizione non disponibile su questo telefono.','Location not available on this phone.'));return}
  if(watch!==null)return;
- $('#gpsTxt').textContent=tr('Cerco la tua posizione…','Finding your location…');
+ gtxt(tr('Cerco la tua posizione…','Finding your location…'));
  watch=navigator.geolocation.watchPosition(pos=>{
-  me={la:pos.coords.latitude,lo:pos.coords.longitude,acc:pos.coords.accuracy||0};$('#gpsTxt').textContent=tr('Posizione attiva','Location on');$('#gpsBtn').style.display='none';
-  if(window.maplibregl)drawMe();updDst();
+  const pv=me;me={la:pos.coords.latitude,lo:pos.coords.longitude,acc:pos.coords.accuracy||0,hd:null};
+  const ch=pos.coords.heading;if(Number.isFinite(ch)&&(pos.coords.speed||0)>.4)me.hd=ch;else if(pv&&dist(pv,me)>4)me.hd=brg(pv,me);else if(pv)me.hd=pv.hd;$('#gpsTxt').textContent=tr('Posizione attiva','Location on');$('#gpsBtn').style.display='none';
+  if(window.maplibregl)drawMe();updDst();if($('#vExp').classList.contains('on'))expFix();
   if(st.tour&&st.tour.s.length){const ids=st.tour.s;for(let k=st.i;k<ids.length;k++){const id=ids[k];if(dist(me,byId[id])<=ARR()&&!near.has(id)){near.add(id);try{navigator.vibrate&&navigator.vibrate([200,80,200])}catch(e){}if(k!==st.i){st.i=k;renderTour()}toast(tr('Sei arrivato: ','You have arrived: ')+nm(id));if(auto){stopTalk();talk(nm(id)+'. '+ds(id))}break}}}
- },err=>{watch=null;$('#gpsTxt').textContent=err.code===1?tr('Hai negato il permesso: attivalo dalle impostazioni del browser.','Permission denied: turn it on in your browser settings.'):tr('Non riesco a trovare la posizione, riprova all\'aperto.','Cannot find your location, try again outdoors.')},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+ },err=>{watch=null;gtxt(err.code===1?tr('Hai negato il permesso: attivalo dalle impostazioni del browser.','Permission denied: turn it on in your browser settings.'):tr('Non riesco a trovare la posizione, riprova all\'aperto.','Cannot find your location, try again outdoors.'))},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
 }
 let auto=true;
 /* raggio di arrivo: 10 m; se il GPS è poco preciso si allarga fino a 20 m per non saltare il point */
 const ARR=()=>Math.min(20,Math.max(10,me&&me.acc?me.acc:10));
 $('#gpsBtn').onclick=startGps;
+
+/* modalità Esplora: cammini libero, la scheda del point si apre quando ci arrivi */
+/* raggio di arrivo 15 m; se il GPS è impreciso si allarga fino a 25 m. Oltre ±40 m di errore non apre nulla, per evitare aperture sbagliate */
+const EXR=()=>Math.min(25,Math.max(15,me&&me.acc?me.acc:15));
+const EXOUT=40;            /* per riaprire lo stesso point devi prima allontanarti di 40 m */
+const EXBAD=40;
+const ISL={la:40.0556,lo:17.9785};
+let exFollow=true,exLock=new Set(),exOpen=null,wl=null;
+let exSeen=new Set();try{(JSON.parse(localStorage.getItem('gt_seen')||'[]')).forEach(k=>exSeen.add(k))}catch(e){}
+const expM=()=>LM.get($('#expMap'));
+async function wake(on){try{if(on){if('wakeLock' in navigator&&!wl&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}else if(wl){await wl.release();wl=null}}catch(e){wl=null}}
+document.addEventListener('visibilitychange',()=>{if($('#vExp').classList.contains('on'))wake(true)});
+function openExp(){
+ go('vExp',tr('Esplora','Explore'));exFollow=true;$('#expFollow').hidden=true;
+ mount($('#expMap'),[],-1);const m=expM();
+ if(m&&!m.exHook){m.exHook=1;m.mp.on('dragstart',()=>{exFollow=false;$('#expFollow').hidden=false})}
+ startGps();wake(true);
+ if(me)setTimeout(expFix,150);else $('#expTxt').textContent=tr('Cerco la tua posizione…','Finding your location…');
+ expNear();
+}
+$('#goExp').onclick=openExp;
+$('#expFollow').onclick=()=>{exFollow=true;$('#expFollow').hidden=true;if(me&&expM())expM().mp.easeTo({center:[me.lo,me.la],zoom:Math.max(expM().mp.getZoom(),17.5),duration:600})};
+function expFix(){
+ const m=expM();if(!me)return;
+ const far=dist(me,ISL)>4000;
+ if(m&&exFollow&&!far)m.mp.easeTo({center:[me.lo,me.la],zoom:Math.max(m.mp.getZoom(),17.5),duration:700});
+ const acc=Math.round(me.acc||0);
+ $('#expTxt').innerHTML=far?esc(tr('Sei lontano dal centro storico: la mappa ti segue quando arrivi a Gallipoli.','You are far from the old town: the map follows you once you reach Gallipoli.')):me.acc>EXBAD?esc(tr('Segnale GPS debole','Weak GPS signal'))+' (±'+acc+' m)':'<b>'+esc(tr('Ti seguo','Following you'))+'</b> · '+esc(tr('precisione','accuracy'))+' ±'+acc+' m · '+exSeen.size+' '+esc(tr('point scoperti','points discovered'));
+ expNear();
+ const ids=homeIds();
+ ids.forEach(id=>{if(exLock.has(id)&&dist(me,byId[id])>EXOUT)exLock.delete(id)});
+ if(me.acc>EXBAD||exOpen)return;
+ let best=null,bd=1e9;for(const id of ids){const d=dist(me,byId[id]);if(d<bd){bd=d;best=id}}
+ if(best&&bd<=EXR()&&!exLock.has(best)){exLock.add(best);try{navigator.vibrate&&navigator.vibrate([200,80,200])}catch(e){}openPt(best,true)}
+}
+function expNear(){
+ const el=$('#expNear');if(!el)return;
+ if(!me){el.innerHTML='';return}
+ const L=homeIds().map(id=>[id,dist(me,byId[id])]).sort((a,b)=>a[1]-b[1]).slice(0,3);
+ el.innerHTML=L.map(([id,d])=>`<li><button data-pt="${id}"><i style="background:${col(id)}"></i>${esc(nm(id))}${exSeen.has(id)?' ✓':''}<span class="dd">${d>999?(d/1000).toFixed(1).replace('.',DEC())+' km':Math.round(d)+' m'}</span></button></li>`).join('');
+}
+$('#expNear').onclick=e=>{const b=e.target.closest('[data-pt]');if(b)openPt(b.dataset.pt,false)};
+function openPt(id,arrived){
+ const p=byId[id],c=CATS[cat(id)];exOpen=id;
+ if(arrived){exSeen.add(id);try{localStorage.setItem('gt_seen',JSON.stringify([...exSeen]))}catch(e){}}
+ const o=OLDP[id];
+ $('#ptBox').innerHTML=`${arrived?`<span class="ptok">📍 ${esc(tr('Sei arrivato','You have arrived'))}</span>`:''}<span class="ptc" style="color:${c[1]}">${esc(tr(c[0],c[2]))}</span><h3 id="ptN">${esc(nm(id))}</h3>${o?`<figure class="oldph"><img src="${o.src}" alt="${esc(tr('Foto storica: ','Historic photo: ')+nm(id))}" data-zoom><span class="zm">${tr('🔍 Tocca per ingrandire','🔍 Tap to enlarge')}</span><figcaption>${o.y?`<span class="oldy">${o.y}</span>`:''}${o.y?(LANG==='it'?'Com\'era nel {y}':tr('','How it looked in {y}')).replace('{y}',o.y):tr('Com\'era una volta','How it used to be')}</figcaption></figure>`:''}<p class="ptd">${esc(ds(id))}</p>
+<div class="acts"><button class="b1" id="ptTalk">${tr('Ascolta','Listen')}</button>${OLD.has(id)?`<button class="b2" id="ptIO">${tr('Ieri e oggi','Then and now')}</button>`:''}</div>
+<a class="gmb" href="${gm(p)}" target="_blank" rel="noopener">${PINSVG}${tr('Portami al point con Google Maps','Take me there with Google Maps')}</a>
+<button class="b3" id="ptX">${tr('Chiudi e continua a esplorare','Close and keep exploring')}</button>`;
+ const tb=$('#ptTalk');tb.onclick=()=>talk(nm(id)+'. '+ds(id),tb);
+ if($('#ptIO'))$('#ptIO').onclick=()=>{closePt();openIO(p)};
+ $('#ptX').onclick=closePt;
+ stopTalk();openDlg('dlgPt');$('#ptBox').scrollTop=0;
+ if(arrived&&auto)talk(nm(id)+'. '+ds(id),tb);
+ expNear();
+}
+function closePt(){$('#dlgPt').classList.remove('on');exOpen=null;stopTalk()}
+
 
 /* voce */
 let speaking=false;
@@ -485,8 +582,8 @@ function bestVoice(){const L=LANG;const vs=speechSynthesis.getVoices().filter(v=
  return vs.sort((a,b)=>sc(b)-sc(a))[0]}
 try{speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
 let talkRun=0;
-function talk(txt){
- const b=$('#talk');
+function talk(txt,bt){
+ const b=bt||$('#talk');
  if(!('speechSynthesis' in window)){b.textContent=tr('Audio non disponibile','Audio not available');return}
  if(speaking){stopTalk();return}
  try{
@@ -559,16 +656,16 @@ $('#fade').oninput=fade;
 
 /* dialoghi e pass */
 function openDlg(id){$('#'+id).classList.add('on')}
-document.querySelectorAll('.dlg').forEach(d=>d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]')){d.classList.remove('on');stopCam()}}));
+document.querySelectorAll('.dlg').forEach(d=>d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]')){d.classList.remove('on');stopCam();if(d.id==='dlgPt')closePt()}}));
 $('#passBtn').onclick=()=>{if(!st.pass)openDlg('dlgPass')};
 $('#doPass').onclick=()=>{st.pass=true;try{localStorage.setItem('gt_pass','1')}catch(e){}$('#dlgPass').classList.remove('on');renderTours()};
 $('#tourList').onclick=e=>{const b=e.target.closest('[data-t]');if(b)openTour(T.find(t=>t.id===b.dataset.t))};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.dlg.on').forEach(d=>d.classList.remove('on'))});
-const DI={"back": ["← Indietro", "← Back"], "h2": ["Perditi tra i vicoli, <span>scopri Gallipoli</span>", "Get lost in the alleys, <span>discover Gallipoli</span>"], "heroP": ["Scegli un percorso, segui i point sulla mappa e guarda com'era Gallipoli cento anni fa.", "Pick a tour, follow the points on the map and see what Gallipoli looked like a hundred years ago."], "demo": ["Versione di prova: posizioni da fonti pubbliche, alcune stimate. Da verificare sul posto.", "Test version: locations from public sources, some estimated. To be checked on site."], "ready": ["Percorsi pronti", "Ready-made tours"], "mk": ["Crea il tuo percorso", "Create your tour"], "mkP": ["Dicci quanto tempo hai e cosa ti interessa: scegliamo noi i point.", "Tell us how much time you have and what you like: we pick the points."], "goGen": ["Crea il tuo percorso", "Create your tour"], "q1": ["Quanto tempo hai?", "How much time do you have?"], "q2": ["Cosa ti interessa?", "What are you interested in?"], "q3": ["Che ritmo?", "What pace?"], "q4": ["Con chi sei?", "Who are you with?"], "doGen": ["Genera il percorso", "Generate the tour"], "gpsBtn": ["Attiva la mia posizione", "Turn on my location"], "ioT": ["Ieri e oggi", "Then and now"], "cmpPh": ["Inquadra lo scorcio e scegli la foto d'epoca", "Frame the view and choose the old photo"], "oggi": ["Oggi", "Today"], "ieri": ["Ieri", "Then"], "useP": ["Usa una foto", "Use a photo"], "oldP": ["Foto d'epoca", "Old photo"], "close": ["Chiudi", "Close"], "passP": ["Tutti i percorsi, il generatore su misura e i confronti Ieri/Oggi. Nell'app vera si acquista una volta sola.", "All tours, the custom tour generator and the Then/Now comparisons. In the real app it is a one-time purchase."], "passN": ["Prova: nessun pagamento, il pulsante sblocca tutto su questo telefono.", "Test: no payment, the button unlocks everything on this phone."], "doPass": ["Sblocca (prova gratuita)", "Unlock (free trial)"], "notNow": ["Non ora", "Not now"]};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.dlg.on').forEach(d=>d.classList.remove('on'));exOpen=null}});
+const DI={"exH": ["Modalità Esplora", "Explore mode"], "exP": ["Nessun percorso: cammina libero tra i vicoli. Quando arrivi a un point, la sua scheda si apre da sola.", "No set route: wander freely through the alleys. When you reach a point, its page opens by itself."], "goExp": ["Inizia a esplorare", "Start exploring"], "expFollow": ["Centra su di me", "Centre on me"], "exHint": ["Tieni l'app aperta mentre cammini. Tocca un point sulla mappa per leggerlo anche da lontano.", "Keep the app open while you walk. Tap a point on the map to read it from anywhere."], "back": ["← Indietro", "← Back"], "h2": ["Perditi tra i vicoli, <span>scopri Gallipoli</span>", "Get lost in the alleys, <span>discover Gallipoli</span>"], "heroP": ["Scegli un percorso, segui i point sulla mappa e guarda com'era Gallipoli cento anni fa.", "Pick a tour, follow the points on the map and see what Gallipoli looked like a hundred years ago."], "demo": ["Versione di prova: posizioni da fonti pubbliche, alcune stimate. Da verificare sul posto.", "Test version: locations from public sources, some estimated. To be checked on site."], "ready": ["Percorsi pronti", "Ready-made tours"], "mk": ["Crea il tuo percorso", "Create your tour"], "mkP": ["Dicci quanto tempo hai e cosa ti interessa: scegliamo noi i point.", "Tell us how much time you have and what you like: we pick the points."], "goGen": ["Crea il tuo percorso", "Create your tour"], "q1": ["Quanto tempo hai?", "How much time do you have?"], "q2": ["Cosa ti interessa?", "What are you interested in?"], "q3": ["Che ritmo?", "What pace?"], "q4": ["Con chi sei?", "Who are you with?"], "doGen": ["Genera il percorso", "Generate the tour"], "gpsBtn": ["Attiva la mia posizione", "Turn on my location"], "ioT": ["Ieri e oggi", "Then and now"], "cmpPh": ["Inquadra lo scorcio e scegli la foto d'epoca", "Frame the view and choose the old photo"], "oggi": ["Oggi", "Today"], "ieri": ["Ieri", "Then"], "useP": ["Usa una foto", "Use a photo"], "oldP": ["Foto d'epoca", "Old photo"], "close": ["Chiudi", "Close"], "passP": ["Tutti i percorsi, il generatore su misura e i confronti Ieri/Oggi. Nell'app vera si acquista una volta sola.", "All tours, the custom tour generator and the Then/Now comparisons. In the real app it is a one-time purchase."], "passN": ["Prova: nessun pagamento, il pulsante sblocca tutto su questo telefono.", "Test: no payment, the button unlocks everything on this phone."], "doPass": ["Sblocca (prova gratuita)", "Unlock (free trial)"], "notNow": ["Non ora", "Not now"]};
 function applyLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';document.querySelectorAll('[data-i]').forEach(e=>{const v=DI[e.dataset.i];if(v)e.innerHTML=LANG==='it'?v[0]:LANG==='en'?v[1]:((X()&&X().ui[e.dataset.i])||v[1])});
  $('#langBtn').textContent=LANG.toUpperCase();
  drawChips();renderTours();mount($('#heroMap'),[],-1);
- if($('#vTour').classList.contains('on')&&st.tour){$('#ttl').textContent=tn(st.tour);renderTour()}else if($('#vGen').classList.contains('on'))$('#ttl').textContent=tr('Il tuo percorso','Your tour');
+ if($('#vTour').classList.contains('on')&&st.tour){$('#ttl').textContent=tn(st.tour);renderTour()}else if($('#vGen').classList.contains('on'))$('#ttl').textContent=tr('Il tuo percorso','Your tour');else if($('#vExp').classList.contains('on')){$('#ttl').textContent=tr('Esplora','Explore');mount($('#expMap'),[],-1);if(me)expFix()}
  const g=$('#gpsTxt');if(g.textContent)g.textContent=me?tr('Posizione attiva','Location on'):'';}
 $('#langBtn').onclick=e=>{e.stopPropagation();const m=$('#langMenu');if(!m.hidden){m.hidden=true;return}
  m.innerHTML=LANGS.filter(l=>l[0]==='it'||l[0]==='en'||I18[l[0]]).map(l=>`<button data-l="${l[0]}" class="${l[0]===LANG?'on':''}" lang="${l[0]}"><b>${l[0].toUpperCase()}</b> ${l[1]}</button>`).join('');m.hidden=false};
