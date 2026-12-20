@@ -446,7 +446,7 @@ function mount(el,ids,cur){
  m.mk.forEach(x=>x.remove());m.mk=[];
  const list=ids.length?ids:homeIds(),pts=list.map(id=>[byId[id].lo,byId[id].la]);
  list.forEach((id,k)=>{const e=pinEl(k+1,col(id),ids.length&&k===cur,ids.length&&k<cur,!ids.length);e.title=nm(id);
-  e.addEventListener('click',ev=>{ev.stopPropagation();if(ids.length){st.i=k;stopTalk();renderTour()}else if(el.id==='expMap'){openPt(id,false)}else{new maplibregl.Popup({offset:20,closeButton:true,maxWidth:'280px',className:'pp'}).setLngLat(pts[k]).setHTML(popHTML(id)).addTo(m.mp)}});
+  e.addEventListener('click',ev=>{ev.stopPropagation();if(ids.length){st.i=k;stopTalk();renderTour()}else{openPt(id,false,el.id!=='expMap')}});
   m.mk.push(new maplibregl.Marker({element:e,anchor:'bottom'}).setLngLat(pts[k]).addTo(m.mp))});
  if(ids.length&&cur>=0)m.mk[cur].getElement().style.zIndex=5;
  const gj={type:'Feature',geometry:{type:'LineString',coordinates:ids.length>1?pts:[]}};
@@ -566,14 +566,14 @@ function expNear(){
  el.innerHTML=L.map(([id,d])=>`<li><button data-pt="${id}"><i style="background:${col(id)}"></i>${esc(nm(id))}${exSeen.has(id)?' ✓':''}<span class="dd">${d>999?(d/1000).toFixed(1).replace('.',DEC())+' km':Math.round(d)+' m'}</span></button></li>`).join('');
 }
 $('#expNear').onclick=e=>{const b=e.target.closest('[data-pt]');if(b)openPt(b.dataset.pt,false)};
-function openPt(id,arrived){
+function openPt(id,arrived,home){
  const p=byId[id],c=CATS[cat(id)];exOpen=id;
  if(arrived){exSeen.add(id);try{localStorage.setItem('gt_seen',JSON.stringify([...exSeen]))}catch(e){}}
  const o=OLDP[id];
  $('#ptBox').innerHTML=`${arrived?`<span class="ptok">📍 ${esc(tr('Sei arrivato','You have arrived'))}</span>`:''}<span class="ptc" style="color:${c[1]}">${esc(tr(c[0],c[2]))}</span><h3 id="ptN">${esc(nm(id))}</h3>${o?`<figure class="oldph"><img src="${o.src}" alt="${esc(tr('Foto storica: ','Historic photo: ')+nm(id))}" data-zoom><span class="zm">${tr('🔍 Tocca per ingrandire','🔍 Tap to enlarge')}</span><figcaption>${o.y?`<span class="oldy">${o.y}</span>`:''}${o.y?(LANG==='it'?'Com\'era nel {y}':tr('','How it looked in {y}')).replace('{y}',o.y):tr('Com\'era una volta','How it used to be')}</figcaption></figure>`:''}<p class="ptd">${esc(ds(id))}</p>
 <div class="acts"><button class="b1" id="ptTalk">${tr('Ascolta','Listen')}</button>${OLD.has(id)?`<button class="b2" id="ptIO">${tr('Ieri e oggi','Then and now')}</button>`:''}</div>
 ${p.ph?`<a class="gmb" href="${p.ph}" target="_blank" rel="noopener">📷 ${tr('Guarda le foto del murale','See photos of the mural')}</a>`:''}<a class="gmb" href="${gm(p)}" target="_blank" rel="noopener">${PINSVG}${tr('Portami al point con Google Maps','Take me there with Google Maps')}</a>
-<button class="b3" id="ptX">${tr('Chiudi e continua a esplorare','Close and keep exploring')}</button>`;
+<button class="b3" id="ptX">${home?tr('Chiudi','Close'):tr('Chiudi e continua a esplorare','Close and keep exploring')}</button>`;
  const tb=$('#ptTalk');tb.onclick=()=>talk(nm(id)+'. '+ds(id),tb);
  if($('#ptIO'))$('#ptIO').onclick=()=>{closePt();openIO(p)};
  $('#ptX').onclick=closePt;
