@@ -1,4 +1,4 @@
-const V='gt-v63',SHELL=['./','index.html','app.webmanifest','icon-192.png','old/ponte.jpg','i18n/de.js','i18n/zh.js','i18n/ja.js','i18n/ar.js','old/fontana.jpg','icon-512.png','avvio-1024.png','https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.js','https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.css'];
+const V='gt-v64',SHELL=['./','index.html','app.webmanifest','icon-192.png','old/ponte.jpg','i18n/de.js','i18n/zh.js','i18n/ja.js','i18n/ar.js','old/fontana.jpg','icon-512.png','avvio-icona.png','https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.js','https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.css'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('gt-')&&x!==V&&x!=='gt-tiles').map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

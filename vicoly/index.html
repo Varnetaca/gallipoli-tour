@@ -12,7 +12,7 @@ let TEMA='giorno';try{if(localStorage.getItem('gt_tema')==='notte')TEMA='notte'}
 document.documentElement.dataset.tema=TEMA;
 document.querySelector('meta[name=theme-color]').content=TEMA==='notte'?'#2B2F36':'#6C9FCC';
 </script>
-<link rel="preload" as="image" href="avvio-1024.png">
+<link rel="preload" as="image" href="avvio-icona.png">
 <link rel="manifest" href="app.webmanifest">
 <link rel="icon" href="icon-192.png?v=3">
 <link rel="apple-touch-icon" href="icon-192.png?v=3">
@@ -41,13 +41,15 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid va
 </head>
 <body>
 
-<!-- schermata di apertura: continua quella di Android (stessa immagine) fino a 2,5 secondi dal lancio; un tocco la salta -->
+<!-- schermata di apertura: riparte identica a quella di Android (icona 240px, stesso centro) e sotto fa comparire la scritta per 2,5 secondi; un tocco la salta -->
 <style>
 #splash{position:fixed;inset:0;z-index:9999;background:#2B2F36;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .45s}
 #splash[hidden]{display:none}#splash.via{opacity:0;pointer-events:none}
-#splash img{width:277px;height:277px;flex:none;display:block}
+#splash div{position:relative;flex:none;width:240px;height:240px}#splash img{width:240px;height:240px;display:block}
+#splash p{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin:28px 0 0;white-space:nowrap;font:500 30px/1.25 'Playfair Display',Georgia,serif;color:#FFF7EA;animation:spl .35s both}
+@keyframes spl{from{opacity:0}}
 </style>
-<div id="splash" lang="it" dir="ltr" hidden><img src="avvio-1024.png" alt="Perditi tra i Vicoly" width="277" height="277"></div>
+<div id="splash" lang="it" dir="ltr" hidden><div><img src="avvio-icona.png" alt="" width="240" height="240"><p>Perditi tra i Vicoly</p></div></div>
 <script>
 (()=>{const s=document.getElementById('splash');
 try{if(sessionStorage.getItem('gt_splash'))return;sessionStorage.setItem('gt_splash','1')}catch(e){}
@@ -55,7 +57,7 @@ const m=document.querySelector('meta[name=theme-color]');s.hidden=false;m.conten
 /* Android centra sull'intero schermo, la pagina sta tra barra di stato e barra di navigazione: compensa la differenza */
 try{const d=screen.height-innerHeight;if(matchMedia('(display-mode: standalone)').matches&&d>0&&d<130){const su=d>60?d-48:d;s.firstElementChild.style.transform='translateY('+Math.max(-24,Math.min(24,screen.height/2-su-innerHeight/2))+'px)'}}catch(e){}
 let f=0;const via=()=>{if(f)return;f=1;m.content=document.documentElement.dataset.tema==='notte'?'#2B2F36':'#6C9FCC';s.classList.add('via');setTimeout(()=>s.remove(),500)};
-s.onclick=via;setTimeout(via,Math.max(1300,2500-performance.now()))})();
+s.onclick=via;setTimeout(via,2500)})();
 </script>
 
 <style>
