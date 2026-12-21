@@ -45,13 +45,15 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid va
 <style>
 #splash{position:fixed;inset:0;z-index:9999;background:#2B2F36;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .45s}
 #splash[hidden]{display:none}#splash.via{opacity:0;pointer-events:none}
-#splash img{width:221px;height:221px;flex:none;display:block}
+#splash img{width:277px;height:277px;flex:none;display:block}
 </style>
-<div id="splash" lang="it" dir="ltr" hidden><img src="avvio-1024.png" alt="Perditi tra i Vicoly" width="221" height="221"></div>
+<div id="splash" lang="it" dir="ltr" hidden><img src="avvio-1024.png" alt="Perditi tra i Vicoly" width="277" height="277"></div>
 <script>
 (()=>{const s=document.getElementById('splash');
 try{if(sessionStorage.getItem('gt_splash'))return;sessionStorage.setItem('gt_splash','1')}catch(e){}
 const m=document.querySelector('meta[name=theme-color]');s.hidden=false;m.content='#2B2F36';
+/* Android centra sull'intero schermo, la pagina sta tra barra di stato e barra di navigazione: compensa la differenza */
+try{const d=screen.height-innerHeight;if(matchMedia('(display-mode: standalone)').matches&&d>0&&d<130){const su=d>60?d-48:d;s.firstElementChild.style.transform='translateY('+Math.max(-24,Math.min(24,screen.height/2-su-innerHeight/2))+'px)'}}catch(e){}
 let f=0;const via=()=>{if(f)return;f=1;m.content=document.documentElement.dataset.tema==='notte'?'#2B2F36':'#6C9FCC';s.classList.add('via');setTimeout(()=>s.remove(),500)};
 s.onclick=via;setTimeout(via,Math.max(1300,2500-performance.now()))})();
 </script>
