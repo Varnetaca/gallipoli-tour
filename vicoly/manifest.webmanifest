@@ -1,15 +1,15 @@
 {
   "id": "./",
   "name": "Vicoly Gallipoli",
-  "short_name": "Vicoly",
+  "short_name": "Vicoly Gallipoli",
   "description": "Tour a piedi autoguidati nel centro storico di Gallipoli.",
   "lang": "it",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#FFF9EF",
-  "theme_color": "#6C9FCC",
+  "background_color": "#2B2F36",
+  "theme_color": "#2B2F36",
   "icons": [
     {
       "src": "icon-192.png",
