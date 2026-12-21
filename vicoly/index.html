@@ -49,8 +49,10 @@ header h1{font-size:21px;letter-spacing:.01em;font-weight:600;flex:1;white-space
 .langm[hidden]{display:none}.langm button{background:transparent;color:var(--ink);border:0;text-align:start;padding:10px 12px;border-radius:10px;font-size:15px;display:flex;gap:10px;align-items:center}
 .langm button b{color:var(--az);min-width:26px;font-size:13px}.langm button.on{background:var(--sea2)}
 [dir=rtl] .langm{right:auto;left:12px}
-.pass[hidden]{display:none}
-@media (max-width:480px){header:has(.pass:not([hidden])) h1 small{display:none}}
+#menuBtn{flex:none;width:44px;padding:0;background:transparent;color:var(--hink);border:1.5px solid var(--hbtn);display:grid;place-items:center}
+#langBtn,#back{flex:none;white-space:nowrap}
+@media (max-width:480px){header .wrap{gap:8px;padding:0 12px}header h1{font-size:20px}#langBtn{padding:0 9px}
+#back{width:44px;padding:0;font-size:0}#back::before{content:"←";font-size:20px}[dir=rtl] #back::before{content:"→"}}
 #temaBtn{flex:none;background:transparent;padding:0;min-height:44px;width:56px;display:grid;place-items:center}
 #temaBtn .sw{width:56px;height:30px;border-radius:99px;border:1.5px solid var(--hbtn);position:relative;display:block}
 #temaBtn .kn{position:absolute;top:2px;left:2px;width:23px;height:23px;border-radius:50%;background:#FFF7EA;color:#B26A00;display:grid;place-items:center;transition:transform .2s}
@@ -59,15 +61,13 @@ header h1{font-size:21px;letter-spacing:.01em;font-weight:600;flex:1;white-space
 [data-tema=notte] #temaBtn .su{display:none}[data-tema=notte] #temaBtn .mo{display:block}
 #langBtn{background:transparent;color:var(--hink);border:1.5px solid var(--hbtn);padding:0 12px;font-size:14px;letter-spacing:.04em}
 #back{background:var(--sea2);color:var(--ink);display:none}
-.pass{background:var(--sun);color:var(--on);font-size:14px}
-.pass.ok{background:var(--sea2);color:var(--ink)}
 </style>
 <header><div class="wrap">
 <button id="back" aria-label="Indietro" data-i="back">← Indietro</button>
 <h1 id="ttl">Vicoly <small>Gallipoli</small></h1>
 <button class="lng" id="langBtn" aria-label="Lingua / Language">IT</button><div id="langMenu" class="langm" hidden></div>
-<button class="pass" id="passBtn">Sblocca tutto</button>
 <button id="temaBtn" type="button" role="switch" aria-checked="false" aria-label="Modalità notte"><span class="sw"><span class="kn"><svg class="su" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg><svg class="mo" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 14.5A9.5 9.5 0 0 1 9.5 3 9.5 9.5 0 1 0 21 14.5z"/></svg></span></span></button>
+<button id="menuBtn" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="topMenu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div id="topMenu" class="langm" hidden><button type="button" data-m="chi"></button><button type="button" data-m="mission"></button><button type="button" data-m="rep"></button></div>
 </div></header>
 
 <style>
@@ -128,15 +128,10 @@ header h1{font-size:21px;letter-spacing:.01em;font-weight:600;flex:1;white-space
 <div class="tours" id="infoList"></div>
 </div></details>
 </div>
-<div class="sec"><div class="wrap">
-<h3 data-i="repH">Segnala un problema</h3>
-<p style="margin:0 0 6px;color:var(--mut)" data-i="repP">Hai trovato un errore o vuoi suggerire un nuovo point? Scrivici.</p>
-<button class="b1 cta" id="goRep" style="background:transparent;color:var(--az);border:1.5px solid var(--az)" data-i="repBtn">Invia una segnalazione</button>
-</div></div>
 </section>
 
 <style>
-.gen{padding:22px 0}
+.gen{padding:22px 16px}
 .gen fieldset{border:0;padding:0;margin:0 0 20px}
 .gen legend{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:19px;margin-bottom:10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -153,7 +148,7 @@ header h1{font-size:21px;letter-spacing:.01em;font-weight:600;flex:1;white-space
 </div></section>
 
 <style>
-.tv{padding:16px 0}
+.tv{padding:16px}
 .tv .mapbox{margin-bottom:14px}
 .sum{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--mut);font-size:15px;margin-bottom:14px}
 .sum b{color:var(--ink);font-size:18px}
@@ -211,7 +206,7 @@ header h1{font-size:21px;letter-spacing:.01em;font-weight:600;flex:1;white-space
 .exhome{display:flex;gap:14px;align-items:center;margin-bottom:8px}.exhome h3{margin-bottom:4px!important}.exhome p{margin:0;color:var(--mut)}
 .exic{flex:none;width:54px;height:54px;border-radius:50%;background:var(--sea2);display:grid;place-items:center;position:relative}
 .exic i{width:16px;height:16px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 8px rgba(26,115,232,.25)}
-.exv{padding:12px 0 0}
+.exv{padding:12px 16px 0}
 .mapbox.lf.ex{height:calc(100svh - 270px);min-height:320px}
 .exbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;color:var(--mut);font-size:14px;margin:0 0 10px}
 .exbar b{color:var(--ink)}
@@ -285,14 +280,6 @@ input[type=range]{width:100%;height:44px;accent-color:var(--sun)}
 </div></div>
 <div class="toast" id="toast" role="status"></div>
 <div id="lb" class="lb" role="dialog" aria-modal="true" hidden><img id="lbImg" alt=""><div class="lbcap" id="lbCap"></div><button class="lbx" id="lbX" aria-label="Chiudi">✕</button></div>
-<div class="dlg" id="dlgPass" role="dialog" aria-modal="true" aria-labelledby="pT"><div class="box">
-<h3 id="pT">Gallipoli Pass</h3>
-<p style="margin:0" data-i="passP">Tutti i percorsi, il generatore su misura e i confronti Ieri/Oggi. Nell'app vera si acquista una volta sola.</p>
-<p class="note" style="margin:0" data-i="passN">Prova: nessun pagamento, il pulsante sblocca tutto su questo telefono.</p>
-<button class="b2" id="doPass" data-i="doPass">Sblocca (prova gratuita)</button>
-<button class="b3" data-close data-i="notNow">Non ora</button>
-</div></div>
-
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
 <script src="i18n/de.js"></script><script src="i18n/zh.js"></script><script src="i18n/ja.js"></script><script src="i18n/ar.js"></script>
 <script>
@@ -453,8 +440,7 @@ const OLD=new Set(['ponte','fontana','castello','cattedrale','purita','spiaggia'
 const byId=Object.fromEntries(P.map(p=>[p.id,p]));
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const st={pass:false,tour:null,i:0};
-try{st.pass=localStorage.getItem('gt_pass')==='1'}catch(e){}
+const st={tour:null,i:0};
 
 /* distanze */
 const R=6371000,rad=x=>x*Math.PI/180;
@@ -516,8 +502,8 @@ function mount(el,ids,cur){
 
 /* home */
 function renderTours(){
- $('#tourList').innerHTML=T.map(t=>{const lock=!t.free&&!st.pass;return `<button class="tour" data-t="${t.id}"><span class="tag ${lock?'':'free'}">${lock?tr('Con il Pass','With the Pass'):'Free tour'}</span><b>${esc(tn(t))}</b><span>${esc(td(t))}</span><span class="m">${fmt(t.min)} · ${t.todo?tr('point da rilevare','points to be surveyed'):t.s.length+tr(' point · ',' points · ')+km(routeLen(t.s))}</span></button>`}).join('');
- const b=$('#passBtn');b.textContent=tr('Sblocca tutto','Unlock all');b.hidden=st.pass;
+ $('#tourList').innerHTML=T.map(t=>{return `<button class="tour" data-t="${t.id}"><span class="tag free">Free tour</span><b>${esc(tn(t))}</b><span>${esc(td(t))}</span><span class="m">${fmt(t.min)} · ${t.todo?tr('point da rilevare','points to be surveyed'):t.s.length+tr(' point · ',' points · ')+km(routeLen(t.s))}</span></button>`}).join('');
+
 }
 const fmt=m=>m<60?m+' '+tr('min','min'):m%60===0?m/60+(m===60?tr(' ora',' hour'):tr(' ore',' hours')):m%30===0?String(m/60).replace('.',DEC())+tr(' ore',' hours'):Math.floor(m/60)+' h '+m%60+' min';
 const km=m=>(m/1000).toFixed(1).replace('.',DEC())+' km';
@@ -530,7 +516,6 @@ $('#back').onclick=()=>{stack.pop();const l=stack[stack.length-1];Array.isArray(
 
 /* tour */
 function openTour(t){
- if(!t.free&&!st.pass){openDlg('dlgPass');return}
  st.tour=t;st.i=0;near=new Set();go('vTour',tn(t));renderTour();startGps();
 }
 const PINSVG='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>';
@@ -671,7 +656,7 @@ const sel={time:'120',int:new Set(['storia','foto']),pace:'medio',who:'coppia'};
 function drawChips(){const G=GD();document.querySelectorAll('#vGen .chips').forEach(c=>{const k=c.dataset.k;c.innerHTML=G[k].map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="false">${l}</button>`).join('');c.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(k==='int'){sel.int.has(b.dataset.v)?sel.int.delete(b.dataset.v):sel.int.add(b.dataset.v)}else sel[k]=b.dataset.v;syncChips()}});syncChips()}
 function syncChips(){document.querySelectorAll('#vGen .chips').forEach(c=>{const k=c.dataset.k;c.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',k==='int'?sel.int.has(b.dataset.v):sel[k]===b.dataset.v))})}
 drawChips();
-$('#goGen').onclick=()=>{if(!st.pass){openDlg('dlgPass');return}go('vGen',tr('Il tuo tour','Your tour'))};
+$('#goGen').onclick=()=>{go('vGen',tr('Il tuo tour','Your tour'))};
 $('#doGen').onclick=()=>{
  if(!sel.int.size){$('#genMsg').textContent=tr('Scegli almeno un interesse.','Choose at least one interest.');return}
  const budget=+sel.time,stopMin={lento:14,medio:10,veloce:7}[sel.pace]+(sel.who==='famiglia'?3:0),speed={lento:55,medio:70,veloce:85}[sel.pace]*(sel.who==='famiglia'?.85:1);
@@ -726,8 +711,6 @@ $('#fade').oninput=fade;
 /* dialoghi e pass */
 function openDlg(id){$('#'+id).classList.add('on')}
 document.querySelectorAll('.dlg').forEach(d=>d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]')){d.classList.remove('on');stopCam();if(d.id==='dlgPt')closePt()}}));
-$('#passBtn').onclick=()=>{if(!st.pass)openDlg('dlgPass')};
-$('#doPass').onclick=()=>{st.pass=true;try{localStorage.setItem('gt_pass','1')}catch(e){}$('#dlgPass').classList.remove('on');renderTours()};
 $('#tourList').onclick=e=>{const b=e.target.closest('[data-t]');if(b)openTour(T.find(t=>t.id===b.dataset.t))};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.dlg.on').forEach(d=>d.classList.remove('on'));exOpen=null}});
 const DI={"infH":["Pillole di storia","Bites of history"], "repH": ["Segnala un problema", "Report a problem"], "repP": ["Hai trovato un errore o vuoi suggerire un nuovo point? Scrivici.", "Found a mistake or want to suggest a new point? Let us know."], "repBtn": ["Invia una segnalazione", "Send a report"], "repName": ["Nome", "Name"], "repType": ["Tipo di segnalazione", "Type of report"], "repPt": ["Point", "Point"], "repOpt": ["(facoltativo)", "(optional)"], "repDesc": ["Descrizione", "Description"], "repSend": ["Invia", "Send"], "repCancel": ["Annulla", "Cancel"], "exH": ["Modalità Esplora", "Explore mode"], "exP": ["Nessun percorso: cammina libero tra i vicoli. Quando arrivi a un point, la sua scheda si apre da sola.", "No set route: wander freely through the alleys. When you reach a point, its page opens by itself."], "goExp": ["Inizia a esplorare", "Start exploring"], "expFollow": ["Centra su di me", "Centre on me"], "exHint": ["Tieni l'app aperta mentre cammini. Tocca un point sulla mappa per leggerlo anche da lontano.", "Keep the app open while you walk. Tap a point on the map to read it from anywhere."], "back": ["← Indietro", "← Back"], "h2": ["Perditi tra i vicoli, <span>scopri Gallipoli</span>", "Get lost in the alleys, <span>discover Gallipoli</span>"], "heroP": ["Scegli un percorso, segui i point sulla mappa e guarda com'era Gallipoli cento anni fa.", "Pick a tour, follow the points on the map and see what Gallipoli looked like a hundred years ago."], "demo": ["Versione di prova: posizioni da fonti pubbliche, alcune stimate. Da verificare sul posto.", "Test version: locations from public sources, some estimated. To be checked on site."], "ready": ["Tour pronti", "Ready-made tours"], "mk": ["Crea il tuo tour", "Create your tour"], "mkP": ["Dicci quanto tempo hai e cosa ti interessa: scegliamo noi i point.", "Tell us how much time you have and what you like: we pick the points."], "goGen": ["Crea il tuo tour", "Create your tour"], "q1": ["Quanto tempo hai?", "How much time do you have?"], "q2": ["Cosa ti interessa?", "What are you interested in?"], "q3": ["Che ritmo?", "What pace?"], "q4": ["Con chi sei?", "Who are you with?"], "doGen": ["Genera il percorso", "Generate the tour"], "gpsBtn": ["Attiva la mia posizione", "Turn on my location"], "ioT": ["Ieri e oggi", "Then and now"], "cmpPh": ["Inquadra lo scorcio e scegli la foto d'epoca", "Frame the view and choose the old photo"], "oggi": ["Oggi", "Today"], "ieri": ["Ieri", "Then"], "useP": ["Usa una foto", "Use a photo"], "oldP": ["Foto d'epoca", "Old photo"], "close": ["Chiudi", "Close"], "passP": ["Tutti i percorsi, il generatore su misura e i confronti Ieri/Oggi. Nell'app vera si acquista una volta sola.", "All tours, the custom tour generator and the Then/Now comparisons. In the real app it is a one-time purchase."], "passN": ["Prova: nessun pagamento, il pulsante sblocca tutto su questo telefono.", "Test: no payment, the button unlocks everything on this phone."], "doPass": ["Sblocca (prova gratuita)", "Unlock (free trial)"], "notNow": ["Non ora", "Not now"]};
@@ -740,7 +723,7 @@ function drawTema(){const n=TEMA==='notte';document.documentElement.dataset.tema
  const b=$('#temaBtn');b.setAttribute('aria-checked',n);b.setAttribute('aria-label',tr('Modalità notte','Night mode'));
  LM.forEach(m=>{try{if(m.mp.getLayer('route'))m.mp.setPaintProperty('route','line-color',routeCol())}catch(e){}})}
 $('#temaBtn').onclick=()=>{TEMA=TEMA==='notte'?'giorno':'notte';try{localStorage.setItem('gt_tema',TEMA)}catch(e){}drawTema()};
-$('#langBtn').onclick=e=>{e.stopPropagation();const m=$('#langMenu');if(!m.hidden){m.hidden=true;return}
+$('#langBtn').onclick=e=>{e.stopPropagation();topM(false);const m=$('#langMenu');if(!m.hidden){m.hidden=true;return}
  m.innerHTML=LANGS.filter(l=>l[0]==='it'||l[0]==='en'||I18[l[0]]).map(l=>`<button data-l="${l[0]}" class="${l[0]===LANG?'on':''}" lang="${l[0]}"><b>${l[0].toUpperCase()}</b> ${l[1]}</button>`).join('');m.hidden=false};
 $('#langMenu').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;$('#langMenu').hidden=true;stopTalk();LANG=b.dataset.l;try{localStorage.setItem('gt_lang',LANG)}catch(e){}applyLang()};
 document.addEventListener('click',e=>{const m=$('#langMenu');if(m&&!m.hidden&&!e.target.closest('#langMenu'))m.hidden=true});
@@ -754,7 +737,11 @@ function openRep(pid){
  try{const u=JSON.parse(localStorage.getItem('gt_rep')||'{}');if(u.n&&!$('#rName').value)$('#rName').value=u.n;if(u.m&&!$('#rMail').value)$('#rMail').value=u.m}catch(e){}
  openDlg('dlgRep');$('#dlgRep .box').scrollTop=0;
 }
-$('#goRep').onclick=()=>openRep('');
+const topM=o=>{$('#topMenu').hidden=!o;$('#menuBtn').setAttribute('aria-expanded',o)};
+$('#menuBtn').onclick=e=>{e.stopPropagation();$('#langMenu').hidden=true;topM($('#topMenu').hidden)};
+$('#topMenu').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;topM(false);b.dataset.m==='rep'?openRep(''):openInfo(b.dataset.m)};
+document.addEventListener('click',e=>{if(!e.target.closest('#topMenu'))topM(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')topM(false)});
 $('#repF').onsubmit=async ev=>{
  ev.preventDefault();
  const n=$('#rName').value.trim(),m=$('#rMail').value.trim(),t=$('#rType').value,pid=$('#rPt').value,d=$('#rDesc').value.trim();
@@ -773,11 +760,11 @@ $('#repF').onsubmit=async ev=>{
  location.href='mailto:'+REP_TO+'?subject='+encodeURIComponent(data._subject)+'&body='+encodeURIComponent(body);
 };
 
-const INFO={"storia": {"ic": "🏛️", "it": ["Breve storia di Gallipoli", "Gallipoli è abitata da migliaia di anni: a Torre Sabea, poco a nord della città, sono stati trovati i resti di un villaggio neolitico di circa 9.000 anni fa.\n\nIn epoca messapica era uno scalo sul mare. Nel IV secolo a.C. diventò un approdo dei Greci di Taranto, che la chiamarono Kallipolis. Nel 260 a.C. il Salento passò ai Romani e la città diventò un municipio romano.\n\nDopo la caduta di Roma arrivarono Goti e Bizantini, poi gli Arabi, che la tennero dal 915 al 945, e nel 1059 i Normanni.\n\nGallipoli fu l'ultima città a resistere per gli Svevi contro Carlo I d'Angiò: dopo un lungo assedio, nell'aprile del 1269 fu saccheggiata e rasa al suolo. Nel 1484 la conquistò la flotta veneziana dopo otto ore di combattimenti, ma poco dopo tornò agli Aragonesi.\n\nIl Settecento fu il suo secolo d'oro: Gallipoli era il principale porto del Mediterraneo per l'olio lampante, usato per illuminare le città d'Europa. Da questa ricchezza nascono i frantoi ipogei e i palazzi nobiliari dell'isola. A fine Ottocento il petrolio e l'elettricità misero in crisi il commercio dell'olio.\n\nDagli anni Sessanta del Novecento la città è rinata con il turismo, fino a diventare una delle mete più conosciute del Salento."], "en": ["A short history of Gallipoli", "People have lived in Gallipoli for thousands of years: at Torre Sabea, just north of the town, archaeologists found a Neolithic village about 9,000 years old.\n\nIn Messapian times it was a small harbour. In the 4th century BC it became a landing place for the Greeks of Taranto, who called it Kallipolis. In 260 BC Salento passed to Rome and the town became a Roman municipium.\n\nAfter the fall of Rome came the Goths and the Byzantines, then the Arabs, who held it from 915 to 945, and in 1059 the Normans.\n\nGallipoli was the last town to hold out for the Swabians against Charles I of Anjou: after a long siege, in April 1269 it was sacked and razed to the ground. In 1484 the Venetian fleet took it after eight hours of fighting, but it soon returned to the Aragonese.\n\nThe 18th century was its golden age: Gallipoli was the main Mediterranean port for lamp oil, used to light the cities of Europe. The underground olive mills and the noble palaces of the island were built on this wealth. In the late 19th century, oil lamps gave way to petroleum and electricity, and the trade declined.\n\nSince the 1960s the town has been reborn through tourism, becoming one of the best-known places in Salento."]}, "nome": {"ic": "📜", "it": ["L'origine del nome", "Il nome Gallipoli viene dal greco Kallípolis, che significa «bella città».\n\nLo scrittore romano Plinio il Vecchio la chiama «Graia Kallipolis», cioè la Gallipoli dei Greci di Taranto: la città era infatti una colonia o un approdo dei Tarantini, nato probabilmente nella prima metà del IV secolo a.C.\n\nIl nome più antico, quello dei Messapi, potrebbe essere stato «Anxa», di significato incerto, forse «isola alta». Compare però solo in una frase di Plinio, e secondo molti studiosi è il frutto di un errore di chi ha ricopiato il testo.\n\nPer la sua bellezza, ancora oggi Gallipoli è chiamata anche «la Perla dello Ionio»."], "en": ["Where the name comes from", "The name Gallipoli comes from the Greek Kallípolis, meaning “beautiful city”.\n\nThe Roman writer Pliny the Elder calls it “Graia Kallipolis”, the Gallipoli of the Greeks of Taranto: the town was a colony or landing place of Taranto, probably founded in the first half of the 4th century BC.\n\nThe older Messapian name may have been “Anxa”, of uncertain meaning, perhaps “high island”. It appears only in one sentence by Pliny, though, and many scholars think it is a copying mistake.\n\nFor its beauty, Gallipoli is still known today as “the Pearl of the Ionian Sea”."]}, "stemma": {"ic": "🐓", "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Gallipoli-Stemma.svg/500px-Gallipoli-Stemma.svg.png", "cr": "MostEpic, CC BY-SA 4.0, Wikimedia Commons", "crl": "https://commons.wikimedia.org/wiki/File:Gallipoli-Stemma.svg", "it": ["Lo stemma della città", "Lo stemma di Gallipoli raffigura un gallo con la corona, che tiene tra le zampe un cartiglio con il motto latino «Fideliter excubat», cioè «Veglia fedelmente».\n\nIl gallo è simbolo di fedeltà, di vigilanza e di prontezza a difendersi: il compito di una città-fortezza circondata dal mare.\n\nL'origine dello stemma è incerta: probabilmente risale all'epoca aragonese, tra il XV e il XVI secolo. In un atlante stampato a Colonia nel 1572 compare un motto diverso, «Nec animus fato minor», «il coraggio non è inferiore al destino», forse un ricordo degli assedi del 1269 e del 1484. Nel Settecento il gallo appare già d'oro, con il motto di oggi.\n\nSul gonfalone della città lo stemma sta su uno scudo azzurro, sotto una corona a cinque torri, tra un ramo di alloro e uno di quercia."], "en": ["The town's coat of arms", "Gallipoli's coat of arms shows a crowned rooster holding a scroll with the Latin motto “Fideliter excubat”, “It keeps faithful watch”.\n\nThe rooster stands for loyalty, vigilance and readiness to defend: the job of a fortress town surrounded by the sea.\n\nIts origin is uncertain, probably the Aragonese period, between the 15th and 16th centuries. An atlas printed in Cologne in 1572 shows a different motto, “Nec animus fato minor”, “courage is no smaller than fate”, perhaps a memory of the sieges of 1269 and 1484. By the 18th century the rooster was already golden, with today's motto.\n\nOn the town banner the arms sit on a blue shield, under a crown with five towers, between a laurel branch and an oak branch."]}};
+const INFO={"chi":{"pg": 1, "it": ["Chi siamo", "Vicoly nasce a Gallipoli, da chi ci vive e ne ama i vicoli, le corti e il mare.\n\nÈ una guida da tenere in tasca per girare il centro storico a piedi, con i propri tempi: una mappa con i point, i tour già pronti o su misura, le storie da leggere o ascoltare e le foto d'epoca da confrontare con la città di oggi.\n\nÈ un progetto che cresce un point alla volta, anche grazie alle segnalazioni di chi lo usa. Per scriverci: vicolyapp@gmail.com"], "en": ["About us", "Vicoly was born in Gallipoli, made by people who live here and love its alleys, courtyards and sea.\n\nIt is a pocket guide for walking around the old town at your own pace: a map with the points, ready-made or custom tours, stories to read or listen to, and old photos to compare with the city of today.\n\nThe project grows one point at a time, also thanks to reports from the people who use it. Write to us: vicolyapp@gmail.com"]},"mission":{"pg": 1, "it": ["Mission", "Vogliamo far scoprire la Gallipoli che si perde chi va di fretta: non solo il mare e i monumenti più noti, ma anche le corti, i palazzi, i bastioni e le botteghe storiche.\n\nCrediamo che una città si conosca camminando. Per questo Vicoly accompagna senza imporre un percorso: puoi seguire un tour, crearne uno tuo o perderti tra i vicoli e lasciare che siano i luoghi a raccontarsi.\n\nVogliamo tenere viva la memoria della città, con le sue storie e le sue immagini di una volta, e renderla accessibile a tutti in più lingue.\n\nSi parte da Gallipoli. Domani, altri vicoli e altre città."], "en": ["Mission", "We want to show you the Gallipoli that people in a hurry miss: not only the sea and the best-known monuments, but also the courtyards, palaces, bastions and historic shops.\n\nWe believe you get to know a city by walking. That is why Vicoly guides you without imposing a route: follow a tour, create your own, or get lost in the alleys and let the places tell their stories.\n\nWe want to keep the city's memory alive, with its stories and its images of the past, and open it to everyone in several languages.\n\nWe start from Gallipoli. Tomorrow, other alleys and other cities."]},"storia": {"ic": "🏛️", "it": ["Breve storia di Gallipoli", "Gallipoli è abitata da migliaia di anni: a Torre Sabea, poco a nord della città, sono stati trovati i resti di un villaggio neolitico di circa 9.000 anni fa.\n\nIn epoca messapica era uno scalo sul mare. Nel IV secolo a.C. diventò un approdo dei Greci di Taranto, che la chiamarono Kallipolis. Nel 260 a.C. il Salento passò ai Romani e la città diventò un municipio romano.\n\nDopo la caduta di Roma arrivarono Goti e Bizantini, poi gli Arabi, che la tennero dal 915 al 945, e nel 1059 i Normanni.\n\nGallipoli fu l'ultima città a resistere per gli Svevi contro Carlo I d'Angiò: dopo un lungo assedio, nell'aprile del 1269 fu saccheggiata e rasa al suolo. Nel 1484 la conquistò la flotta veneziana dopo otto ore di combattimenti, ma poco dopo tornò agli Aragonesi.\n\nIl Settecento fu il suo secolo d'oro: Gallipoli era il principale porto del Mediterraneo per l'olio lampante, usato per illuminare le città d'Europa. Da questa ricchezza nascono i frantoi ipogei e i palazzi nobiliari dell'isola. A fine Ottocento il petrolio e l'elettricità misero in crisi il commercio dell'olio.\n\nDagli anni Sessanta del Novecento la città è rinata con il turismo, fino a diventare una delle mete più conosciute del Salento."], "en": ["A short history of Gallipoli", "People have lived in Gallipoli for thousands of years: at Torre Sabea, just north of the town, archaeologists found a Neolithic village about 9,000 years old.\n\nIn Messapian times it was a small harbour. In the 4th century BC it became a landing place for the Greeks of Taranto, who called it Kallipolis. In 260 BC Salento passed to Rome and the town became a Roman municipium.\n\nAfter the fall of Rome came the Goths and the Byzantines, then the Arabs, who held it from 915 to 945, and in 1059 the Normans.\n\nGallipoli was the last town to hold out for the Swabians against Charles I of Anjou: after a long siege, in April 1269 it was sacked and razed to the ground. In 1484 the Venetian fleet took it after eight hours of fighting, but it soon returned to the Aragonese.\n\nThe 18th century was its golden age: Gallipoli was the main Mediterranean port for lamp oil, used to light the cities of Europe. The underground olive mills and the noble palaces of the island were built on this wealth. In the late 19th century, oil lamps gave way to petroleum and electricity, and the trade declined.\n\nSince the 1960s the town has been reborn through tourism, becoming one of the best-known places in Salento."]}, "nome": {"ic": "📜", "it": ["L'origine del nome", "Il nome Gallipoli viene dal greco Kallípolis, che significa «bella città».\n\nLo scrittore romano Plinio il Vecchio la chiama «Graia Kallipolis», cioè la Gallipoli dei Greci di Taranto: la città era infatti una colonia o un approdo dei Tarantini, nato probabilmente nella prima metà del IV secolo a.C.\n\nIl nome più antico, quello dei Messapi, potrebbe essere stato «Anxa», di significato incerto, forse «isola alta». Compare però solo in una frase di Plinio, e secondo molti studiosi è il frutto di un errore di chi ha ricopiato il testo.\n\nPer la sua bellezza, ancora oggi Gallipoli è chiamata anche «la Perla dello Ionio»."], "en": ["Where the name comes from", "The name Gallipoli comes from the Greek Kallípolis, meaning “beautiful city”.\n\nThe Roman writer Pliny the Elder calls it “Graia Kallipolis”, the Gallipoli of the Greeks of Taranto: the town was a colony or landing place of Taranto, probably founded in the first half of the 4th century BC.\n\nThe older Messapian name may have been “Anxa”, of uncertain meaning, perhaps “high island”. It appears only in one sentence by Pliny, though, and many scholars think it is a copying mistake.\n\nFor its beauty, Gallipoli is still known today as “the Pearl of the Ionian Sea”."]}, "stemma": {"ic": "🐓", "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Gallipoli-Stemma.svg/500px-Gallipoli-Stemma.svg.png", "cr": "MostEpic, CC BY-SA 4.0, Wikimedia Commons", "crl": "https://commons.wikimedia.org/wiki/File:Gallipoli-Stemma.svg", "it": ["Lo stemma della città", "Lo stemma di Gallipoli raffigura un gallo con la corona, che tiene tra le zampe un cartiglio con il motto latino «Fideliter excubat», cioè «Veglia fedelmente».\n\nIl gallo è simbolo di fedeltà, di vigilanza e di prontezza a difendersi: il compito di una città-fortezza circondata dal mare.\n\nL'origine dello stemma è incerta: probabilmente risale all'epoca aragonese, tra il XV e il XVI secolo. In un atlante stampato a Colonia nel 1572 compare un motto diverso, «Nec animus fato minor», «il coraggio non è inferiore al destino», forse un ricordo degli assedi del 1269 e del 1484. Nel Settecento il gallo appare già d'oro, con il motto di oggi.\n\nSul gonfalone della città lo stemma sta su uno scudo azzurro, sotto una corona a cinque torri, tra un ramo di alloro e uno di quercia."], "en": ["The town's coat of arms", "Gallipoli's coat of arms shows a crowned rooster holding a scroll with the Latin motto “Fideliter excubat”, “It keeps faithful watch”.\n\nThe rooster stands for loyalty, vigilance and readiness to defend: the job of a fortress town surrounded by the sea.\n\nIts origin is uncertain, probably the Aragonese period, between the 15th and 16th centuries. An atlas printed in Cologne in 1572 shows a different motto, “Nec animus fato minor”, “courage is no smaller than fate”, perhaps a memory of the sieges of 1269 and 1484. By the 18th century the rooster was already golden, with today's motto.\n\nOn the town banner the arms sit on a blue shield, under a crown with five towers, between a laurel branch and an oak branch."]}};
 const infT=k=>{const x=X();if(LANG==='it')return INFO[k].it;if(LANG!=='en'&&x&&x.info&&x.info[k])return x.info[k];return INFO[k].en};
-function renderInfo(){$('#infoList').innerHTML=Object.keys(INFO).map(k=>`<button class="tour" data-inf="${k}"><b>${INFO[k].ic} ${esc(infT(k)[0])}</b></button>`).join('');document.querySelectorAll('[data-inf]').forEach(b=>b.onclick=()=>openInfo(b.dataset.inf))}
+function renderInfo(){document.querySelectorAll('#topMenu [data-m]').forEach(b=>{const k=b.dataset.m;b.textContent=INFO[k]?infT(k)[0]:(LANG==='it'?DI.repH[0]:LANG==='en'?DI.repH[1]:(X()&&X().ui.repH)||DI.repH[1])});$('#menuBtn').setAttribute('aria-label','Menu');$('#infoList').innerHTML=Object.keys(INFO).filter(k=>!INFO[k].pg).map(k=>`<button class="tour" data-inf="${k}"><b>${INFO[k].ic} ${esc(infT(k)[0])}</b></button>`).join('');document.querySelectorAll('[data-inf]').forEach(b=>b.onclick=()=>openInfo(b.dataset.inf))}
 function openInfo(k){const [t,d]=infT(k);
- $('#ptBox').innerHTML=`<h3 id="ptN">${INFO[k].ic} ${esc(t)}</h3>${INFO[k].img?`<figure class="infimg"><img src="${INFO[k].img}" alt="${esc(t)}" loading="lazy"><figcaption><a href="${INFO[k].crl}" target="_blank" rel="noopener">${esc(INFO[k].cr)}</a></figcaption></figure>`:''}<p class="ptd">${esc(d)}</p><div class="acts"><button class="b1" id="ptTalk">${tr('Ascolta','Listen')}</button></div><button class="b3" id="ptX">${tr('Chiudi','Close')}</button>`;
+ $('#ptBox').innerHTML=`<h3 id="ptN">${INFO[k].ic?INFO[k].ic+' ':''}${esc(t)}</h3>${INFO[k].img?`<figure class="infimg"><img src="${INFO[k].img}" alt="${esc(t)}" loading="lazy"><figcaption><a href="${INFO[k].crl}" target="_blank" rel="noopener">${esc(INFO[k].cr)}</a></figcaption></figure>`:''}<p class="ptd">${esc(d)}</p><div class="acts"><button class="b1" id="ptTalk">${tr('Ascolta','Listen')}</button></div><button class="b3" id="ptX">${tr('Chiudi','Close')}</button>`;
  const tb=$('#ptTalk');tb.onclick=()=>talk(t+'. '+d,tb);$('#ptX').onclick=closePt;
  stopTalk();openDlg('dlgPt');$('#ptBox').scrollTop=0}
 
