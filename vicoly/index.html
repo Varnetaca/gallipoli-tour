@@ -135,6 +135,7 @@ header h1{font-size:21px;letter-spacing:.01em;font-weight:600;flex:1;white-space
 <div class="wrap menu" id="menu">
 <details class="mn" id="mnExp"><summary><span class="mi" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><h3 data-i="exH">Modalità Esplora</h3><svg class="ch" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="mb">
 <p data-i="exP">Nessun percorso: cammina libero tra i vicoli. Quando arrivi a un point, la sua scheda si apre da sola.</p>
+<p class="exhint" data-i="exHint">Tieni l'app aperta mentre cammini. Tocca un point sulla mappa per leggerlo anche da lontano.</p>
 <button class="cta" id="goExp" data-i="goExp">Inizia a esplorare</button>
 </div></details>
 <details class="mn" id="mnTour"><summary><span class="mi" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3.5 3.5 0 0 0 0-7H9a3 3 0 0 1 0-6h6.5"/></svg></span><h3 data-i="ready">Tour pronti</h3><svg class="ch" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="mb">
@@ -236,7 +237,20 @@ header h1{font-size:21px;letter-spacing:.01em;font-weight:600;flex:1;white-space
 .exic{flex:none;width:54px;height:54px;border-radius:50%;background:var(--sea2);display:grid;place-items:center;position:relative}
 .exic i{width:16px;height:16px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 8px rgba(26,115,232,.25)}
 .exv{padding:12px 16px 0}
-.mapbox.lf.ex{height:calc(100svh - 270px);min-height:320px}
+/* Esplora a tutto schermo: la mappa riempie l'app, i comandi stanno sopra */
+html.exfs,html.exfs body{overflow:hidden}
+#vExp.on{position:fixed;inset:0;z-index:6;background:var(--bg)}
+#vExp .exv{position:absolute;inset:0;max-width:none;padding:0}
+#vExp .mapbox{position:absolute;inset:0;height:100%;min-height:0;border:0;border-radius:0}
+#exX{position:absolute;z-index:3;top:calc(10px + env(safe-area-inset-top));inset-inline-start:10px;width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 3px 12px var(--shp)}
+#vExp .legend{position:absolute;z-index:2;top:calc(10px + env(safe-area-inset-top));inset-inline:64px 0;margin:0;padding:1px 10px 12px 0;display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;scrollbar-width:none}
+#vExp .legend::-webkit-scrollbar{display:none}
+#vExp .legend .lf{flex:none;white-space:nowrap;min-height:44px;background:var(--card);box-shadow:0 3px 12px var(--shp)}
+.expan{position:absolute;z-index:2;inset-inline:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 12px;box-shadow:0 6px 24px var(--shp)}
+.expan .exbar{margin:0}.expan .go2[hidden]{display:none}.expan .exnear:not(:empty){margin-top:8px}
+.expan .exnear{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.expan .exnear::-webkit-scrollbar{display:none}
+.expan .exnear li{flex:none}.expan .exnear button{background:var(--sea2);font-size:14px;white-space:nowrap}
+#vExp .maplibregl-ctrl-bottom-right,#vExp .maplibregl-ctrl-bottom-left{bottom:var(--exb,80px)}
 .exbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;color:var(--mut);font-size:14px;margin:0 0 10px}
 .exbar b{color:var(--ink)}
 .exbar .go2{min-height:40px}
@@ -253,10 +267,11 @@ header h1{font-size:21px;letter-spacing:.01em;font-weight:600;flex:1;white-space
 .ptok{display:inline-flex;gap:8px;align-items:center;background:var(--peach);color:#4D3A07;font-weight:700;font-size:13px;padding:4px 12px;border-radius:99px;justify-self:start}
 </style>
 <section class="view" id="vExp"><div class="wrap exv">
+<button id="exX" type="button" aria-label="Esci"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 <div class="mapbox ex" id="expMap"></div><div class="legend"></div>
-<div class="exbar"><span id="expTxt"></span><button class="go2" id="expFollow" hidden data-i="expFollow">Centra su di me</button></div>
+<div class="expan" id="expPan"><div class="exbar"><span id="expTxt"></span><button class="go2" id="expFollow" hidden data-i="expFollow">Centra su di me</button></div>
 <ul class="exnear" id="expNear"></ul>
-<p class="exhint" data-i="exHint">Tieni l'app aperta mentre cammini. Tocca un point sulla mappa per leggerlo anche da lontano.</p>
+</div>
 </div></section>
 <div class="dlg" id="dlgPt" role="dialog" aria-modal="true" aria-labelledby="ptN"><div class="box" id="ptBox"></div></div>
 
@@ -547,7 +562,7 @@ const km=m=>(m/1000).toFixed(1).replace('.',DEC())+' km';
 
 /* navigazione */
 let stack=['vHome'];
-function show(v,title){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));if(title)$('#ttl').textContent=title;else $('#ttl').innerHTML='Vicoly <small>Gallipoli</small>';$('#back').style.display=v==='vHome'?'none':'block';window.scrollTo(0,0);stopTalk();if(v!=='vExp'){wake(false);$('#dlgPt').classList.remove('on');exOpen=null}}
+function show(v,title){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));if(title)$('#ttl').textContent=title;else $('#ttl').innerHTML='Vicoly <small>Gallipoli</small>';$('#back').style.display=v==='vHome'?'none':'block';document.documentElement.classList.toggle('exfs',v==='vExp');window.scrollTo(0,0);stopTalk();if(v!=='vExp'){wake(false);$('#dlgPt').classList.remove('on');exOpen=null}}
 function go(v,t){stack.push([v,t]);show(v,t)}
 $('#back').onclick=()=>{stack.pop();const l=stack[stack.length-1];Array.isArray(l)?show(l[0],l[1]):show('vHome')};
 
@@ -617,13 +632,20 @@ async function wake(on){try{if(on){if('wakeLock' in navigator&&!wl&&document.vis
 document.addEventListener('visibilitychange',()=>{if($('#vExp').classList.contains('on'))wake(true)});
 function openExp(){
  go('vExp',tr('Esplora','Explore'));exFollow=true;$('#expFollow').hidden=true;
- mount($('#expMap'),[],-1);const m=expM();
+ $('#exX').setAttribute('aria-label',$('#back').textContent.replace(/[←→]/g,'').trim());mount($('#expMap'),[],-1);const m=expM();
  if(m&&!m.exHook){m.exHook=1;m.mp.on('dragstart',()=>{exFollow=false;$('#expFollow').hidden=false})}
  startGps();wake(true);
  if(me)setTimeout(expFix,150);else $('#expTxt').textContent=tr('Cerco la tua posizione…','Finding your location…');
  expNear();
 }
-$('#goExp').onclick=openExp;
+$('#goExp').onclick=()=>{openExp();try{if(!(history.state&&history.state.exp))history.pushState({exp:1},'')}catch(e){}};
+/* uscita: con la X o con il gesto "indietro" del telefono, che prima chiude la scheda aperta */
+$('#exX').onclick=()=>{$('#back').onclick();try{if(history.state&&history.state.exp)history.back()}catch(e){}};
+window.addEventListener('popstate',()=>{if(history.state&&history.state.exp||!$('#vExp').classList.contains('on'))return;
+ const d=document.querySelector('.dlg.on');
+ if(d){d.classList.remove('on');stopCam();closePt();try{history.pushState({exp:1},'')}catch(e){}}else $('#back').onclick()});
+/* zoom, crediti e centro della mappa restano sopra al riquadro in basso */
+new ResizeObserver(()=>{const h=$('#expPan').offsetHeight;if(!h)return;$('#vExp').style.setProperty('--exb',h+14+'px');const m=expM();if(m)m.mp.setPadding({top:64,bottom:h+10,left:0,right:0});if(m&&me&&exFollow&&dist(me,ISL)<=4000)$('#expFollow').onclick()}).observe($('#expPan'));
 document.querySelectorAll('.mn summary').forEach(q=>q.onclick=e=>{e.preventDefault();const d=q.parentNode,o=!d.open;document.querySelectorAll('.mn').forEach(m=>m.open=m===d&&o);if(o)d.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 $('#expFollow').onclick=()=>{exFollow=true;$('#expFollow').hidden=true;if(me&&expM())expM().mp.easeTo({center:[me.lo,me.la],zoom:Math.max(expM().mp.getZoom(),17.5),duration:600})};
 function expFix(){
