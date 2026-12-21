@@ -127,6 +127,7 @@ header h1{font-size:21px;letter-spacing:.01em;font-weight:600;flex:1;white-space
 <details class="mn" id="mnInf"><summary><span class="mi" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v13.500c3.500 0 6.500.5 8.500 2 2-1.500 5-2 8.500-2V4.500C17 4.500 14 5 12 6.500zM12 6.500V20"/></svg></span><h3 data-i="infH">Pillole di storia</h3><svg class="ch" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="mb">
 <div class="tours" id="infoList"></div>
 </div></details>
+<p id="dlCount" hidden style="margin:22px 0 6px;text-align:center;color:var(--mut);font-size:14px"></p>
 </div>
 </section>
 
@@ -714,7 +715,7 @@ document.querySelectorAll('.dlg').forEach(d=>d.addEventListener('click',e=>{if(e
 $('#tourList').onclick=e=>{const b=e.target.closest('[data-t]');if(b)openTour(T.find(t=>t.id===b.dataset.t))};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.dlg.on').forEach(d=>d.classList.remove('on'));exOpen=null}});
 const DI={"infH":["Pillole di storia","Bites of history"], "repH": ["Segnala un problema", "Report a problem"], "repP": ["Hai trovato un errore o vuoi suggerire un nuovo point? Scrivici.", "Found a mistake or want to suggest a new point? Let us know."], "repBtn": ["Invia una segnalazione", "Send a report"], "repName": ["Nome", "Name"], "repType": ["Tipo di segnalazione", "Type of report"], "repPt": ["Point", "Point"], "repOpt": ["(facoltativo)", "(optional)"], "repDesc": ["Descrizione", "Description"], "repSend": ["Invia", "Send"], "repCancel": ["Annulla", "Cancel"], "exH": ["Modalità Esplora", "Explore mode"], "exP": ["Nessun percorso: cammina libero tra i vicoli. Quando arrivi a un point, la sua scheda si apre da sola.", "No set route: wander freely through the alleys. When you reach a point, its page opens by itself."], "goExp": ["Inizia a esplorare", "Start exploring"], "expFollow": ["Centra su di me", "Centre on me"], "exHint": ["Tieni l'app aperta mentre cammini. Tocca un point sulla mappa per leggerlo anche da lontano.", "Keep the app open while you walk. Tap a point on the map to read it from anywhere."], "back": ["← Indietro", "← Back"], "h2": ["Perditi tra i vicoli, <span>scopri Gallipoli</span>", "Get lost in the alleys, <span>discover Gallipoli</span>"], "heroP": ["Scegli un percorso, segui i point sulla mappa e guarda com'era Gallipoli cento anni fa.", "Pick a tour, follow the points on the map and see what Gallipoli looked like a hundred years ago."], "demo": ["Versione di prova: posizioni da fonti pubbliche, alcune stimate. Da verificare sul posto.", "Test version: locations from public sources, some estimated. To be checked on site."], "ready": ["Tour pronti", "Ready-made tours"], "mk": ["Crea il tuo tour", "Create your tour"], "mkP": ["Dicci quanto tempo hai e cosa ti interessa: scegliamo noi i point.", "Tell us how much time you have and what you like: we pick the points."], "goGen": ["Crea il tuo tour", "Create your tour"], "q1": ["Quanto tempo hai?", "How much time do you have?"], "q2": ["Cosa ti interessa?", "What are you interested in?"], "q3": ["Che ritmo?", "What pace?"], "q4": ["Con chi sei?", "Who are you with?"], "doGen": ["Genera il percorso", "Generate the tour"], "gpsBtn": ["Attiva la mia posizione", "Turn on my location"], "ioT": ["Ieri e oggi", "Then and now"], "cmpPh": ["Inquadra lo scorcio e scegli la foto d'epoca", "Frame the view and choose the old photo"], "oggi": ["Oggi", "Today"], "ieri": ["Ieri", "Then"], "useP": ["Usa una foto", "Use a photo"], "oldP": ["Foto d'epoca", "Old photo"], "close": ["Chiudi", "Close"], "passP": ["Tutti i percorsi, il generatore su misura e i confronti Ieri/Oggi. Nell'app vera si acquista una volta sola.", "All tours, the custom tour generator and the Then/Now comparisons. In the real app it is a one-time purchase."], "passN": ["Prova: nessun pagamento, il pulsante sblocca tutto su questo telefono.", "Test: no payment, the button unlocks everything on this phone."], "doPass": ["Sblocca (prova gratuita)", "Unlock (free trial)"], "notNow": ["Non ora", "Not now"]};
-function applyLang(){renderInfo();document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';document.querySelectorAll('[data-i]').forEach(e=>{const v=DI[e.dataset.i];if(v)e.innerHTML=LANG==='it'?v[0]:LANG==='en'?v[1]:((X()&&X().ui[e.dataset.i])||v[1])});
+function applyLang(){renderInfo();drawDl();document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';document.querySelectorAll('[data-i]').forEach(e=>{const v=DI[e.dataset.i];if(v)e.innerHTML=LANG==='it'?v[0]:LANG==='en'?v[1]:((X()&&X().ui[e.dataset.i])||v[1])});
  $('#langBtn').textContent=LANG.toUpperCase();drawTema();
  drawChips();renderTours();mount($('#heroMap'),[],-1);
  if($('#vTour').classList.contains('on')&&st.tour){$('#ttl').textContent=tn(st.tour);renderTour()}else if($('#vGen').classList.contains('on'))$('#ttl').textContent=tr('Il tuo tour','Your tour');else if($('#vExp').classList.contains('on')){$('#ttl').textContent=tr('Esplora','Explore');mount($('#expMap'),[],-1);if(me)expFix()}
@@ -768,7 +769,24 @@ function openInfo(k){const [t,d]=infT(k);
  const tb=$('#ptTalk');tb.onclick=()=>talk(t+'. '+d,tb);$('#ptX').onclick=closePt;
  stopTalk();openDlg('dlgPt');$('#ptBox').scrollTop=0}
 
-applyLang();
+/* contatore installazioni: conta una volta per telefono, alla prima apertura dall'icona */
+const DLU='https://abacus.jasoncameron.dev/',DLK='/vicoly-gallipoli/installazioni';
+function drawDl(){let n=0;try{n=+localStorage.getItem('gt_dl')||0}catch(e){}
+ const p=$('#dlCount');p.hidden=n<1;if(n<1)return;
+ p.textContent=(n===1?tr('1 persona ha scaricato Vicoly','1 person has downloaded Vicoly'):tr('{n} persone hanno scaricato Vicoly','{n} people have downloaded Vicoly')).replace('{n}',n.toLocaleString(LANG==='ar'?'ar-u-nu-latn':LANG,{useGrouping:'always'}))}
+async function countDl(){
+ if(location.hostname!=='varnetaca.github.io')return;
+ try{
+  const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const hit=app&&!localStorage.getItem('gt_inst');
+  const r=await fetch(DLU+(hit?'hit':'get')+DLK,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+  if(!r.ok)return;const v=+(await r.json()).value;if(!(v>0))return;
+  if(hit)localStorage.setItem('gt_inst','1');
+  localStorage.setItem('gt_dl',v);drawDl();
+ }catch(e){}
+}
+
+applyLang();countDl();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
