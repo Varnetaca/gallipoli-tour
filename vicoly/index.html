@@ -41,7 +41,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid va
 </head>
 <body>
 
-<!-- schermata di apertura: riparte identica a quella di Android (icona 240px, stesso centro) e sotto fa comparire la scritta per 2,5 secondi; un tocco la salta -->
+<!-- schermata di apertura: riparte identica a quella di Android (icona 240px, stesso centro) e sotto fa comparire la scritta per 3 secondi; un tocco la salta -->
 <style>
 #splash{position:fixed;inset:0;z-index:9999;background:#2B2F36;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .45s}
 #splash[hidden]{display:none}#splash.via{opacity:0;pointer-events:none}
@@ -57,7 +57,7 @@ const m=document.querySelector('meta[name=theme-color]');s.hidden=false;m.conten
 /* Android centra sull'intero schermo, la pagina sta tra barra di stato e barra di navigazione: compensa la differenza */
 try{const d=screen.height-innerHeight;if(matchMedia('(display-mode: standalone)').matches&&d>0&&d<130){const su=d>60?d-48:d;s.firstElementChild.style.transform='translateY('+Math.max(-24,Math.min(24,screen.height/2-su-innerHeight/2))+'px)'}}catch(e){}
 let f=0;const via=()=>{if(f)return;f=1;m.content=document.documentElement.dataset.tema==='notte'?'#2B2F36':'#6C9FCC';s.classList.add('via');setTimeout(()=>s.remove(),500)};
-s.onclick=via;setTimeout(via,2500)})();
+s.onclick=via;setTimeout(via,3000)})();
 </script>
 
 <style>
