@@ -101,24 +101,33 @@ header h1{font-size:21px;letter-spacing:.01em;font-weight:600;flex:1;white-space
 .tag.on{background:transparent}
 .cta{background:var(--sun);color:var(--on);width:100%;font-size:18px;min-height:56px;margin-top:6px}
 </style>
-<div class="sec"><div class="wrap">
-<div class="exhome"><span class="exic" aria-hidden="true"><i></i></span><div><h3 data-i="exH">Modalità Esplora</h3>
-<p data-i="exP">Nessun percorso: cammina libero tra i vicoli. Quando arrivi a un point, la sua scheda si apre da sola.</p></div></div>
+<style>
+.menu{display:grid;gap:10px;padding-top:20px}
+.mn{background:var(--card);border:1px solid var(--line);border-radius:18px;scroll-margin-top:74px}
+.mn summary{display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 16px;cursor:pointer;list-style:none;border-radius:18px;-webkit-tap-highlight-color:transparent}
+.mn summary::-webkit-details-marker{display:none}
+.mn summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.mn h3{flex:1;font-size:20px;margin:0}
+.mi{flex:none;width:42px;height:42px;border-radius:12px;background:var(--sea2);color:var(--az);display:grid;place-items:center}
+.ch{flex:none;color:var(--mut);transition:transform .2s}.mn[open] .ch{transform:rotate(180deg)}
+.mb{padding:4px 14px 16px}.mb p{margin:0 0 8px;color:var(--mut)}
+</style>
+<div class="wrap menu" id="menu">
+<details class="mn" id="mnExp"><summary><span class="mi" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><h3 data-i="exH">Modalità Esplora</h3><svg class="ch" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="mb">
+<p data-i="exP">Nessun percorso: cammina libero tra i vicoli. Quando arrivi a un point, la sua scheda si apre da sola.</p>
 <button class="cta" id="goExp" data-i="goExp">Inizia a esplorare</button>
-</div></div>
-<div class="sec"><div class="wrap">
-<h3 data-i="ready">Percorsi pronti</h3>
+</div></details>
+<details class="mn" id="mnTour"><summary><span class="mi" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3.5 3.5 0 0 0 0-7H9a3 3 0 0 1 0-6h6.5"/></svg></span><h3 data-i="ready">Tour pronti</h3><svg class="ch" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="mb">
 <div class="tours" id="tourList"></div>
-</div></div>
-<div class="sec"><div class="wrap">
-<h3 data-i="infH">Scopri Gallipoli</h3>
+</div></details>
+<details class="mn" id="mnGen"><summary><span class="mi" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg></span><h3 data-i="mk">Crea il tuo tour</h3><svg class="ch" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="mb">
+<p data-i="mkP">Dicci quanto tempo hai e cosa ti interessa: scegliamo noi i point.</p>
+<button class="cta" id="goGen" data-i="goGen">Crea il tuo tour</button>
+</div></details>
+<details class="mn" id="mnInf"><summary><span class="mi" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v13.500c3.500 0 6.500.5 8.500 2 2-1.500 5-2 8.500-2V4.500C17 4.500 14 5 12 6.500zM12 6.500V20"/></svg></span><h3 data-i="infH">Pillole di storia</h3><svg class="ch" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="mb">
 <div class="tours" id="infoList"></div>
-</div></div>
-<div class="sec"><div class="wrap">
-<h3 data-i="mk">Crea il tuo percorso</h3>
-<p style="margin:0 0 6px;color:var(--mut)" data-i="mkP">Dicci quanto tempo hai e cosa ti interessa: scegliamo noi i point.</p>
-<button class="cta" id="goGen" data-i="goGen">Crea il tuo percorso</button>
-</div></div>
+</div></details>
+</div>
 <div class="sec"><div class="wrap">
 <h3 data-i="repH">Segnala un problema</h3>
 <p style="margin:0 0 6px;color:var(--mut)" data-i="repP">Hai trovato un errore o vuoi suggerire un nuovo point? Scrivici.</p>
@@ -593,6 +602,7 @@ function openExp(){
  expNear();
 }
 $('#goExp').onclick=openExp;
+document.querySelectorAll('.mn summary').forEach(q=>q.onclick=e=>{e.preventDefault();const d=q.parentNode,o=!d.open;document.querySelectorAll('.mn').forEach(m=>m.open=m===d&&o);if(o)d.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 $('#expFollow').onclick=()=>{exFollow=true;$('#expFollow').hidden=true;if(me&&expM())expM().mp.easeTo({center:[me.lo,me.la],zoom:Math.max(expM().mp.getZoom(),17.5),duration:600})};
 function expFix(){
  const m=expM();if(!me)return;
@@ -661,7 +671,7 @@ const sel={time:'120',int:new Set(['storia','foto']),pace:'medio',who:'coppia'};
 function drawChips(){const G=GD();document.querySelectorAll('#vGen .chips').forEach(c=>{const k=c.dataset.k;c.innerHTML=G[k].map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="false">${l}</button>`).join('');c.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(k==='int'){sel.int.has(b.dataset.v)?sel.int.delete(b.dataset.v):sel.int.add(b.dataset.v)}else sel[k]=b.dataset.v;syncChips()}});syncChips()}
 function syncChips(){document.querySelectorAll('#vGen .chips').forEach(c=>{const k=c.dataset.k;c.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',k==='int'?sel.int.has(b.dataset.v):sel[k]===b.dataset.v))})}
 drawChips();
-$('#goGen').onclick=()=>{if(!st.pass){openDlg('dlgPass');return}go('vGen',tr('Il tuo percorso','Your tour'))};
+$('#goGen').onclick=()=>{if(!st.pass){openDlg('dlgPass');return}go('vGen',tr('Il tuo tour','Your tour'))};
 $('#doGen').onclick=()=>{
  if(!sel.int.size){$('#genMsg').textContent=tr('Scegli almeno un interesse.','Choose at least one interest.');return}
  const budget=+sel.time,stopMin={lento:14,medio:10,veloce:7}[sel.pace]+(sel.who==='famiglia'?3:0),speed={lento:55,medio:70,veloce:85}[sel.pace]*(sel.who==='famiglia'?.85:1);
@@ -670,7 +680,7 @@ $('#doGen').onclick=()=>{
  const cost=ids=>ids.length*stopMin+routeLen(ids)/speed;
  if(!pool.some(x=>x.p.id==='ponte'))pool.unshift({p:byId.ponte,s:9});
  for(const x of pool){const tryIds=order([...chosen,x.p.id]);if(cost(tryIds)<=budget)chosen=tryIds}
- const t={id:'gen',n:'Il tuo percorso',min:Math.round(cost(chosen)/5)*5,d:'',s:chosen};
+ const t={id:'gen',n:'Il tuo tour',min:Math.round(cost(chosen)/5)*5,d:'',s:chosen};
  $('#genMsg').textContent='';st.tour=t;st.i=0;go('vTour',tn(t));renderTour();
 };
 
@@ -720,11 +730,11 @@ $('#passBtn').onclick=()=>{if(!st.pass)openDlg('dlgPass')};
 $('#doPass').onclick=()=>{st.pass=true;try{localStorage.setItem('gt_pass','1')}catch(e){}$('#dlgPass').classList.remove('on');renderTours()};
 $('#tourList').onclick=e=>{const b=e.target.closest('[data-t]');if(b)openTour(T.find(t=>t.id===b.dataset.t))};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.dlg.on').forEach(d=>d.classList.remove('on'));exOpen=null}});
-const DI={"infH":["Scopri Gallipoli","Discover Gallipoli"], "repH": ["Segnala un problema", "Report a problem"], "repP": ["Hai trovato un errore o vuoi suggerire un nuovo point? Scrivici.", "Found a mistake or want to suggest a new point? Let us know."], "repBtn": ["Invia una segnalazione", "Send a report"], "repName": ["Nome", "Name"], "repType": ["Tipo di segnalazione", "Type of report"], "repPt": ["Point", "Point"], "repOpt": ["(facoltativo)", "(optional)"], "repDesc": ["Descrizione", "Description"], "repSend": ["Invia", "Send"], "repCancel": ["Annulla", "Cancel"], "exH": ["Modalità Esplora", "Explore mode"], "exP": ["Nessun percorso: cammina libero tra i vicoli. Quando arrivi a un point, la sua scheda si apre da sola.", "No set route: wander freely through the alleys. When you reach a point, its page opens by itself."], "goExp": ["Inizia a esplorare", "Start exploring"], "expFollow": ["Centra su di me", "Centre on me"], "exHint": ["Tieni l'app aperta mentre cammini. Tocca un point sulla mappa per leggerlo anche da lontano.", "Keep the app open while you walk. Tap a point on the map to read it from anywhere."], "back": ["← Indietro", "← Back"], "h2": ["Perditi tra i vicoli, <span>scopri Gallipoli</span>", "Get lost in the alleys, <span>discover Gallipoli</span>"], "heroP": ["Scegli un percorso, segui i point sulla mappa e guarda com'era Gallipoli cento anni fa.", "Pick a tour, follow the points on the map and see what Gallipoli looked like a hundred years ago."], "demo": ["Versione di prova: posizioni da fonti pubbliche, alcune stimate. Da verificare sul posto.", "Test version: locations from public sources, some estimated. To be checked on site."], "ready": ["Percorsi pronti", "Ready-made tours"], "mk": ["Crea il tuo percorso", "Create your tour"], "mkP": ["Dicci quanto tempo hai e cosa ti interessa: scegliamo noi i point.", "Tell us how much time you have and what you like: we pick the points."], "goGen": ["Crea il tuo percorso", "Create your tour"], "q1": ["Quanto tempo hai?", "How much time do you have?"], "q2": ["Cosa ti interessa?", "What are you interested in?"], "q3": ["Che ritmo?", "What pace?"], "q4": ["Con chi sei?", "Who are you with?"], "doGen": ["Genera il percorso", "Generate the tour"], "gpsBtn": ["Attiva la mia posizione", "Turn on my location"], "ioT": ["Ieri e oggi", "Then and now"], "cmpPh": ["Inquadra lo scorcio e scegli la foto d'epoca", "Frame the view and choose the old photo"], "oggi": ["Oggi", "Today"], "ieri": ["Ieri", "Then"], "useP": ["Usa una foto", "Use a photo"], "oldP": ["Foto d'epoca", "Old photo"], "close": ["Chiudi", "Close"], "passP": ["Tutti i percorsi, il generatore su misura e i confronti Ieri/Oggi. Nell'app vera si acquista una volta sola.", "All tours, the custom tour generator and the Then/Now comparisons. In the real app it is a one-time purchase."], "passN": ["Prova: nessun pagamento, il pulsante sblocca tutto su questo telefono.", "Test: no payment, the button unlocks everything on this phone."], "doPass": ["Sblocca (prova gratuita)", "Unlock (free trial)"], "notNow": ["Non ora", "Not now"]};
+const DI={"infH":["Pillole di storia","Bites of history"], "repH": ["Segnala un problema", "Report a problem"], "repP": ["Hai trovato un errore o vuoi suggerire un nuovo point? Scrivici.", "Found a mistake or want to suggest a new point? Let us know."], "repBtn": ["Invia una segnalazione", "Send a report"], "repName": ["Nome", "Name"], "repType": ["Tipo di segnalazione", "Type of report"], "repPt": ["Point", "Point"], "repOpt": ["(facoltativo)", "(optional)"], "repDesc": ["Descrizione", "Description"], "repSend": ["Invia", "Send"], "repCancel": ["Annulla", "Cancel"], "exH": ["Modalità Esplora", "Explore mode"], "exP": ["Nessun percorso: cammina libero tra i vicoli. Quando arrivi a un point, la sua scheda si apre da sola.", "No set route: wander freely through the alleys. When you reach a point, its page opens by itself."], "goExp": ["Inizia a esplorare", "Start exploring"], "expFollow": ["Centra su di me", "Centre on me"], "exHint": ["Tieni l'app aperta mentre cammini. Tocca un point sulla mappa per leggerlo anche da lontano.", "Keep the app open while you walk. Tap a point on the map to read it from anywhere."], "back": ["← Indietro", "← Back"], "h2": ["Perditi tra i vicoli, <span>scopri Gallipoli</span>", "Get lost in the alleys, <span>discover Gallipoli</span>"], "heroP": ["Scegli un percorso, segui i point sulla mappa e guarda com'era Gallipoli cento anni fa.", "Pick a tour, follow the points on the map and see what Gallipoli looked like a hundred years ago."], "demo": ["Versione di prova: posizioni da fonti pubbliche, alcune stimate. Da verificare sul posto.", "Test version: locations from public sources, some estimated. To be checked on site."], "ready": ["Tour pronti", "Ready-made tours"], "mk": ["Crea il tuo tour", "Create your tour"], "mkP": ["Dicci quanto tempo hai e cosa ti interessa: scegliamo noi i point.", "Tell us how much time you have and what you like: we pick the points."], "goGen": ["Crea il tuo tour", "Create your tour"], "q1": ["Quanto tempo hai?", "How much time do you have?"], "q2": ["Cosa ti interessa?", "What are you interested in?"], "q3": ["Che ritmo?", "What pace?"], "q4": ["Con chi sei?", "Who are you with?"], "doGen": ["Genera il percorso", "Generate the tour"], "gpsBtn": ["Attiva la mia posizione", "Turn on my location"], "ioT": ["Ieri e oggi", "Then and now"], "cmpPh": ["Inquadra lo scorcio e scegli la foto d'epoca", "Frame the view and choose the old photo"], "oggi": ["Oggi", "Today"], "ieri": ["Ieri", "Then"], "useP": ["Usa una foto", "Use a photo"], "oldP": ["Foto d'epoca", "Old photo"], "close": ["Chiudi", "Close"], "passP": ["Tutti i percorsi, il generatore su misura e i confronti Ieri/Oggi. Nell'app vera si acquista una volta sola.", "All tours, the custom tour generator and the Then/Now comparisons. In the real app it is a one-time purchase."], "passN": ["Prova: nessun pagamento, il pulsante sblocca tutto su questo telefono.", "Test: no payment, the button unlocks everything on this phone."], "doPass": ["Sblocca (prova gratuita)", "Unlock (free trial)"], "notNow": ["Non ora", "Not now"]};
 function applyLang(){renderInfo();document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';document.querySelectorAll('[data-i]').forEach(e=>{const v=DI[e.dataset.i];if(v)e.innerHTML=LANG==='it'?v[0]:LANG==='en'?v[1]:((X()&&X().ui[e.dataset.i])||v[1])});
  $('#langBtn').textContent=LANG.toUpperCase();drawTema();
  drawChips();renderTours();mount($('#heroMap'),[],-1);
- if($('#vTour').classList.contains('on')&&st.tour){$('#ttl').textContent=tn(st.tour);renderTour()}else if($('#vGen').classList.contains('on'))$('#ttl').textContent=tr('Il tuo percorso','Your tour');else if($('#vExp').classList.contains('on')){$('#ttl').textContent=tr('Esplora','Explore');mount($('#expMap'),[],-1);if(me)expFix()}
+ if($('#vTour').classList.contains('on')&&st.tour){$('#ttl').textContent=tn(st.tour);renderTour()}else if($('#vGen').classList.contains('on'))$('#ttl').textContent=tr('Il tuo tour','Your tour');else if($('#vExp').classList.contains('on')){$('#ttl').textContent=tr('Esplora','Explore');mount($('#expMap'),[],-1);if(me)expFix()}
  const g=$('#gpsTxt');if(g.textContent)g.textContent=me?tr('Posizione attiva','Location on'):'';}
 function drawTema(){const n=TEMA==='notte';document.documentElement.dataset.tema=TEMA;$('meta[name=theme-color]').content=n?'#2B2F36':'#6C9FCC';
  const b=$('#temaBtn');b.setAttribute('aria-checked',n);b.setAttribute('aria-label',tr('Modalità notte','Night mode'));
