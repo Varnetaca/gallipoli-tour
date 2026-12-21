@@ -4,3 +4,5 @@ Object.assign(I18N.zh.ui,{"exH": "探索模式", "exP": "无需固定路线：�
 
 I18N.zh.tr["Close"]="关闭";
 I18N.zh.tr["See photos of the mural"]="查看壁画照片";
+Object.assign(I18N.zh.ui,{"repH": "报告问题", "repP": "发现错误或想推荐新的地点？请告诉我们。", "repBtn": "提交报告", "repName": "姓名", "repType": "报告类型", "repPt": "地点", "repOpt": "（可选）", "repDesc": "描述", "repSend": "发送", "repCancel": "取消"});
+Object.assign(I18N.zh.tr,{"Choose…": "请选择…", "Add a point": "添加地点", "Wrong location": "位置错误", "Text error": "文字错误", "Photo error": "照片错误", "Audio error": "音频错误", "App problem": "应用问题", "Other": "其他", "Please fill in name, email, type and description.": "请填写姓名、邮箱、类型和描述。", "That email doesn't look right.": "邮箱地址似乎不正确。", "Sending…": "发送中…", "Send": "发送", "Thanks! Your report has been sent.": "谢谢！报告已发送。", "Sending failed: opening your email app.": "发送失败：正在打开邮件应用。", "Report a mistake on this point": "报告此地点的错误"});

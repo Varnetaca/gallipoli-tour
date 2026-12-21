@@ -4,3 +4,5 @@ Object.assign(I18N.ar.ui,{"exH": "وضع الاستكشاف", "exP": "بلا م�
 
 I18N.ar.tr["Close"]="إغلاق";
 I18N.ar.tr["See photos of the mural"]="شاهد صور الجدارية";
+Object.assign(I18N.ar.ui,{"repH": "الإبلاغ عن مشكلة", "repP": "وجدت خطأ أو تريد اقتراح نقطة جديدة؟ اكتب لنا.", "repBtn": "إرسال بلاغ", "repName": "الاسم", "repType": "نوع البلاغ", "repPt": "النقطة", "repOpt": "(اختياري)", "repDesc": "الوصف", "repSend": "إرسال", "repCancel": "إلغاء"});
+Object.assign(I18N.ar.tr,{"Choose…": "اختر…", "Add a point": "إضافة نقطة", "Wrong location": "موقع خاطئ", "Text error": "خطأ في النص", "Photo error": "خطأ في الصورة", "Audio error": "خطأ في الصوت", "App problem": "مشكلة في التطبيق", "Other": "أخرى", "Please fill in name, email, type and description.": "يرجى إدخال الاسم والبريد الإلكتروني والنوع والوصف.", "That email doesn't look right.": "يبدو أن البريد الإلكتروني غير صحيح.", "Sending…": "جارٍ الإرسال…", "Send": "إرسال", "Thanks! Your report has been sent.": "شكرًا! تم إرسال بلاغك.", "Sending failed: opening your email app.": "فشل الإرسال: سيتم فتح تطبيق البريد.", "Report a mistake on this point": "الإبلاغ عن خطأ في هذه النقطة"});

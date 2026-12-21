@@ -4,3 +4,5 @@ Object.assign(I18N.ja.ui,{"exH": "探索モード", "exP": "決まったルー�
 
 I18N.ja.tr["Close"]="閉じる";
 I18N.ja.tr["See photos of the mural"]="壁画の写真を見る";
+Object.assign(I18N.ja.ui,{"repH": "問題を報告", "repP": "間違いを見つけましたか？新しいポイントの提案もどうぞ。", "repBtn": "報告を送る", "repName": "名前", "repType": "報告の種類", "repPt": "ポイント", "repOpt": "（任意）", "repDesc": "内容", "repSend": "送信", "repCancel": "キャンセル"});
+Object.assign(I18N.ja.tr,{"Choose…": "選択…", "Add a point": "ポイントを追加", "Wrong location": "位置の間違い", "Text error": "テキストの間違い", "Photo error": "写真の間違い", "Audio error": "音声の間違い", "App problem": "アプリの不具合", "Other": "その他", "Please fill in name, email, type and description.": "名前、メール、種類、内容を入力してください。", "That email doesn't look right.": "メールアドレスが正しくないようです。", "Sending…": "送信中…", "Send": "送信", "Thanks! Your report has been sent.": "ありがとうございます！報告を送信しました。", "Sending failed: opening your email app.": "送信に失敗しました。メールアプリを開きます。", "Report a mistake on this point": "このポイントの間違いを報告"});

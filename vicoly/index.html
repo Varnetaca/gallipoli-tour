@@ -98,6 +98,11 @@ header h1{font-size:20px;letter-spacing:.02em;font-weight:800;flex:1;white-space
 <p style="margin:0 0 6px;color:var(--mut)" data-i="mkP">Dicci quanto tempo hai e cosa ti interessa: scegliamo noi i point.</p>
 <button class="cta" id="goGen" data-i="goGen">Crea il tuo percorso</button>
 </div></div>
+<div class="sec"><div class="wrap">
+<h3 data-i="repH">Segnala un problema</h3>
+<p style="margin:0 0 6px;color:var(--mut)" data-i="repP">Hai trovato un errore o vuoi suggerire un nuovo point? Scrivici.</p>
+<button class="b1 cta" id="goRep" style="background:transparent;color:var(--az);border:1.5px solid var(--az)" data-i="repBtn">Invia una segnalazione</button>
+</div></div>
 </section>
 
 <style>
@@ -227,6 +232,27 @@ input[type=range]{width:100%;height:44px;accent-color:var(--sun)}
 <button class="b3" data-close data-i="close">Chiudi</button>
 </div></div>
 
+<style>
+.frm{display:grid;gap:12px}
+.frm label{display:grid;gap:6px;font-size:15px;font-weight:600}
+.frm input,.frm select,.frm textarea{font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%}
+.frm textarea{min-height:130px;resize:vertical}
+.frm input:focus,.frm select:focus,.frm textarea:focus{outline:2px solid var(--az);border-color:var(--az)}
+.frm .opt{font-weight:400;color:var(--mut)}
+.repl{background:transparent;color:var(--mut);border:0;text-decoration:underline;font-weight:500;font-size:15px;min-height:40px;padding:0}
+</style>
+<div class="dlg" id="dlgRep" role="dialog" aria-modal="true" aria-labelledby="repT"><div class="box">
+<h3 id="repT" data-i="repH">Segnala un problema</h3>
+<form class="frm" id="repF" novalidate>
+<label><span data-i="repName">Nome</span><input id="rName" autocomplete="name" maxlength="80" required></label>
+<label><span>Email</span><input id="rMail" type="email" autocomplete="email" inputmode="email" maxlength="120" required></label>
+<label><span data-i="repType">Tipo di segnalazione</span><select id="rType" required></select></label>
+<label><span><span data-i="repPt">Point</span> <span class="opt" data-i="repOpt">(facoltativo)</span></span><select id="rPt"></select></label>
+<label><span data-i="repDesc">Descrizione</span><textarea id="rDesc" maxlength="2000" required></textarea></label>
+<button class="b2" type="submit" id="repSend" data-i="repSend">Invia</button>
+<button class="b3" type="button" data-close data-i="repCancel">Annulla</button>
+</form>
+</div></div>
 <div class="toast" id="toast" role="status"></div>
 <div id="lb" class="lb" role="dialog" aria-modal="true" hidden><img id="lbImg" alt=""><div class="lbcap" id="lbCap"></div><button class="lbx" id="lbX" aria-label="Chiudi">✕</button></div>
 <div class="dlg" id="dlgPass" role="dialog" aria-modal="true" aria-labelledby="pT"><div class="box">
@@ -573,10 +599,11 @@ function openPt(id,arrived,home){
  $('#ptBox').innerHTML=`${arrived?`<span class="ptok">📍 ${esc(tr('Sei arrivato','You have arrived'))}</span>`:''}<span class="ptc" style="color:${c[1]}">${esc(tr(c[0],c[2]))}</span><h3 id="ptN">${esc(nm(id))}</h3>${o?`<figure class="oldph"><img src="${o.src}" alt="${esc(tr('Foto storica: ','Historic photo: ')+nm(id))}" data-zoom><span class="zm">${tr('🔍 Tocca per ingrandire','🔍 Tap to enlarge')}</span><figcaption>${o.y?`<span class="oldy">${o.y}</span>`:''}${o.y?(LANG==='it'?'Com\'era nel {y}':tr('','How it looked in {y}')).replace('{y}',o.y):tr('Com\'era una volta','How it used to be')}</figcaption></figure>`:''}<p class="ptd">${esc(ds(id))}</p>
 <div class="acts"><button class="b1" id="ptTalk">${tr('Ascolta','Listen')}</button>${OLD.has(id)?`<button class="b2" id="ptIO">${tr('Ieri e oggi','Then and now')}</button>`:''}</div>
 ${p.ph?`<a class="gmb" href="${p.ph}" target="_blank" rel="noopener">📷 ${tr('Guarda le foto del murale','See photos of the mural')}</a>`:''}<a class="gmb" href="${gm(p)}" target="_blank" rel="noopener">${PINSVG}${tr('Portami al point con Google Maps','Take me there with Google Maps')}</a>
-<button class="b3" id="ptX">${home?tr('Chiudi','Close'):tr('Chiudi e continua a esplorare','Close and keep exploring')}</button>`;
+<button class="repl" id="ptRep">✎ ${tr('Segnala un errore su questo point','Report a mistake on this point')}</button><button class="b3" id="ptX">${home?tr('Chiudi','Close'):tr('Chiudi e continua a esplorare','Close and keep exploring')}</button>`;
  const tb=$('#ptTalk');tb.onclick=()=>talk(nm(id)+'. '+ds(id),tb);
  if($('#ptIO'))$('#ptIO').onclick=()=>{closePt();openIO(p)};
  $('#ptX').onclick=closePt;
+ $('#ptRep').onclick=()=>{closePt();openRep(id)};
  stopTalk();openDlg('dlgPt');$('#ptBox').scrollTop=0;
  if(arrived&&auto)talk(nm(id)+'. '+ds(id),tb);
  expNear();
@@ -671,7 +698,7 @@ $('#passBtn').onclick=()=>{if(!st.pass)openDlg('dlgPass')};
 $('#doPass').onclick=()=>{st.pass=true;try{localStorage.setItem('gt_pass','1')}catch(e){}$('#dlgPass').classList.remove('on');renderTours()};
 $('#tourList').onclick=e=>{const b=e.target.closest('[data-t]');if(b)openTour(T.find(t=>t.id===b.dataset.t))};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.dlg.on').forEach(d=>d.classList.remove('on'));exOpen=null}});
-const DI={"exH": ["Modalità Esplora", "Explore mode"], "exP": ["Nessun percorso: cammina libero tra i vicoli. Quando arrivi a un point, la sua scheda si apre da sola.", "No set route: wander freely through the alleys. When you reach a point, its page opens by itself."], "goExp": ["Inizia a esplorare", "Start exploring"], "expFollow": ["Centra su di me", "Centre on me"], "exHint": ["Tieni l'app aperta mentre cammini. Tocca un point sulla mappa per leggerlo anche da lontano.", "Keep the app open while you walk. Tap a point on the map to read it from anywhere."], "back": ["← Indietro", "← Back"], "h2": ["Perditi tra i vicoli, <span>scopri Gallipoli</span>", "Get lost in the alleys, <span>discover Gallipoli</span>"], "heroP": ["Scegli un percorso, segui i point sulla mappa e guarda com'era Gallipoli cento anni fa.", "Pick a tour, follow the points on the map and see what Gallipoli looked like a hundred years ago."], "demo": ["Versione di prova: posizioni da fonti pubbliche, alcune stimate. Da verificare sul posto.", "Test version: locations from public sources, some estimated. To be checked on site."], "ready": ["Percorsi pronti", "Ready-made tours"], "mk": ["Crea il tuo percorso", "Create your tour"], "mkP": ["Dicci quanto tempo hai e cosa ti interessa: scegliamo noi i point.", "Tell us how much time you have and what you like: we pick the points."], "goGen": ["Crea il tuo percorso", "Create your tour"], "q1": ["Quanto tempo hai?", "How much time do you have?"], "q2": ["Cosa ti interessa?", "What are you interested in?"], "q3": ["Che ritmo?", "What pace?"], "q4": ["Con chi sei?", "Who are you with?"], "doGen": ["Genera il percorso", "Generate the tour"], "gpsBtn": ["Attiva la mia posizione", "Turn on my location"], "ioT": ["Ieri e oggi", "Then and now"], "cmpPh": ["Inquadra lo scorcio e scegli la foto d'epoca", "Frame the view and choose the old photo"], "oggi": ["Oggi", "Today"], "ieri": ["Ieri", "Then"], "useP": ["Usa una foto", "Use a photo"], "oldP": ["Foto d'epoca", "Old photo"], "close": ["Chiudi", "Close"], "passP": ["Tutti i percorsi, il generatore su misura e i confronti Ieri/Oggi. Nell'app vera si acquista una volta sola.", "All tours, the custom tour generator and the Then/Now comparisons. In the real app it is a one-time purchase."], "passN": ["Prova: nessun pagamento, il pulsante sblocca tutto su questo telefono.", "Test: no payment, the button unlocks everything on this phone."], "doPass": ["Sblocca (prova gratuita)", "Unlock (free trial)"], "notNow": ["Non ora", "Not now"]};
+const DI={"repH": ["Segnala un problema", "Report a problem"], "repP": ["Hai trovato un errore o vuoi suggerire un nuovo point? Scrivici.", "Found a mistake or want to suggest a new point? Let us know."], "repBtn": ["Invia una segnalazione", "Send a report"], "repName": ["Nome", "Name"], "repType": ["Tipo di segnalazione", "Type of report"], "repPt": ["Point", "Point"], "repOpt": ["(facoltativo)", "(optional)"], "repDesc": ["Descrizione", "Description"], "repSend": ["Invia", "Send"], "repCancel": ["Annulla", "Cancel"], "exH": ["Modalità Esplora", "Explore mode"], "exP": ["Nessun percorso: cammina libero tra i vicoli. Quando arrivi a un point, la sua scheda si apre da sola.", "No set route: wander freely through the alleys. When you reach a point, its page opens by itself."], "goExp": ["Inizia a esplorare", "Start exploring"], "expFollow": ["Centra su di me", "Centre on me"], "exHint": ["Tieni l'app aperta mentre cammini. Tocca un point sulla mappa per leggerlo anche da lontano.", "Keep the app open while you walk. Tap a point on the map to read it from anywhere."], "back": ["← Indietro", "← Back"], "h2": ["Perditi tra i vicoli, <span>scopri Gallipoli</span>", "Get lost in the alleys, <span>discover Gallipoli</span>"], "heroP": ["Scegli un percorso, segui i point sulla mappa e guarda com'era Gallipoli cento anni fa.", "Pick a tour, follow the points on the map and see what Gallipoli looked like a hundred years ago."], "demo": ["Versione di prova: posizioni da fonti pubbliche, alcune stimate. Da verificare sul posto.", "Test version: locations from public sources, some estimated. To be checked on site."], "ready": ["Percorsi pronti", "Ready-made tours"], "mk": ["Crea il tuo percorso", "Create your tour"], "mkP": ["Dicci quanto tempo hai e cosa ti interessa: scegliamo noi i point.", "Tell us how much time you have and what you like: we pick the points."], "goGen": ["Crea il tuo percorso", "Create your tour"], "q1": ["Quanto tempo hai?", "How much time do you have?"], "q2": ["Cosa ti interessa?", "What are you interested in?"], "q3": ["Che ritmo?", "What pace?"], "q4": ["Con chi sei?", "Who are you with?"], "doGen": ["Genera il percorso", "Generate the tour"], "gpsBtn": ["Attiva la mia posizione", "Turn on my location"], "ioT": ["Ieri e oggi", "Then and now"], "cmpPh": ["Inquadra lo scorcio e scegli la foto d'epoca", "Frame the view and choose the old photo"], "oggi": ["Oggi", "Today"], "ieri": ["Ieri", "Then"], "useP": ["Usa una foto", "Use a photo"], "oldP": ["Foto d'epoca", "Old photo"], "close": ["Chiudi", "Close"], "passP": ["Tutti i percorsi, il generatore su misura e i confronti Ieri/Oggi. Nell'app vera si acquista una volta sola.", "All tours, the custom tour generator and the Then/Now comparisons. In the real app it is a one-time purchase."], "passN": ["Prova: nessun pagamento, il pulsante sblocca tutto su questo telefono.", "Test: no payment, the button unlocks everything on this phone."], "doPass": ["Sblocca (prova gratuita)", "Unlock (free trial)"], "notNow": ["Non ora", "Not now"]};
 function applyLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';document.querySelectorAll('[data-i]').forEach(e=>{const v=DI[e.dataset.i];if(v)e.innerHTML=LANG==='it'?v[0]:LANG==='en'?v[1]:((X()&&X().ui[e.dataset.i])||v[1])});
  $('#langBtn').textContent=LANG.toUpperCase();
  drawChips();renderTours();mount($('#heroMap'),[],-1);
@@ -681,6 +708,35 @@ $('#langBtn').onclick=e=>{e.stopPropagation();const m=$('#langMenu');if(!m.hidde
  m.innerHTML=LANGS.filter(l=>l[0]==='it'||l[0]==='en'||I18[l[0]]).map(l=>`<button data-l="${l[0]}" class="${l[0]===LANG?'on':''}" lang="${l[0]}"><b>${l[0].toUpperCase()}</b> ${l[1]}</button>`).join('');m.hidden=false};
 $('#langMenu').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;$('#langMenu').hidden=true;stopTalk();LANG=b.dataset.l;try{localStorage.setItem('gt_lang',LANG)}catch(e){}applyLang()};
 document.addEventListener('click',e=>{const m=$('#langMenu');if(m&&!m.hidden&&!e.target.closest('#langMenu'))m.hidden=true});
+const REP_TO='vicolyapp@gmail.com';
+const REP_TYPES=[['Aggiungi un point','Add a point'],['Posizione sbagliata','Wrong location'],['Errore nel testo','Text error'],['Errore nella foto','Photo error'],['Errore nell\'audio','Audio error'],['Problema dell\'app','App problem'],['Altro','Other']];
+function openRep(pid){
+ const ty=$('#rType');ty.innerHTML='<option value="" disabled selected>'+esc(tr('Scegli…','Choose…'))+'</option>'+REP_TYPES.map((t,i)=>'<option value="'+i+'">'+esc(tr(t[0],t[1]))+'</option>').join('');
+ const ids=P.map(p=>p.id).sort((a,b)=>nm(a).localeCompare(nm(b)));
+ $('#rPt').innerHTML='<option value="">—</option>'+ids.map(i=>'<option value="'+i+'">'+esc(nm(i))+'</option>').join('');
+ $('#rPt').value=pid||'';
+ try{const u=JSON.parse(localStorage.getItem('gt_rep')||'{}');if(u.n&&!$('#rName').value)$('#rName').value=u.n;if(u.m&&!$('#rMail').value)$('#rMail').value=u.m}catch(e){}
+ openDlg('dlgRep');$('#dlgRep .box').scrollTop=0;
+}
+$('#goRep').onclick=()=>openRep('');
+$('#repF').onsubmit=async ev=>{
+ ev.preventDefault();
+ const n=$('#rName').value.trim(),m=$('#rMail').value.trim(),t=$('#rType').value,pid=$('#rPt').value,d=$('#rDesc').value.trim();
+ if(!n||!m||t===''||!d){toast(tr('Compila nome, email, tipo e descrizione.','Please fill in name, email, type and description.'));return}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)){toast(tr('L\'email non sembra corretta.','That email doesn\'t look right.'));return}
+ try{localStorage.setItem('gt_rep',JSON.stringify({n,m}))}catch(e){}
+ const tipo=REP_TYPES[+t][0],pt=pid?byId[pid].n:'—';
+ const data={_subject:'Vicoly – '+tipo+(pid?' – '+pt:''),_replyto:m,_template:'table',_captcha:'false','Nome':n,'Email':m,'Tipo':tipo,'Point':pt,'Descrizione':d,'Lingua':LANG};
+ const btn=$('#repSend');btn.disabled=true;btn.textContent=tr('Invio…','Sending…');
+ let ok=false;
+ try{const r=await fetch('https://formsubmit.co/ajax/'+REP_TO,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));ok=r.ok&&String(j.success)==='true'}catch(e){}
+ btn.disabled=false;btn.textContent=tr('Invia','Send');
+ if(ok){$('#rType').value='';$('#rDesc').value='';$('#dlgRep').classList.remove('on');toast(tr('Grazie! Segnalazione inviata.','Thanks! Your report has been sent.'));return}
+ toast(tr('Invio non riuscito: apro la tua app email.','Sending failed: opening your email app.'));
+ const body='Nome: '+n+'\nEmail: '+m+'\nTipo: '+tipo+'\nPoint: '+pt+'\n\n'+d;
+ location.href='mailto:'+REP_TO+'?subject='+encodeURIComponent(data._subject)+'&body='+encodeURIComponent(body);
+};
+
 applyLang();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
