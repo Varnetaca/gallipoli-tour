@@ -40,6 +40,22 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid va
 </head>
 <body>
 
+<!-- schermata di apertura: continua quella di Android (stesso grigio) e resta 2,5 secondi; un tocco la salta -->
+<style>
+#splash{position:fixed;inset:0;z-index:9999;background:#2B2F36;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:24px;text-align:center;transition:opacity .45s}
+#splash[hidden]{display:none}#splash.via{opacity:0;pointer-events:none}
+#splash img{width:132px;height:132px;border-radius:30px;display:block}
+#splash p{margin:0;font:500 27px/1.25 'Playfair Display',Georgia,serif;color:#FFF7EA;letter-spacing:.01em}
+</style>
+<div id="splash" lang="it" dir="ltr" hidden><img src="icon-512.png" alt="" width="132" height="132"><p>Perditi tra i Vicoly</p></div>
+<script>
+(()=>{const s=document.getElementById('splash');
+try{if(sessionStorage.getItem('gt_splash'))return;sessionStorage.setItem('gt_splash','1')}catch(e){}
+const m=document.querySelector('meta[name=theme-color]');s.hidden=false;m.content='#2B2F36';
+let f=0;const via=()=>{if(f)return;f=1;m.content=document.documentElement.dataset.tema==='notte'?'#2B2F36':'#6C9FCC';s.classList.add('via');setTimeout(()=>s.remove(),500)};
+s.onclick=via;setTimeout(via,2500)})();
+</script>
+
 <style>
 header{background:var(--hdr);backdrop-filter:blur(8px);border-bottom:var(--hdrb);color:var(--hink);position:sticky;top:0;z-index:5}
 header .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
