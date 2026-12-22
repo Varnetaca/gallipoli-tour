@@ -562,7 +562,7 @@ const km=m=>(m/1000).toFixed(1).replace('.',DEC())+' km';
 
 /* navigazione */
 let stack=['vHome'];
-function show(v,title){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));if(title)$('#ttl').textContent=title;else $('#ttl').innerHTML='Vicoly <small>Gallipoli</small>';$('#back').style.display=v==='vHome'?'none':'block';document.documentElement.classList.toggle('exfs',v==='vExp');window.scrollTo(0,0);stopTalk();if(v!=='vExp'){wake(false);$('#dlgPt').classList.remove('on');exOpen=null}}
+function show(v,title){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));if(title)$('#ttl').textContent=title;else $('#ttl').innerHTML='Vicoly <small>Gallipoli</small>';$('#back').style.display=v==='vHome'?'none':'block';document.documentElement.classList.toggle('exfs',v==='vExp');window.scrollTo(0,0);stopTalk();if(v!=='vExp'){fullScr(false);wake(false);$('#dlgPt').classList.remove('on');exOpen=null}}
 function go(v,t){stack.push([v,t]);show(v,t)}
 $('#back').onclick=()=>{stack.pop();const l=stack[stack.length-1];Array.isArray(l)?show(l[0],l[1]):show('vHome')};
 
@@ -630,6 +630,12 @@ let exSeen=new Set();try{(JSON.parse(localStorage.getItem('gt_seen')||'[]')).for
 const expM=()=>LM.get($('#expMap'));
 async function wake(on){try{if(on){if('wakeLock' in navigator&&!wl&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}else if(wl){await wl.release();wl=null}}catch(e){wl=null}}
 document.addEventListener('visibilitychange',()=>{if($('#vExp').classList.contains('on'))wake(true)});
+/* schermo intero vero: nasconde anche le barre di Android (su iPhone non è disponibile e non fa nulla) */
+function fullScr(on){try{const d=document,r=d.documentElement;let p;
+ if(on){if(!d.fullscreenElement&&r.requestFullscreen)p=r.requestFullscreen({navigationUI:'hide'})}else if(d.fullscreenElement)p=d.exitFullscreen();
+ if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+/* se il sistema fa uscire dallo schermo intero (blocco schermo, avvisi), si ripristina al tocco successivo */
+$('#vExp').addEventListener('click',e=>{if(!e.target.closest('#exX'))fullScr(true)});
 function openExp(){
  go('vExp',tr('Esplora','Explore'));exFollow=true;$('#expFollow').hidden=true;
  $('#exX').setAttribute('aria-label',$('#back').textContent.replace(/[←→]/g,'').trim());mount($('#expMap'),[],-1);const m=expM();
@@ -638,7 +644,7 @@ function openExp(){
  if(me)setTimeout(expFix,150);else $('#expTxt').textContent=tr('Cerco la tua posizione…','Finding your location…');
  expNear();
 }
-$('#goExp').onclick=()=>{openExp();try{if(!(history.state&&history.state.exp))history.pushState({exp:1},'')}catch(e){}};
+$('#goExp').onclick=()=>{fullScr(true);openExp();try{if(!(history.state&&history.state.exp))history.pushState({exp:1},'')}catch(e){}};
 /* uscita: con la X o con il gesto "indietro" del telefono, che prima chiude la scheda aperta */
 $('#exX').onclick=()=>{$('#back').onclick();try{if(history.state&&history.state.exp)history.back()}catch(e){}};
 window.addEventListener('popstate',()=>{if(history.state&&history.state.exp||!$('#vExp').classList.contains('on'))return;
