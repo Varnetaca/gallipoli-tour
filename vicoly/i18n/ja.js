@@ -18,3 +18,4 @@ Object.assign(I18N.ja.tr,{"Today": "今", "Past": "昔", "Fade between today and
 Object.assign(I18N.ja.tr,{"Museums and libraries": "博物館・図書館", "Opening hours": "開館時間", "Tickets and opening hours": "チケットと開館時間"});
 Object.assign(I18N.ja.p,{"coppola": ["コッポラ・ギャラリー", "サンタンジェロ通り4番地、パラッツォ・バルサモにあるコッポラ・コレクションの展示室。2012年に開館しました。ガリポリ出身の医師で画家、ジョヴァンニ・アンドレア・コッポラ（1597〜1659）の作品を中心に約20点を所蔵。大きな「静物画」は必見です。"], "biblioteca": ["サンタンジェロ図書館", "1823年に司祭カルミネ・フォントの寄贈から生まれた市立図書館。1732年の旧貴族祈祷堂にあり、大きな両階段が目印です。下の階は15世紀のサンタンジェロ教会で、現在は市の歴史文書館です。"]});
 Object.assign(I18N.ja.tr,{"Search for a point": "ポイントを検索", "No points found": "ポイントが見つかりません"});
+I18N.ja.ui.q4="お子様は一緒ですか？";Object.assign(I18N.ja.tr,{"Yes": "はい", "No": "いいえ"});
