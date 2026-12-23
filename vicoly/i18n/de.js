@@ -19,3 +19,4 @@ Object.assign(I18N.de.tr,{"Museums and libraries": "Museen und Bibliotheken", "O
 Object.assign(I18N.de.p,{"coppola": ["Galerie Coppola", "Die Sala Collezione Coppola in der Via Sant'Angelo 4, 2012 im Palazzo Balsamo eröffnet: rund zwanzig Gemälde von Giovanni Andrea Coppola (1597–1659), Arzt und Maler aus Gallipoli. Sehenswert ist das große Stillleben."], "biblioteca": ["Bibliothek Sant'Angelo", "Die Stadtbibliothek, 1823 aus einer Schenkung des Kanonikers Carmine Fontò entstanden, im ehemaligen Oratorium der Adligen von 1732 mit seiner großen doppelläufigen Treppe. Darunter liegt die Kirche Sant'Angelo aus dem 15. Jahrhundert, heute Stadtarchiv."]});
 Object.assign(I18N.de.tr,{"Search for a point": "Einen Point suchen", "No points found": "Kein Point gefunden"});
 I18N.de.ui.q4="Sind Kinder dabei?";Object.assign(I18N.de.tr,{"Yes": "Ja", "No": "Nein"});
+Object.assign(I18N.de.ui,{"onlyC": "Nur Altstadt", "onlyCp": "Mit Canneto, Griechischem Brunnen und Brücke"});
