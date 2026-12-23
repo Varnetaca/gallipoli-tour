@@ -11,3 +11,6 @@ I18N.zh.info={"storia": ["加利波利简史", "加利波利已有数千年的�
 
 I18N.zh.ui.infH="历史小知识";
 I18N.zh.info=Object.assign(I18N.zh.info||{},{"chi": ["关于我们", "Vicoly 诞生于加利波利，由生活在这里、热爱小巷、庭院与大海的人创建。\n\n它是一本口袋里的导览，让你按自己的节奏步行游览老城：标有地点的地图、现成或定制的路线、可读可听的故事，以及可与今日城市对比的老照片。\n\n这个项目一个地点一个地点地成长，也得益于使用者的反馈。联系我们：vicolyapp@gmail.com"], "mission": ["我们的使命", "我们想让你发现匆忙的人会错过的加利波利：不只是大海和最著名的古迹，还有庭院、宫殿、棱堡和历史老店。\n\n我们相信，认识一座城市要靠步行。因此 Vicoly 陪伴你，却不强加路线：你可以跟随一条路线，创建自己的路线，或漫步小巷，让每个地方讲述自己的故事。\n\n我们希望保存这座城市的记忆，保存它的故事和旧日影像，并以多种语言向所有人开放。\n\n我们从加利波利出发。明天，还有别的小巷和别的城市。"]});
+
+/* foto oggi / storica / fotocamera */
+Object.assign(I18N.zh.tr,{"Photo today": "今日照片", "How it looks today": "如今的样子", "Photo": "照片", "Historic photo": "历史照片", "Overlay on camera": "叠加到相机画面", "The camera is not opening: allow camera access, or take a photo.": "相机无法打开：请允许访问相机，或拍一张照片。"});

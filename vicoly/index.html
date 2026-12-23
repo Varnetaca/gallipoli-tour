@@ -217,6 +217,7 @@ header h1{font-size:21px;letter-spacing:.01em;font-weight:600;flex:1;white-space
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mut);margin:10px 0 14px}.legend.flt{gap:8px}.legend .lf{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 12px 0 8px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:500;font-size:14px}.legend .lf .ck{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#16284A;font-weight:700}.legend .lf[aria-pressed=false]{opacity:.5}.legend .lf[aria-pressed=false] .ck{background:transparent!important;border:2px solid var(--mut);color:transparent}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
 .toast{position:fixed;left:12px;right:12px;bottom:16px;z-index:20;background:var(--sea);color:var(--on);border-radius:16px;padding:14px 16px;font-weight:600;box-shadow:0 8px 30px rgba(34,48,74,.2);display:none}.toast.on{display:block}
 .gpsbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-4px 0 12px;color:var(--mut);font-size:14px}
+.duo .phw{position:relative;aspect-ratio:3/2;border-radius:12px;overflow:hidden;background:var(--card)}.duo .phw img{width:100%;height:100%;object-fit:cover;border-radius:0}.duo .phw img[hidden],.duo button[hidden],#ioPick[hidden],#ioOldL[hidden]{display:none}.duo .phw .phn{filter:none}.duo .phw .pho{object-fit:contain}.duo figcaption{min-height:24px}.duo figcaption a{color:inherit}.duo .acts{margin-top:10px}.cmp.ar{aspect-ratio:auto;height:min(54vh,120vw);width:100%}.cmp.ar #imgOld{object-fit:contain}
 .cmp video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .gmb{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;background:var(--peach);color:#4D3A07;font-weight:600;text-decoration:none}
 .stops li{display:flex;align-items:center;gap:8px}.stops li button{flex:1}
@@ -293,10 +294,10 @@ input[type=range]{width:100%;height:44px;accent-color:var(--sun)}
 <p style="margin:0;color:var(--mut)" id="ioHint"></p>
 <div class="cmp" id="cmp"><span id="cmpPh" data-i="cmpPh">Inquadra lo scorcio e scegli la foto d'epoca</span><video id="vid" playsinline muted hidden></video><img id="imgNow" alt="Lo scorcio oggi" hidden><img id="imgOld" alt="Lo scorcio com'era" hidden></div>
 <input type="range" id="fade" min="0" max="100" value="50" aria-label="Sfuma tra oggi e ieri">
-<div class="rng" data-i="oggi"><span>Oggi</span><span data-i="ieri">Ieri</span></div>
-<div class="pick">
+<div class="rng"><span data-i="oggi">Oggi</span><span data-i="ieri">Ieri</span></div>
+<div class="pick" id="ioPick">
 <label class="b1"><input type="file" accept="image/*" capture="environment" id="inNow"><span data-i="useP">Usa una foto</span></label>
-<label class="b2"><input type="file" accept="image/*" id="inOld"><span data-i="oldP">Foto d'epoca</span></label>
+<label class="b2" id="ioOldL"><input type="file" accept="image/*" id="inOld"><span data-i="oldP">Foto d'epoca</span></label>
 </div>
 <button class="b3" data-close data-i="close">Chiudi</button>
 </div></div>
@@ -487,7 +488,9 @@ const CATS={chiese:['Chiese','#6F9AD3','Churches'],monumenti:['Monumenti','#E09A
 const CATOF={frantoi:['frantoio','vicere','fr_dospina','fr_mesciu','fr_briganti'],foto:['spiaggia','tramonto','sauro','diaz','canneto2'],commerciali:['farmacia','smallworld','mercato'],palazzi:['vallebona','tafuri','episcopio','capitolo','pirelli','ravenna','balsamo','granafei','rocci','doxi','zacheo'],corti:['corte','cortegallo'],edicole:[],bastioni:['sangiorgio','santagata','sanfrancesco_b','sandomenico_b','governatore'],murales:['mur_chekos','mur_taxis','mur_fabre','mur_millo']};
 const cat=id=>{if(byId[id]&&byId[id].c)return 'chiese';for(const k in CATOF)if(CATOF[k].includes(id))return k;return 'monumenti'};
 const col=id=>CATS[cat(id)][1];
-const OLDP={ponte:{src:'old/ponte.jpg'},fontana:{src:'old/fontana.jpg',y:'1918'}};
+/* src = foto storica, now = foto di oggi (Wikimedia Commons, con credito) */
+const OLDP={ponte:{src:'old/ponte.jpg',now:'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/118_Seno_del_Canneto_%28Gallipoli%29%2C_amb_el_Ponte_Civico%2C_el_Palazzo_di_Vetro_i_el_revell%C3%AD_del_Castell.jpg/960px-118_Seno_del_Canneto_%28Gallipoli%29%2C_amb_el_Ponte_Civico%2C_el_Palazzo_di_Vetro_i_el_revell%C3%AD_del_Castell.jpg',cr:'Enric, CC BY-SA 4.0',crl:'https://commons.wikimedia.org/wiki/Special:Redirect/page/123171997'},
+fontana:{src:'old/fontana.jpg',y:'1918',now:'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Fontana_Greca_%28Gallipoli%29.jpg/960px-Fontana_Greca_%28Gallipoli%29.jpg',cr:'Bernard Gagnon, CC0',crl:'https://commons.wikimedia.org/wiki/Special:Redirect/page/147947861'}};
 const OLD=new Set(['ponte','fontana','castello','cattedrale','purita','spiaggia','sauro','rivellino','corte']);
 const byId=Object.fromEntries(P.map(p=>[p.id,p]));
 const $=s=>document.querySelector(s);
@@ -581,8 +584,8 @@ function renderTour(){
  if(!ids.length){$('#nowCard').innerHTML='';$('#stopList').innerHTML='';return}
  const p=byId[ids[st.i]],last=st.i===ids.length-1;
  const nx=last?null:byId[ids[st.i+1]];
- $('#nowCard').innerHTML=`<span class="n">${tr('Point','Point')} ${st.i+1} ${tr('di','of')} ${ids.length}</span><h3>${esc(nm(p.id))}</h3>${OLDP[p.id]?`<figure class="oldph"><img src="${OLDP[p.id].src}" alt="${esc(tr('Foto storica: ','Historic photo: ')+nm(p.id))}" loading="lazy" data-zoom><span class="zm">${tr('🔍 Tocca per ingrandire','🔍 Tap to enlarge')}</span><figcaption>${OLDP[p.id].y?`<span class="oldy">${OLDP[p.id].y}</span>`:''}${OLDP[p.id].y?(LANG==='it'?'Com\'era nel {y}':tr('','How it looked in {y}')).replace('{y}',OLDP[p.id].y):tr('Com\'era una volta','How it used to be')}</figcaption></figure>`:''}<p style="white-space:pre-line">${esc(ds(p.id))}</p>
-<div class="acts"><button class="b1" id="talk">${tr('Ascolta','Listen')}</button>${OLD.has(p.id)?`<button class="b2" id="io">${tr('Ieri e oggi','Then and now')}</button>`:''}<button class="b3" id="next">${last?tr('Fine del giro','End of tour'):tr('Sono arrivato, avanti','I am here, next')}</button></div>
+ $('#nowCard').innerHTML=`<span class="n">${tr('Point','Point')} ${st.i+1} ${tr('di','of')} ${ids.length}</span><h3>${esc(nm(p.id))}</h3>${phBox(p.id)}<p style="white-space:pre-line">${esc(ds(p.id))}</p>
+<div class="acts"><button class="b1" id="talk">${tr('Ascolta','Listen')}</button>${OLD.has(p.id)&&!OLDP[p.id]?`<button class="b2" id="io">${tr('Ieri e oggi','Then and now')}</button>`:''}<button class="b3" id="next">${last?tr('Fine del giro','End of tour'):tr('Sono arrivato, avanti','I am here, next')}</button></div>
 ${p.ph?`<a class="gmb" href="${p.ph}" target="_blank" rel="noopener">📷 ${tr('Guarda le foto del murale','See photos of the mural')}</a>`:''}<a class="gmb" href="${gm(p)}" target="_blank" rel="noopener">${PINSVG}${tr('Portami al point con Google Maps','Take me there with Google Maps')}</a>
 <span class="n" id="dst"></span>
 ${nx?`<span class="n">${tr('Prossima','Next')}: ${esc(nm(nx.id))}, ${tr('circa','about')} ${Math.max(1,Math.round(dist(p,nx)*1.35/75))} ${tr('min','min')} ${tr('a piedi','on foot')}</span>`:''}`;
@@ -648,8 +651,8 @@ $('#goExp').onclick=()=>{fullScr(true);openExp();try{if(!(history.state&&history
 /* uscita: con la X o con il gesto "indietro" del telefono, che prima chiude la scheda aperta */
 $('#exX').onclick=()=>{$('#back').onclick();try{if(history.state&&history.state.exp)history.back()}catch(e){}};
 window.addEventListener('popstate',()=>{if(history.state&&history.state.exp||!$('#vExp').classList.contains('on'))return;
- const d=document.querySelector('.dlg.on');
- if(d){d.classList.remove('on');stopCam();closePt();try{history.pushState({exp:1},'')}catch(e){}}else $('#back').onclick()});
+ const d=[...document.querySelectorAll('.dlg.on')].pop();
+ if(d){d.classList.remove('on');stopCam();if(d.id==='dlgPt')closePt();try{history.pushState({exp:1},'')}catch(e){}}else $('#back').onclick()});
 /* zoom, crediti e centro della mappa restano sopra al riquadro in basso */
 new ResizeObserver(()=>{const h=$('#expPan').offsetHeight;if(!h)return;$('#vExp').style.setProperty('--exb',h+14+'px');const m=expM();if(m)m.mp.setPadding({top:64,bottom:h+10,left:0,right:0});if(m&&me&&exFollow&&dist(me,ISL)<=4000)$('#expFollow').onclick()}).observe($('#expPan'));
 document.querySelectorAll('.mn summary').forEach(q=>q.onclick=e=>{e.preventDefault();const d=q.parentNode,o=!d.open;document.querySelectorAll('.mn').forEach(m=>m.open=m===d&&o);if(o)d.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
@@ -677,9 +680,8 @@ $('#expNear').onclick=e=>{const b=e.target.closest('[data-pt]');if(b)openPt(b.da
 function openPt(id,arrived,home){
  const p=byId[id],c=CATS[cat(id)];exOpen=id;
  if(arrived){exSeen.add(id);try{localStorage.setItem('gt_seen',JSON.stringify([...exSeen]))}catch(e){}}
- const o=OLDP[id];
- $('#ptBox').innerHTML=`${arrived?`<span class="ptok">📍 ${esc(tr('Sei arrivato','You have arrived'))}</span>`:''}<span class="ptc" style="--c:${c[1]}">${esc(tr(c[0],c[2]))}</span><h3 id="ptN">${esc(nm(id))}</h3>${o?`<figure class="oldph"><img src="${o.src}" alt="${esc(tr('Foto storica: ','Historic photo: ')+nm(id))}" data-zoom><span class="zm">${tr('🔍 Tocca per ingrandire','🔍 Tap to enlarge')}</span><figcaption>${o.y?`<span class="oldy">${o.y}</span>`:''}${o.y?(LANG==='it'?'Com\'era nel {y}':tr('','How it looked in {y}')).replace('{y}',o.y):tr('Com\'era una volta','How it used to be')}</figcaption></figure>`:''}<p class="ptd">${esc(ds(id))}</p>
-<div class="acts"><button class="b1" id="ptTalk">${tr('Ascolta','Listen')}</button>${OLD.has(id)?`<button class="b2" id="ptIO">${tr('Ieri e oggi','Then and now')}</button>`:''}</div>
+ $('#ptBox').innerHTML=`${arrived?`<span class="ptok">📍 ${esc(tr('Sei arrivato','You have arrived'))}</span>`:''}<span class="ptc" style="--c:${c[1]}">${esc(tr(c[0],c[2]))}</span><h3 id="ptN">${esc(nm(id))}</h3>${phBox(id)}<p class="ptd">${esc(ds(id))}</p>
+<div class="acts"><button class="b1" id="ptTalk">${tr('Ascolta','Listen')}</button>${OLD.has(id)&&!OLDP[id]?`<button class="b2" id="ptIO">${tr('Ieri e oggi','Then and now')}</button>`:''}</div>
 ${p.ph?`<a class="gmb" href="${p.ph}" target="_blank" rel="noopener">📷 ${tr('Guarda le foto del murale','See photos of the mural')}</a>`:''}<a class="gmb" href="${gm(p)}" target="_blank" rel="noopener">${PINSVG}${tr('Portami al point con Google Maps','Take me there with Google Maps')}</a>
 <button class="repl" id="ptRep">✎ ${tr('Segnala un errore su questo point','Report a mistake on this point')}</button><button class="b3" id="ptX">${home?tr('Chiudi','Close'):tr('Chiudi e continua a esplorare','Close and keep exploring')}</button>`;
  const tb=$('#ptTalk');tb.onclick=()=>talk(nm(id)+'. '+ds(id),tb);
@@ -758,15 +760,30 @@ function lbZoomAt(cx,cy,ns){const im=$('#lbImg'),r=im.getBoundingClientRect();co
  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLB()});
  document.addEventListener('click',e=>{const im=e.target.closest('img[data-zoom]');if(im)openLB(im.currentSrc||im.src,im.alt)});
 }
+/* foto del point: prima oggi, poi la storica con un tasto, poi la storica sopra la fotocamera */
+function phCap(o,old){return old?(o.y?`<span class="oldy">${o.y}</span>`+(LANG==='it'?'Com\'era nel {y}':tr('','How it looked in {y}')).replace('{y}',o.y):tr('Com\'era una volta','How it used to be')):`<span>${esc(tr('Com\'è oggi','How it looks today'))} · <a href="${o.crl}" target="_blank" rel="noopener">${esc(tr('Foto','Photo'))}: ${esc(o.cr)}</a></span>`}
+function phBox(id){const o=OLDP[id];if(!o)return '';
+ return `<figure class="oldph duo" data-ph="${id}"><div class="phw"><img class="phn" src="${o.now}" crossorigin="anonymous" alt="${esc(tr('Foto di oggi','Photo today')+': '+nm(id))}" data-zoom><img class="pho" src="${o.src}" alt="${esc(tr('Foto storica: ','Historic photo: ')+nm(id))}" data-zoom hidden><span class="zm">${tr('🔍 Tocca per ingrandire','🔍 Tap to enlarge')}</span></div><figcaption>${phCap(o,false)}</figcaption><div class="acts"><button class="b2" data-phold>${esc(tr('Foto storica','Historic photo'))}</button><button class="b1" data-phcam>${esc(tr('Sovrapponi alla fotocamera','Overlay on camera'))}</button></div></figure>`}
+function phShow(f,old){const o=OLDP[f.dataset.ph];f.querySelector('.phn').hidden=old;f.querySelector('.pho').hidden=!old;f.querySelector('figcaption').innerHTML=phCap(o,old);f.querySelector('[data-phold]').textContent=old?tr('Foto di oggi','Photo today'):tr('Foto storica','Historic photo')}
+document.addEventListener('click',e=>{const f=e.target.closest('.duo');if(!f)return;
+ if(e.target.closest('[data-phold]'))phShow(f,f.querySelector('.pho').hidden);
+ else if(e.target.closest('[data-phcam]')){stopTalk();openIO(byId[f.dataset.ph])}});
+/* senza rete la foto di oggi puo' mancare: resta la storica */
+document.addEventListener('error',e=>{const i=e.target;if(i.classList&&i.classList.contains('phn')){const f=i.closest('.duo');phShow(f,true);f.querySelector('[data-phold]').hidden=true}},true);
 function openIO(p){
+ const has=!!OLDP[p.id];$('#cmp').classList.toggle('ar',has);$('#ioPick').hidden=has;$('#ioOldL').hidden=has;
  $('#ioT').textContent=tr('Ieri e oggi','Then and now')+' · '+nm(p.id);
  $('#ioHint').textContent=tr("Inquadra lo scorcio e scegli dalla galleria la foto d'epoca dello stesso punto. Nell'app finale le foto d'epoca saranno già dentro.","Frame the view and pick the old photo of the same spot from your gallery. In the final app the old photos will already be included.");
  ['imgNow','imgOld'].forEach(i=>{$('#'+i).hidden=true;$('#'+i).removeAttribute('src')});$('#cmpPh').hidden=false;$('#fade').value=50;fade();
- if(OLDP[p.id]){const o=$('#imgOld');o.src=OLDP[p.id].src;o.hidden=false;$('#cmpPh').hidden=true;$('#ioHint').textContent=tr("Inquadra lo stesso scorcio e usa il cursore per passare dalla foto d'epoca a oggi.","Frame the same view and use the slider to move between the old photo and today.")}
+ if(OLDP[p.id]){const o=$('#imgOld');o.src=OLDP[p.id].src;o.hidden=false;o.alt=tr('Foto storica: ','Historic photo: ')+nm(p.id);$('#cmpPh').hidden=true;$('#ioHint').textContent=tr("Inquadra lo stesso scorcio e usa il cursore per passare dalla foto d'epoca a oggi.","Frame the same view and use the slider to move between the old photo and today.")}
  openDlg('dlgIO');startCam();
 }
 let stream=null;
-async function startCam(){const v=$('#vid');try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});v.srcObject=stream;v.hidden=false;await v.play();$('#cmpPh').hidden=true}catch(e){v.hidden=true}}
+async function startCam(){const v=$('#vid'),on=()=>$('#dlgIO').classList.contains('on');
+ try{const m=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920}},audio:false});
+  if(!on()){m.getTracks().forEach(t=>t.stop());return}
+  if(stream)stopCam();stream=m;v.srcObject=m;v.hidden=false;await v.play();$('#cmpPh').hidden=true}
+ catch(e){if(!on()||stream)return;v.hidden=true;if($('#cmp').classList.contains('ar')){$('#ioPick').hidden=false;$('#ioHint').textContent=tr("La fotocamera non si apre: consenti l'accesso alla fotocamera, oppure scatta una foto.","The camera is not opening: allow camera access, or take a photo.")}}}
 function stopCam(){try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}stream=null;$('#vid').hidden=true}
 function load(inp,img){inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f)return;const u=URL.createObjectURL(f);const el=$(img);el.src=u;el.hidden=false;$('#cmpPh').hidden=true;inp.value=''}}
 load($('#inNow'),'#imgNow');$('#inNow').addEventListener('change',stopCam);load($('#inOld'),'#imgOld');
@@ -777,7 +794,7 @@ $('#fade').oninput=fade;
 function openDlg(id){$('#'+id).classList.add('on')}
 document.querySelectorAll('.dlg').forEach(d=>d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]')){d.classList.remove('on');stopCam();if(d.id==='dlgPt')closePt()}}));
 $('#tourList').onclick=e=>{const b=e.target.closest('[data-t]');if(b)openTour(T.find(t=>t.id===b.dataset.t))};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.dlg.on').forEach(d=>d.classList.remove('on'));exOpen=null}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.dlg.on').forEach(d=>d.classList.remove('on'));stopCam();exOpen=null}});
 const DI={"infH":["Pillole di storia","Bites of history"], "repH": ["Segnala un problema", "Report a problem"], "repP": ["Hai trovato un errore o vuoi suggerire un nuovo point? Scrivici.", "Found a mistake or want to suggest a new point? Let us know."], "repBtn": ["Invia una segnalazione", "Send a report"], "repName": ["Nome", "Name"], "repType": ["Tipo di segnalazione", "Type of report"], "repPt": ["Point", "Point"], "repOpt": ["(facoltativo)", "(optional)"], "repDesc": ["Descrizione", "Description"], "repSend": ["Invia", "Send"], "repCancel": ["Annulla", "Cancel"], "exH": ["Modalità Esplora", "Explore mode"], "exP": ["Nessun percorso: cammina libero tra i vicoli. Quando arrivi a un point, la sua scheda si apre da sola.", "No set route: wander freely through the alleys. When you reach a point, its page opens by itself."], "goExp": ["Inizia a esplorare", "Start exploring"], "expFollow": ["Centra su di me", "Centre on me"], "exHint": ["Tieni l'app aperta mentre cammini. Tocca un point sulla mappa per leggerlo anche da lontano.", "Keep the app open while you walk. Tap a point on the map to read it from anywhere."], "back": ["← Indietro", "← Back"], "h2": ["Perditi tra i vicoli, <span>scopri Gallipoli</span>", "Get lost in the alleys, <span>discover Gallipoli</span>"], "heroP": ["Scegli un percorso, segui i point sulla mappa e guarda com'era Gallipoli cento anni fa.", "Pick a tour, follow the points on the map and see what Gallipoli looked like a hundred years ago."], "demo": ["Versione di prova: posizioni da fonti pubbliche, alcune stimate. Da verificare sul posto.", "Test version: locations from public sources, some estimated. To be checked on site."], "ready": ["Tour pronti", "Ready-made tours"], "mk": ["Crea il tuo tour", "Create your tour"], "mkP": ["Dicci quanto tempo hai e cosa ti interessa: scegliamo noi i point.", "Tell us how much time you have and what you like: we pick the points."], "goGen": ["Crea il tuo tour", "Create your tour"], "q1": ["Quanto tempo hai?", "How much time do you have?"], "q2": ["Cosa ti interessa?", "What are you interested in?"], "q3": ["Che ritmo?", "What pace?"], "q4": ["Con chi sei?", "Who are you with?"], "doGen": ["Genera il percorso", "Generate the tour"], "gpsBtn": ["Attiva la mia posizione", "Turn on my location"], "ioT": ["Ieri e oggi", "Then and now"], "cmpPh": ["Inquadra lo scorcio e scegli la foto d'epoca", "Frame the view and choose the old photo"], "oggi": ["Oggi", "Today"], "ieri": ["Ieri", "Then"], "useP": ["Usa una foto", "Use a photo"], "oldP": ["Foto d'epoca", "Old photo"], "close": ["Chiudi", "Close"], "passP": ["Tutti i percorsi, il generatore su misura e i confronti Ieri/Oggi. Nell'app vera si acquista una volta sola.", "All tours, the custom tour generator and the Then/Now comparisons. In the real app it is a one-time purchase."], "passN": ["Prova: nessun pagamento, il pulsante sblocca tutto su questo telefono.", "Test: no payment, the button unlocks everything on this phone."], "doPass": ["Sblocca (prova gratuita)", "Unlock (free trial)"], "notNow": ["Non ora", "Not now"]};
 function applyLang(){renderInfo();drawDl();document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';document.querySelectorAll('[data-i]').forEach(e=>{const v=DI[e.dataset.i];if(v)e.innerHTML=LANG==='it'?v[0]:LANG==='en'?v[1]:((X()&&X().ui[e.dataset.i])||v[1])});
  $('#langBtn').textContent=LANG.toUpperCase();drawTema();
