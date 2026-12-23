@@ -633,7 +633,7 @@ function mount(el,ids,cur){
 
 /* home */
 function renderTours(){
- $('#tourList').innerHTML=T.map(t=>{return `<button class="tour" data-t="${t.id}"><span class="tag free">Free tour</span><b>${esc(tn(t))}</b><span>${esc(td(t))}</span><span class="m">${fmt(t.min)} · ${t.todo?tr('point da rilevare','points to be surveyed'):t.s.length+tr(' point · ',' points · ')+km(routeLen(t.s))}</span></button>`}).join('');
+ $('#tourList').innerHTML=T.map(t=>{return `<button class="tour" data-t="${t.id}"><b>${esc(tn(t))}</b><span>${esc(td(t))}</span><span class="m">${fmt(t.min)} · ${t.todo?tr('point da rilevare','points to be surveyed'):t.s.length+tr(' point · ',' points · ')+km(routeLen(t.s))}</span></button>`}).join('');
 
 }
 const fmt=m=>m<60?m+' '+tr('min','min'):m%60===0?m/60+(m===60?tr(' ora',' hour'):tr(' ore',' hours')):m%30===0?String(m/60).replace('.',DEC())+tr(' ore',' hours'):Math.floor(m/60)+' h '+m%60+' min';
