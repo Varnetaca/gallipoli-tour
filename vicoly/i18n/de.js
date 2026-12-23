@@ -23,3 +23,4 @@ Object.assign(I18N.de.ui,{"onlyC": "Nur Altstadt", "onlyCp": "Mit Canneto, Griec
 if(I18N.de.t.chiese)I18N.de.t.chiese[1]="Vom Santuario del Canneto neben der Brücke bis zu den Bruderschaftskirchen am Meer.";
 if(I18N.de.t.palazzi)I18N.de.t.palazzi[1]="Vom Griechischen Brunnen zum Kastell, dann die Adelspaläste, die Museen, die Ölmühlen und die Bastionen am Meer.";
 I18N.de.t.corti=["Tour der Höfe", "Die „Corti“: versteckte Innenhöfe, an denen die Häuser der Altstadt liegen."];
+if(I18N.de.t.mare)I18N.de.t.mare[1]="Einmal rund um die Insel am Meer, Bastion für Bastion.";if(I18N.de.t.soloPalazzi)I18N.de.t.soloPalazzi[1]="Die historischen Paläste der Insel: Adelshäuser und der Bischofspalast.";

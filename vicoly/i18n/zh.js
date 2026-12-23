@@ -23,3 +23,4 @@ Object.assign(I18N.zh.ui,{"onlyC": "仅限老城区", "onlyCp": "包括坎内托
 if(I18N.zh.t.chiese)I18N.zh.t.chiese[1]="从桥边的坎内托圣殿一直走到海边的兄弟会教堂。";
 if(I18N.zh.t.palazzi)I18N.zh.t.palazzi[1]="从希腊喷泉到城堡，再到贵族宫殿、博物馆、地下榨油坊和海边的棱堡。";
 I18N.zh.t.corti=["庭院路线", "隐藏的庭院：老城民居环绕的院落。"];
+if(I18N.zh.t.mare)I18N.zh.t.mare[1]="沿海环绕全岛，一座座棱堡依次走过。";if(I18N.zh.t.soloPalazzi)I18N.zh.t.soloPalazzi[1]="岛上的历史宫殿：贵族宅邸与主教宫。";

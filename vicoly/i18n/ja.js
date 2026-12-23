@@ -23,3 +23,4 @@ Object.assign(I18N.ja.ui,{"onlyC": "旧市街のみ", "onlyCp": "カンネート
 if(I18N.ja.t.chiese)I18N.ja.t.chiese[1]="橋のそばのカンネート聖母聖堂から、海沿いの信心会の教会まで。";
 if(I18N.ja.t.palazzi)I18N.ja.t.palazzi[1]="ギリシャの泉から城へ、そして貴族の館、博物館、地下搾油所、海辺の稜堡へ。";
 I18N.ja.t.corti=["中庭めぐり", "旧市街の家々に囲まれた、隠れた中庭を歩きます。"];
+if(I18N.ja.t.mare)I18N.ja.t.mare[1]="稜堡をたどりながら、海沿いに島を一周します。";if(I18N.ja.t.soloPalazzi)I18N.ja.t.soloPalazzi[1]="島の歴史ある邸宅：貴族の館と司教館。";
