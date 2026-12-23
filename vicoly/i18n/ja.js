@@ -15,3 +15,5 @@ I18N.ja.info=Object.assign(I18N.ja.info||{},{"chi": ["私たちについて", "V
 /* foto oggi / storica / fotocamera */
 Object.assign(I18N.ja.tr,{"Photo today": "現在の写真", "How it looks today": "現在の姿", "Photo": "写真", "Historic photo": "歴史写真", "Overlay on camera": "カメラに重ねる", "The camera is not opening: allow camera access, or take a photo.": "カメラを起動できません。カメラへのアクセスを許可するか、写真を撮影してください。"});
 Object.assign(I18N.ja.tr,{"Today": "今", "Past": "昔", "Fade between today and the past": "今と昔を切り替える", "The camera is not opening: allow access. Meanwhile, today's photo is shown underneath.": "カメラを起動できません。アクセスを許可してください。その間、下に現在の写真を表示します。"});
+Object.assign(I18N.ja.tr,{"Paid attractions": "有料スポット", "Tickets and opening hours": "チケットと開館時間"});
+Object.assign(I18N.ja.p,{"coppola": ["コッポラ・ギャラリー", "サンタンジェロ通り4番地、パラッツォ・バルサモにあるコッポラ・コレクションの展示室。2012年に開館しました。ガリポリ出身の医師で画家、ジョヴァンニ・アンドレア・コッポラ（1597〜1659）の作品を中心に約20点を所蔵。大きな「静物画」は必見です。"], "biblioteca": ["サンタンジェロ図書館", "1823年に司祭カルミネ・フォントの寄贈から生まれた市立図書館。1732年の旧貴族祈祷堂にあり、大きな両階段が目印です。下の階は15世紀のサンタンジェロ教会で、現在は市の歴史文書館です。"]});
