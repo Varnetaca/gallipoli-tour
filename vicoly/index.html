@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vicoly Gallipoli</title>
 <meta name="description" content="Vicoly Gallipoli: app per tour a piedi autoguidati nel centro storico di Gallipoli. Si sceglie un percorso pronto o se ne crea uno su misura, si seguono le tappe numerate su una mappa disegnata dell'isola, si ascolta la descrizione di ogni tappa e si confronta una foto d'epoca con lo scorcio di oggi con una barra di sfumatura. Audioguida, city tour, itinerario turistico.">
-<meta name="theme-color" content="#6C9FCC">
+<meta name="theme-color" content="#2B2F36">
 <script>
 /* giorno = colori chiari, notte = grigio scuro; la scelta resta memorizzata */
-let TEMA='giorno';try{if(localStorage.getItem('gt_tema')==='notte')TEMA='notte'}catch(e){}
+let TEMA='notte';try{if(localStorage.getItem('gt_tema')==='giorno')TEMA='giorno'}catch(e){}
 document.documentElement.dataset.tema=TEMA;
 document.querySelector('meta[name=theme-color]').content=TEMA==='notte'?'#2B2F36':'#6C9FCC';
 </script>
