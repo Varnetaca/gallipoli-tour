@@ -17,3 +17,4 @@ Object.assign(I18N.zh.tr,{"Photo today": "今日照片", "How it looks today": "
 Object.assign(I18N.zh.tr,{"Today": "今日", "Past": "昔日", "Fade between today and the past": "在今昔之间渐变", "The camera is not opening: allow access. Meanwhile, today's photo is shown underneath.": "相机无法打开：请允许访问。下方暂时显示今日照片。"});
 Object.assign(I18N.zh.tr,{"Museums and libraries": "博物馆和图书馆", "Opening hours": "开放时间", "Tickets and opening hours": "门票和开放时间"});
 Object.assign(I18N.zh.p,{"coppola": ["科波拉画廊", "位于圣天使街4号巴尔萨莫宫的科波拉收藏厅，2012年开放。藏有约二十幅画作，作者是加利波利的医生兼画家乔瓦尼·安德烈亚·科波拉（1597–1659）。大幅《静物》不容错过。"], "biblioteca": ["圣天使图书馆", "市立图书馆，源于1823年教士卡尔米内·丰托的捐赠，设在1732年建成的贵族祈祷堂旧址，以宽大的双跑楼梯著称。楼下是15世纪的圣天使教堂，现为市历史档案馆。"]});
+Object.assign(I18N.zh.tr,{"Search for a point": "搜索地点", "No points found": "未找到地点"});
