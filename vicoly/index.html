@@ -578,7 +578,7 @@ function popHTML(id){const p=byId[id],c=CATS[cat(id)];return '<div class="pp-c" 
 const gm=p=>'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination='+p.la+','+p.lo;
 function renderTour(){
  const t=st.tour,ids=t.s;
- mount($('#tourMap'),ids,st.i);
+ try{mount($('#tourMap'),ids,st.i)}catch(e){/* mappa non disponibile: le schede restano */}
  $('#tourSum').innerHTML=`<span><b>${fmt(t.min)}</b> ${tr('durata','duration')}</span><span><b>${ids.length}</b> ${tr('point','points')}</span><span><b>${km(routeLen(ids))}</b> ${tr('a piedi','on foot')}</span>`;
  $('#tourNote').innerHTML=t.todo?`<p class="note">Le edicole votive vanno rilevate sul posto, una per una: posizione, foto e storia. Quando le avrai raccolte, entrano qui.</p>`:'';
  if(!ids.length){$('#nowCard').innerHTML='';$('#stopList').innerHTML='';return}
