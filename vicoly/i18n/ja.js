@@ -22,3 +22,4 @@ I18N.ja.ui.q4="お子様は一緒ですか？";Object.assign(I18N.ja.tr,{"Yes": 
 Object.assign(I18N.ja.ui,{"onlyC": "旧市街のみ", "onlyCp": "カンネート、ギリシャの泉、橋を含む"});
 if(I18N.ja.t.chiese)I18N.ja.t.chiese[1]="橋のそばのカンネート聖母聖堂から、海沿いの信心会の教会まで。";
 if(I18N.ja.t.palazzi)I18N.ja.t.palazzi[1]="ギリシャの泉から城へ、そして貴族の館、博物館、地下搾油所、海辺の稜堡へ。";
+I18N.ja.t.corti=["中庭めぐり", "旧市街の家々に囲まれた、隠れた中庭を歩きます。"];

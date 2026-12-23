@@ -22,3 +22,4 @@ I18N.de.ui.q4="Sind Kinder dabei?";Object.assign(I18N.de.tr,{"Yes": "Ja", "No": 
 Object.assign(I18N.de.ui,{"onlyC": "Nur Altstadt", "onlyCp": "Mit Canneto, Griechischem Brunnen und Brücke"});
 if(I18N.de.t.chiese)I18N.de.t.chiese[1]="Vom Santuario del Canneto neben der Brücke bis zu den Bruderschaftskirchen am Meer.";
 if(I18N.de.t.palazzi)I18N.de.t.palazzi[1]="Vom Griechischen Brunnen zum Kastell, dann die Adelspaläste, die Museen, die Ölmühlen und die Bastionen am Meer.";
+I18N.de.t.corti=["Tour der Höfe", "Die „Corti“: versteckte Innenhöfe, an denen die Häuser der Altstadt liegen."];
