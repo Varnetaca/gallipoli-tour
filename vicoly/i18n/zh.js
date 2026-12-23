@@ -21,3 +21,4 @@ Object.assign(I18N.zh.tr,{"Search for a point": "搜索地点", "No points found
 I18N.zh.ui.q4="有孩子同行吗？";Object.assign(I18N.zh.tr,{"Yes": "有", "No": "没有"});
 Object.assign(I18N.zh.ui,{"onlyC": "仅限老城区", "onlyCp": "包括坎内托圣殿、希腊喷泉和桥"});
 if(I18N.zh.t.chiese)I18N.zh.t.chiese[1]="从桥边的坎内托圣殿一直走到海边的兄弟会教堂。";
+if(I18N.zh.t.palazzi)I18N.zh.t.palazzi[1]="从希腊喷泉到城堡，再到贵族宫殿、博物馆、地下榨油坊和海边的棱堡。";
