@@ -14,3 +14,4 @@ I18N.ar.info=Object.assign(I18N.ar.info||{},{"chi": ["من نحن", "وُلد ت
 
 /* foto oggi / storica / fotocamera */
 Object.assign(I18N.ar.tr,{"Photo today": "صورة اليوم", "How it looks today": "كيف يبدو اليوم", "Photo": "صورة", "Historic photo": "صورة تاريخية", "Overlay on camera": "ضعها فوق الكاميرا", "The camera is not opening: allow camera access, or take a photo.": "تعذّر فتح الكاميرا: اسمح بالوصول إلى الكاميرا أو التقط صورة."});
+Object.assign(I18N.ar.tr,{"Today": "اليوم", "Past": "الماضي", "Fade between today and the past": "تدرّج بين اليوم والماضي", "The camera is not opening: allow access. Meanwhile, today's photo is shown underneath.": "تعذّر فتح الكاميرا: اسمح بالوصول. في هذه الأثناء تظهر صورة اليوم في الأسفل."});

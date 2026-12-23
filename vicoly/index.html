@@ -217,7 +217,7 @@ header h1{font-size:21px;letter-spacing:.01em;font-weight:600;flex:1;white-space
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mut);margin:10px 0 14px}.legend.flt{gap:8px}.legend .lf{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 12px 0 8px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:500;font-size:14px}.legend .lf .ck{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#16284A;font-weight:700}.legend .lf[aria-pressed=false]{opacity:.5}.legend .lf[aria-pressed=false] .ck{background:transparent!important;border:2px solid var(--mut);color:transparent}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
 .toast{position:fixed;left:12px;right:12px;bottom:16px;z-index:20;background:var(--sea);color:var(--on);border-radius:16px;padding:14px 16px;font-weight:600;box-shadow:0 8px 30px rgba(34,48,74,.2);display:none}.toast.on{display:block}
 .gpsbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-4px 0 12px;color:var(--mut);font-size:14px}
-.duo .phw{position:relative;aspect-ratio:3/2;border-radius:12px;overflow:hidden;background:var(--card)}.duo .phw img{width:100%;height:100%;object-fit:cover;border-radius:0}.duo .phw img[hidden],.duo button[hidden],#ioPick[hidden],#ioOldL[hidden]{display:none}.duo .phw .phn{filter:none}.duo .phw .pho{object-fit:contain}.duo figcaption{min-height:24px}.duo figcaption a{color:inherit}.duo .acts{margin-top:10px}.cmp.ar{aspect-ratio:auto;height:min(54vh,120vw);width:100%}.cmp.ar #imgOld{object-fit:contain}
+.duo .phw{position:relative;aspect-ratio:3/2;border-radius:12px;overflow:hidden;background:var(--card)}.duo .phw img{width:100%;height:100%;object-fit:cover;border-radius:0}.duo .phw img[hidden],.duo button[hidden]{display:none}.duo .phw .phn{filter:none}.duo .phw .pho{position:absolute;inset:0;object-fit:contain;pointer-events:none}.duo .phw .phn{opacity:calc(1 - max(0,var(--bk,0) - .7)*3.34)}.fdb{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--mut)}.fdb[hidden]{display:none}.fdb input{flex:1;min-width:0}.duo figcaption{min-height:24px}.duo figcaption a{color:inherit}.duo .acts{margin-top:10px}.cmp.ar{aspect-ratio:auto;height:min(54vh,120vw);width:100%}.cmp.ar img{object-fit:contain}
 .cmp video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .gmb{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;background:var(--peach);color:#4D3A07;font-weight:600;text-decoration:none}
 .stops li{display:flex;align-items:center;gap:8px}.stops li button{flex:1}
@@ -295,10 +295,6 @@ input[type=range]{width:100%;height:44px;accent-color:var(--sun)}
 <div class="cmp" id="cmp"><span id="cmpPh" data-i="cmpPh">Inquadra lo scorcio e scegli la foto d'epoca</span><video id="vid" playsinline muted hidden></video><img id="imgNow" alt="Lo scorcio oggi" hidden><img id="imgOld" alt="Lo scorcio com'era" hidden></div>
 <input type="range" id="fade" min="0" max="100" value="50" aria-label="Sfuma tra oggi e ieri">
 <div class="rng"><span data-i="oggi">Oggi</span><span data-i="ieri">Ieri</span></div>
-<div class="pick" id="ioPick">
-<label class="b1"><input type="file" accept="image/*" capture="environment" id="inNow"><span data-i="useP">Usa una foto</span></label>
-<label class="b2" id="ioOldL"><input type="file" accept="image/*" id="inOld"><span data-i="oldP">Foto d'epoca</span></label>
-</div>
 <button class="b3" data-close data-i="close">Chiudi</button>
 </div></div>
 
@@ -491,7 +487,7 @@ const col=id=>CATS[cat(id)][1];
 /* src = foto storica, now = foto di oggi (Wikimedia Commons, con credito) */
 const OLDP={ponte:{src:'old/ponte.jpg',now:'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/118_Seno_del_Canneto_%28Gallipoli%29%2C_amb_el_Ponte_Civico%2C_el_Palazzo_di_Vetro_i_el_revell%C3%AD_del_Castell.jpg/960px-118_Seno_del_Canneto_%28Gallipoli%29%2C_amb_el_Ponte_Civico%2C_el_Palazzo_di_Vetro_i_el_revell%C3%AD_del_Castell.jpg',cr:'Enric, CC BY-SA 4.0',crl:'https://commons.wikimedia.org/wiki/Special:Redirect/page/123171997'},
 fontana:{src:'old/fontana.jpg',y:'1918',now:'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Fontana_Greca_%28Gallipoli%29.jpg/960px-Fontana_Greca_%28Gallipoli%29.jpg',cr:'Bernard Gagnon, CC0',crl:'https://commons.wikimedia.org/wiki/Special:Redirect/page/147947861'}};
-const OLD=new Set(['ponte','fontana','castello','cattedrale','purita','spiaggia','sauro','rivellino','corte']);
+const OLD=new Set(Object.keys(OLDP));
 const byId=Object.fromEntries(P.map(p=>[p.id,p]));
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -763,19 +759,21 @@ function lbZoomAt(cx,cy,ns){const im=$('#lbImg'),r=im.getBoundingClientRect();co
 /* foto del point: prima oggi, poi la storica con un tasto, poi la storica sopra la fotocamera */
 function phCap(o,old){return old?(o.y?`<span class="oldy">${o.y}</span>`+(LANG==='it'?'Com\'era nel {y}':tr('','How it looked in {y}')).replace('{y}',o.y):tr('Com\'era una volta','How it used to be')):`<span>${esc(tr('Com\'è oggi','How it looks today'))} · <a href="${o.crl}" target="_blank" rel="noopener">${esc(tr('Foto','Photo'))}: ${esc(o.cr)}</a></span>`}
 function phBox(id){const o=OLDP[id];if(!o)return '';
- return `<figure class="oldph duo" data-ph="${id}"><div class="phw"><img class="phn" src="${o.now}" crossorigin="anonymous" alt="${esc(tr('Foto di oggi','Photo today')+': '+nm(id))}" data-zoom><img class="pho" src="${o.src}" alt="${esc(tr('Foto storica: ','Historic photo: ')+nm(id))}" data-zoom hidden><span class="zm">${tr('🔍 Tocca per ingrandire','🔍 Tap to enlarge')}</span></div><figcaption>${phCap(o,false)}</figcaption><div class="acts"><button class="b2" data-phold>${esc(tr('Foto storica','Historic photo'))}</button><button class="b1" data-phcam>${esc(tr('Sovrapponi alla fotocamera','Overlay on camera'))}</button></div></figure>`}
-function phShow(f,old){const o=OLDP[f.dataset.ph];f.querySelector('.phn').hidden=old;f.querySelector('.pho').hidden=!old;f.querySelector('figcaption').innerHTML=phCap(o,old);f.querySelector('[data-phold]').textContent=old?tr('Foto di oggi','Photo today'):tr('Foto storica','Historic photo')}
+ return `<figure class="oldph duo" data-ph="${id}"><div class="phw"><img class="phn" src="${o.now}" crossorigin="anonymous" alt="${esc(tr('Foto di oggi','Photo today')+': '+nm(id))}" data-zoom><img class="pho" src="${o.src}" alt="${esc(tr('Foto storica: ','Historic photo: ')+nm(id))}" data-zoom style="opacity:0"><span class="zm">${tr('🔍 Tocca per ingrandire','🔍 Tap to enlarge')}</span></div><figcaption>${phCap(o,false)}</figcaption><div class="fdb"><span>${esc(tr('Oggi','Today'))}</span><input type="range" min="0" max="100" value="0" data-phfade aria-label="${esc(tr('Sfuma tra oggi e ieri','Fade between today and the past'))}"><span>${esc(tr('Ieri','Past'))}</span></div><div class="acts"><button class="b2" data-phold>${esc(tr('Foto storica','Historic photo'))}</button><button class="b1" data-phcam>${esc(tr('Sovrapponi alla fotocamera','Overlay on camera'))}</button></div></figure>`}
+function phFade(f,v){const o=OLDP[f.dataset.ph],old=v>=50,h=f.querySelector('.pho');h.style.opacity=v/100;h.style.pointerEvents=old?'auto':'none';f.querySelector('.phw').style.setProperty('--bk',v/100);f.querySelector('[data-phfade]').value=v;
+ if(f.dataset.old!==String(old)){f.dataset.old=old;f.querySelector('figcaption').innerHTML=phCap(o,old);f.querySelector('[data-phold]').textContent=old?tr('Foto di oggi','Photo today'):tr('Foto storica','Historic photo')}}
+document.addEventListener('input',e=>{if(e.target.matches('[data-phfade]'))phFade(e.target.closest('.duo'),+e.target.value)});
 document.addEventListener('click',e=>{const f=e.target.closest('.duo');if(!f)return;
- if(e.target.closest('[data-phold]'))phShow(f,f.querySelector('.pho').hidden);
+ if(e.target.closest('[data-phold]'))phFade(f,+f.querySelector('[data-phfade]').value<50?100:0);
  else if(e.target.closest('[data-phcam]')){stopTalk();openIO(byId[f.dataset.ph])}});
 /* senza rete la foto di oggi puo' mancare: resta la storica */
-document.addEventListener('error',e=>{const i=e.target;if(i.classList&&i.classList.contains('phn')){const f=i.closest('.duo');phShow(f,true);f.querySelector('[data-phold]').hidden=true}},true);
+document.addEventListener('error',e=>{const i=e.target;if(i.classList&&i.classList.contains('phn')){const f=i.closest('.duo');phFade(f,100);i.hidden=true;f.querySelector('[data-phold]').hidden=true;f.querySelector('.fdb').hidden=true}},true);
 function openIO(p){
- const has=!!OLDP[p.id];$('#cmp').classList.toggle('ar',has);$('#ioPick').hidden=has;$('#ioOldL').hidden=has;
+ const has=!!OLDP[p.id];$('#cmp').classList.toggle('ar',has);
  $('#ioT').textContent=tr('Ieri e oggi','Then and now')+' · '+nm(p.id);
  $('#ioHint').textContent=tr("Inquadra lo scorcio e scegli dalla galleria la foto d'epoca dello stesso punto. Nell'app finale le foto d'epoca saranno già dentro.","Frame the view and pick the old photo of the same spot from your gallery. In the final app the old photos will already be included.");
  ['imgNow','imgOld'].forEach(i=>{$('#'+i).hidden=true;$('#'+i).removeAttribute('src')});$('#cmpPh').hidden=false;$('#fade').value=50;fade();
- if(OLDP[p.id]){const o=$('#imgOld');o.src=OLDP[p.id].src;o.hidden=false;o.alt=tr('Foto storica: ','Historic photo: ')+nm(p.id);$('#cmpPh').hidden=true;$('#ioHint').textContent=tr("Inquadra lo stesso scorcio e usa il cursore per passare dalla foto d'epoca a oggi.","Frame the same view and use the slider to move between the old photo and today.")}
+ if(OLDP[p.id]){$('#imgNow').dataset.src=OLDP[p.id].now;const o=$('#imgOld');o.src=OLDP[p.id].src;o.hidden=false;o.alt=tr('Foto storica: ','Historic photo: ')+nm(p.id);$('#cmpPh').hidden=true;$('#ioHint').textContent=tr("Inquadra lo stesso scorcio e usa il cursore per passare dalla foto d'epoca a oggi.","Frame the same view and use the slider to move between the old photo and today.")}
  openDlg('dlgIO');startCam();
 }
 let stream=null;
@@ -783,10 +781,8 @@ async function startCam(){const v=$('#vid'),on=()=>$('#dlgIO').classList.contain
  try{const m=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920}},audio:false});
   if(!on()){m.getTracks().forEach(t=>t.stop());return}
   if(stream)stopCam();stream=m;v.srcObject=m;v.hidden=false;await v.play();$('#cmpPh').hidden=true}
- catch(e){if(!on()||stream)return;v.hidden=true;if($('#cmp').classList.contains('ar')){$('#ioPick').hidden=false;$('#ioHint').textContent=tr("La fotocamera non si apre: consenti l'accesso alla fotocamera, oppure scatta una foto.","The camera is not opening: allow camera access, or take a photo.")}}}
+ catch(e){if(!on()||stream)return;v.hidden=true;if($('#cmp').classList.contains('ar')){const n=$('#imgNow');n.src=n.dataset.src;n.hidden=false;$('#ioHint').textContent=tr("La fotocamera non si apre: consenti l'accesso. Intanto sotto vedi la foto di oggi.","The camera is not opening: allow access. Meanwhile, today's photo is shown underneath.")}}}
 function stopCam(){try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}stream=null;$('#vid').hidden=true}
-function load(inp,img){inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f)return;const u=URL.createObjectURL(f);const el=$(img);el.src=u;el.hidden=false;$('#cmpPh').hidden=true;inp.value=''}}
-load($('#inNow'),'#imgNow');$('#inNow').addEventListener('change',stopCam);load($('#inOld'),'#imgOld');
 function fade(){$('#imgOld').style.opacity=$('#fade').value/100}
 $('#fade').oninput=fade;
 

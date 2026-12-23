@@ -14,3 +14,4 @@ I18N.zh.info=Object.assign(I18N.zh.info||{},{"chi": ["关于我们", "Vicoly 诞
 
 /* foto oggi / storica / fotocamera */
 Object.assign(I18N.zh.tr,{"Photo today": "今日照片", "How it looks today": "如今的样子", "Photo": "照片", "Historic photo": "历史照片", "Overlay on camera": "叠加到相机画面", "The camera is not opening: allow camera access, or take a photo.": "相机无法打开：请允许访问相机，或拍一张照片。"});
+Object.assign(I18N.zh.tr,{"Today": "今日", "Past": "昔日", "Fade between today and the past": "在今昔之间渐变", "The camera is not opening: allow access. Meanwhile, today's photo is shown underneath.": "相机无法打开：请允许访问。下方暂时显示今日照片。"});

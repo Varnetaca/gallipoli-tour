@@ -14,3 +14,4 @@ I18N.de.info=Object.assign(I18N.de.info||{},{"chi": ["Über uns", "Vicoly ist in
 
 /* foto oggi / storica / fotocamera */
 Object.assign(I18N.de.tr,{"Photo today": "Heutiges Foto", "How it looks today": "So sieht es heute aus", "Photo": "Foto", "Historic photo": "Historisches Foto", "Overlay on camera": "Über die Kamera legen", "The camera is not opening: allow camera access, or take a photo.": "Die Kamera öffnet sich nicht: Erlaube den Kamerazugriff oder mach ein Foto."});
+Object.assign(I18N.de.tr,{"Today": "Heute", "Past": "Früher", "Fade between today and the past": "Zwischen heute und früher überblenden", "The camera is not opening: allow access. Meanwhile, today's photo is shown underneath.": "Die Kamera öffnet sich nicht: Bitte Zugriff erlauben. Darunter siehst du solange das heutige Foto."});
