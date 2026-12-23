@@ -20,3 +20,4 @@ Object.assign(I18N.ar.p,{"coppola": ["معرض كوبولا", "قاعة مجمو
 Object.assign(I18N.ar.tr,{"Search for a point": "ابحث عن نقطة", "No points found": "لم يتم العثور على نقاط"});
 I18N.ar.ui.q4="هل معكم أطفال؟";Object.assign(I18N.ar.tr,{"Yes": "نعم", "No": "لا"});
 Object.assign(I18N.ar.ui,{"onlyC": "المدينة القديمة فقط", "onlyCp": "بما في ذلك كانيتو والنافورة الإغريقية والجسر"});
+if(I18N.ar.t.chiese)I18N.ar.t.chiese[1]="من مزار كانيتو بجانب الجسر إلى كنائس الأخويات المطلّة على البحر.";

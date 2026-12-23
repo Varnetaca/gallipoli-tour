@@ -20,3 +20,4 @@ Object.assign(I18N.de.p,{"coppola": ["Galerie Coppola", "Die Sala Collezione Cop
 Object.assign(I18N.de.tr,{"Search for a point": "Einen Point suchen", "No points found": "Kein Point gefunden"});
 I18N.de.ui.q4="Sind Kinder dabei?";Object.assign(I18N.de.tr,{"Yes": "Ja", "No": "Nein"});
 Object.assign(I18N.de.ui,{"onlyC": "Nur Altstadt", "onlyCp": "Mit Canneto, Griechischem Brunnen und Brücke"});
+if(I18N.de.t.chiese)I18N.de.t.chiese[1]="Vom Santuario del Canneto neben der Brücke bis zu den Bruderschaftskirchen am Meer.";

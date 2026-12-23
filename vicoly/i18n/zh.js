@@ -20,3 +20,4 @@ Object.assign(I18N.zh.p,{"coppola": ["科波拉画廊", "位于圣天使街4号�
 Object.assign(I18N.zh.tr,{"Search for a point": "搜索地点", "No points found": "未找到地点"});
 I18N.zh.ui.q4="有孩子同行吗？";Object.assign(I18N.zh.tr,{"Yes": "有", "No": "没有"});
 Object.assign(I18N.zh.ui,{"onlyC": "仅限老城区", "onlyCp": "包括坎内托圣殿、希腊喷泉和桥"});
+if(I18N.zh.t.chiese)I18N.zh.t.chiese[1]="从桥边的坎内托圣殿一直走到海边的兄弟会教堂。";
